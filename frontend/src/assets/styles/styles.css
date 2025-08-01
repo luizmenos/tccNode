@@ -1,0 +1,50 @@
+@font-face {
+    font-family: 'Fe-Font';
+    src: url(../fonts/FEFONT.TTF);
+}
+
+html,
+body,
+main {
+    min-height: -webkit-fill-available;
+    min-height: 100vh;
+}
+
+main {
+    display: flex;
+}
+
+@media (max-width: 768px) {
+    #sidebar-wide {
+        display: none !important;
+    }
+
+    #sidebar-responsive {
+        display: flex !important;
+    }
+}
+
+.content {
+    background: #dee2e5;
+}
+
+.plate-field {
+    width: 900px;
+    background: url(src/assets/images/placabr.jpg) center center/cover no-repeat;
+    min-height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: end;
+
+}
+
+.plate-field #plate-input {
+    border: none;
+    background: transparent;
+    width: 80%;
+    height: 150px;
+    font-size: 120px;
+    font-family: 'Fe-Font';
+    margin-bottom: 2.5rem;
+    text-align: center;
+}
