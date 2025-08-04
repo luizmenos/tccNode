@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 01/08/2025 às 20:23
+-- Tempo de geração: 04/08/2025 às 22:07
 -- Versão do servidor: 10.4.28-MariaDB
 -- Versão do PHP: 8.2.4
 
@@ -44,6 +44,28 @@ INSERT INTO `categorias` (`id`, `nome`, `valor`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Estrutura para tabela `entradas`
+--
+
+CREATE TABLE `entradas` (
+  `id` int(11) NOT NULL,
+  `placa` varchar(7) NOT NULL,
+  `categoria` int(11) NOT NULL COMMENT '1 - Carro,\r\n2 - Moto',
+  `identificador` tinytext NOT NULL,
+  `data_hora` timestamp NOT NULL DEFAULT current_timestamp(),
+  `ativo` enum('n','s') NOT NULL DEFAULT 's'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Despejando dados para a tabela `entradas`
+--
+
+INSERT INTO `entradas` (`id`, `placa`, `categoria`, `identificador`, `data_hora`, `ativo`) VALUES
+(1, 'ABC1D23', 1, '123456789', '2025-08-04 18:54:04', 's');
+
+-- --------------------------------------------------------
+
+--
 -- Estrutura para tabela `usuarios`
 --
 
@@ -71,6 +93,13 @@ ALTER TABLE `categorias`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Índices de tabela `entradas`
+--
+ALTER TABLE `entradas`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `entrada_categoria` (`categoria`);
+
+--
 -- Índices de tabela `usuarios`
 --
 ALTER TABLE `usuarios`
@@ -85,6 +114,12 @@ ALTER TABLE `usuarios`
 --
 ALTER TABLE `categorias`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT de tabela `entradas`
+--
+ALTER TABLE `entradas`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT de tabela `usuarios`
