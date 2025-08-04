@@ -14,7 +14,7 @@ function YoloViewer({ onPlacaDetectada }) {
                     setImgData("data:image/jpeg;base64," + data.img);
                     console.log("Placa detectada:", data.placa, "Confiança:", data.confianca);
                     if (data.placa != null && data.confianca >= 0.9) {
-                        onPlacaDetectada(data.placa);  
+                        onPlacaDetectada(data.placa);
                         ws.close();
                     }
                 }
@@ -31,10 +31,10 @@ function YoloViewer({ onPlacaDetectada }) {
 
 
     return (
-        <div>
-            <h2>Detecção em tempo real com YOLO</h2>
-            <img src={imgData} alt="Detecção" style={{ width: "640px" }} />
-        </div>
+        <>
+            {/* <h2>Detecção em tempo real com YOLO</h2> */}
+            < img src={imgData} alt="Detecção" className="img-fluid" />
+        </>
     );
 }
 

@@ -5,9 +5,26 @@ import withReactContent from 'sweetalert2-react-content'
 import '../assets/styles/App.css'
 import "../assets/styles/bootstrap.min.css"
 import "../assets/styles/bootstrap-icons.min.css"
+
 import { useNavigate } from 'react-router-dom'
 
 export default function Login() {
+
+    useEffect(() => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'src/index.css'; 
+        link.id = 'link-index';
+        document.head.appendChild(link);
+
+        return () => {
+            const existingLink = document.getElementById('link-index');
+            if (existingLink) {
+                existingLink.remove();
+            }
+        };
+    }, []);
+
     const [formData, setFormData] = useState({
         usuario: '',
         senha: '',

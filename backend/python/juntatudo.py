@@ -16,7 +16,7 @@ app = FastAPI()
 ocr = PaddleOCR(use_angle_cls=True, lang='en')
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
 webcam_yolo = YOLO('yolov8n.pt')  
-url = 'http://192.168.10.70:8080/shot.jpg'
+url = 'http://192.168.35.7:8080/shot.jpg'
 
 padrao_placa = re.compile(r"^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$")
 
