@@ -38,16 +38,16 @@ function Menu() {
                 <hr />
                 <ul className="nav nav-pills flex-column mb-auto">
                     <li className="nav-item">
-                        <a href="painel.php" className="nav-link active" aria-current="page">
+                        <a href="painel" className="nav-link active" aria-current="page">
                             <i className="bi bi-house-door fs-6"></i>
                             <span>Home</span>
                         </a>
                     </li>
                     <li className="nav-item">
-                        <a href="#" className="nav-link link-dark">
+                        <a href="relatorios" className="nav-link link-dark">
                             <i className="bi bi-speedometer2 fs-6"></i>
                             <span>
-                                Dashboard
+                                Relatórios
                             </span>
                         </a>
                     </li>
@@ -69,7 +69,7 @@ function Menu() {
                     </li>
                     {usuario === 'luiz' && (
                         <li className="nav-item">
-                            <a href="#" className="nav-link link-dark">
+                            <a href="usuarios" className="nav-link link-dark">
                                 <i className="bi bi-people fs-6"></i>
                                 <span>
                                     Usuários

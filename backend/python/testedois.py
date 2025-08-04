@@ -8,8 +8,8 @@ from fastapi import FastAPI, WebSocket
 import asyncio
 
 app = FastAPI()
-model = YOLO('yolov8n.pt')  # modelo pequeno e rápido
-url = 'http://192.168.33.52:8080/shot.jpg'  # sua webcam IP
+model = YOLO('yolov8n.pt')  
+url = 'http://192.168.33.52:8080/shot.jpg' 
 
 @app.websocket("/ws/yolo")
 async def websocket_endpoint(websocket: WebSocket):
