@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react'
 
 import Swal from 'sweetalert2'
-import withReactContent from 'sweetalert2-react-content'
-import '../assets/styles/App.css'
-import "../assets/styles/bootstrap.min.css"
-import "../assets/styles/bootstrap-icons.min.css"
+import '../assets/styles/styles.css'
+
 
 import { useNavigate } from 'react-router-dom'
 

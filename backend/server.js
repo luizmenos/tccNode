@@ -32,7 +32,7 @@ app.post('/api/login', async (req, res) => {
     const { usuario, senha } = req.body;
 
     if (!usuario || !senha) {
-        return res.status(400).json({ statSwal: 'error', erro: 'Usu�rio e/ou senha n�o informados' });
+        return res.status(400).json({ statSwal: 'error', erro: 'Usuário e/ou senha não informados' });
     }
 
     try {
@@ -42,7 +42,7 @@ app.post('/api/login', async (req, res) => {
         );
 
         if (rows.length === 0) {
-            return res.status(401).json({ statSwal: 'error', erro: 'Usu�rio inexistente' });
+            return res.status(401).json({ statSwal: 'error', erro: 'Usuário inexistente' });
         }
 
         const user = rows[0];
@@ -53,7 +53,7 @@ app.post('/api/login', async (req, res) => {
         }
 
         req.session.regenerate((err) => {
-            if (err) return res.status(500).json({ statSwal: 'error', erro: 'Erro ao iniciar sess�o' });
+            if (err) return res.status(500).json({ statSwal: 'error', erro: 'Erro ao iniciar sessão' });
 
             req.session.user_id = user.id;
             req.session.usuario = usuario;
@@ -75,7 +75,50 @@ app.get('/api/check-auth', async (req, res) => {
     } else {
         res.json({ authenticated: false });
     }
-})
+});
+
+
+app.get('/api/get-users', async (req, res) => {
+
+    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    const [rows] = await pool.execute(
+        'SELECT id, usuario FROM usuarios WHERE usuario != ?',
+        ['luiz']
+    )
+
+    if (rows.length === 0) {
+        return res.status(204).end();
+    }
+
+    return res.status(200).json({
+        usersRow: rows
+    });
+
+});
+
+app.post('/api/insert-user', async (req, res) => {
+
+    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    const { usuario, senha } = req.body;
+
+    if (!usuario || !senha) {
+        return res.status(400).json({ statSwal: 'error', message: 'Usuário e/ou senha não informados' });
+    }
+
+    senha = argon2.argon2id.hash(senha);
+
+    await pool.execute(
+        'INSERT INTO usuarios (usuario, senha_hash) VALUES (?, ?)',
+        [
+            usuario,
+            senha
+        ]
+    );
+
+    return res.status(200).json({ statSwal: 'success', message: 'Registro inserido com sucesso' });
+});
 
 app.listen(3000, () => console.log('API rodando em http://localhost:3000'));
 

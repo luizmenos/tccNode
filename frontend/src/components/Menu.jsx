@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import "../assets/styles/bootstrap.min.css";
-import "../assets/styles/bootstrap-icons.min.css";
 import "../assets/styles/styles.css";
 
 function Menu() {
@@ -27,7 +25,6 @@ function Menu() {
     if (auth === null) return <p>Verificando autenticação...</p>;
     if (!auth) return null;
 
-
     return (
         <>
             <div className="d-flex flex-column flex-shrink-0 p-3 bg-light-subtle" style={{ width: "280px" }} id="sidebar-wide">
@@ -38,13 +35,21 @@ function Menu() {
                 <hr />
                 <ul className="nav nav-pills flex-column mb-auto">
                     <li className="nav-item">
-                        <a href="painel" className="nav-link active" aria-current="page">
+                        <a href="painel" className={
+                            location.pathname === '/painel'
+                                ? 'nav-link active'
+                                : 'nav-link link-dark'
+                        } aria-current="page">
                             <i className="bi bi-house-door fs-6"></i>
                             <span>Home</span>
                         </a>
                     </li>
                     <li className="nav-item">
-                        <a href="relatorios" className="nav-link link-dark">
+                        <a href="relatorios" className={
+                            location.pathname === '/relatorios'
+                                ? 'nav-link active'
+                                : 'nav-link link-dark'
+                        }>
                             <i className="bi bi-speedometer2 fs-6"></i>
                             <span>
                                 Relatórios
@@ -52,7 +57,11 @@ function Menu() {
                         </a>
                     </li>
                     <li className="nav-item">
-                        <a href="#" className="nav-link link-dark">
+                        <a href="#" className={
+                            location.pathname === '/seiLa'
+                                ? 'nav-link active'
+                                : 'nav-link link-dark'
+                        }>
                             <i className="bi bi-table fs-6"></i>
                             <span>
                                 Orders
@@ -69,7 +78,11 @@ function Menu() {
                     </li>
                     {usuario === 'luiz' && (
                         <li className="nav-item">
-                            <a href="usuarios" className="nav-link link-dark">
+                            <a href="usuarios" className={
+                                location.pathname === '/usuarios'
+                                    ? 'nav-link active'
+                                    : 'nav-link link-dark'
+                            }>
                                 <i className="bi bi-people fs-6"></i>
                                 <span>
                                     Usuários
