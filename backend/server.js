@@ -83,7 +83,7 @@ app.get('/api/get-users', async (req, res) => {
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
     const [rows] = await pool.execute(
-        'SELECT id, usuario FROM usuarios WHERE usuario != ?',
+        'SELECT id, usuario, data_criado, data_atualizado, tipo, ativo FROM usuarios WHERE usuario != ?',
         ['luiz']
     )
 
@@ -91,8 +91,16 @@ app.get('/api/get-users', async (req, res) => {
         return res.status(204).end();
     }
 
+    const formattedRows = rows.map(row => ({
+        ...row,
+        tipo: row.tipo == 'o' ? 'Operador' : 'Financeiro',
+        ativo: row.ativo == 's' ? 'Sim' : 'Não',
+        data_criado: new Date(row.data_criado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+        data_atualizado: new Date(row.data_atualizado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+    }));
+
     return res.status(200).json({
-        usersRow: rows
+        usersRow: formattedRows
     });
 
 });
@@ -101,24 +109,61 @@ app.post('/api/insert-user', async (req, res) => {
 
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
-    const { usuario, senha } = req.body;
+    const { usuario, senha, tipo } = req.body;
 
     if (!usuario || !senha) {
-        return res.status(400).json({ statSwal: 'error', message: 'Usuário e/ou senha não informados' });
+        return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
+    }
+    if (!senha) {
+        return res.status(400).json({ statSwal: 'error', message: 'Senha não informada' });
+    }
+    if (!tipo || !['o', 'f'].includes(tipo)) {
+        return res.status(400).json({ statSwal: 'error', message: 'Tipo de Usuário não informado' });
     }
 
-    senha = argon2.argon2id.hash(senha);
+    senhaHash = await argon2.hash(senha, { type: argon2.argon2id });
 
     await pool.execute(
-        'INSERT INTO usuarios (usuario, senha_hash) VALUES (?, ?)',
+        'INSERT INTO usuarios (usuario, senha_hash, tipo) VALUES (?, ?, ?)',
         [
             usuario,
-            senha
+            senhaHash,
+            tipo
         ]
     );
 
-    return res.status(200).json({ statSwal: 'success', message: 'Registro inserido com sucesso' });
+    return res.status(200).end();
 });
+
+app.post('/api/deactivate-user', async (req, res) => {
+
+    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    const { user } = req.body;
+
+    if (!user) {
+        return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
+    }
+
+    await pool.execute("UPDATE usuarios SET ativo = 'n' WHERE id = ?", [user]);
+
+    return res.status(200).end();
+})
+
+app.post('/api/activate-user', async (req, res) => {
+
+    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    const { user } = req.body;
+
+    if (!user) {
+        return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
+    }
+
+    await pool.execute("UPDATE usuarios SET ativo = 's' WHERE id = ?", [user]);
+
+    return res.status(200).end();
+})
 
 app.listen(3000, () => console.log('API rodando em http://localhost:3000'));
 

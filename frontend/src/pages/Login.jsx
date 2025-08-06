@@ -1,27 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 import Swal from 'sweetalert2'
 import '../assets/styles/styles.css'
-
+import '../index.css'
 
 import { useNavigate } from 'react-router-dom'
 
 export default function Login() {
-
-    useEffect(() => {
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = 'src/index.css'; 
-        link.id = 'link-index';
-        document.head.appendChild(link);
-
-        return () => {
-            const existingLink = document.getElementById('link-index');
-            if (existingLink) {
-                existingLink.remove();
-            }
-        };
-    }, []);
 
     const [formData, setFormData] = useState({
         usuario: '',
@@ -67,7 +52,7 @@ export default function Login() {
 
     return (
         <>
-            <div className="wrapper">
+            <div className="wrapper loginWrapper">
                 <div className="left-side">
                     <div className="logo">
                         <img src="img/uriquest-high-resolution-logo-white-transparent.png" className="img-fluid" />

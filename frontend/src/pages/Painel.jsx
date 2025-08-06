@@ -24,7 +24,7 @@ export default function Painel() {
     <main className="bg-light-subtle">
       <Menu />
       <div className="content w-100 m-2 rounded">
-        <div className="container-fluid">
+        <div className="container-fluid pt-3">
           <div className="card">
             <div className="card-header">
               <h5 className="card-title">Lançamento de Entradas</h5>
@@ -32,10 +32,24 @@ export default function Painel() {
             <div className="card-body">
               <div className="container-fluid">
                 <div className="row">
-                  <div className="col-md-6">
+                  <div className="col-md-6 pb-3">
                     <div className="card shadow-sm">
                       <div className="card-header">
-                        <h5 className="card-title">Visualização da Câmera em Tempo Real</h5>
+                        <h5 className="card-title">Visualização da Câmera <strong>Frontal</strong> Tempo Real</h5>
+                      </div>
+                      <div className="card-body d-flex justify-content-center align-items-center">
+                        <div className="row">
+                          <div className="col-md-12">
+                            {yoloAtivo && <YoloViewer onPlacaDetectada={handlePlacaDetectada} />}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-md-6 pb-3">
+                    <div className="card shadow-sm">
+                      <div className="card-header">
+                        <h5 className="card-title">Visualização da Câmera <strong>Traseira</strong> Tempo Real</h5>
                       </div>
                       <div className="card-body d-flex justify-content-center align-items-center">
                         <div className="row">
