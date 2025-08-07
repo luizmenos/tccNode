@@ -14,6 +14,8 @@ import 'datatables.net-responsive-bs5';
 import 'datatables.net-select-bs5';
 import language from '../assets/js/pt-BR.mjs';
 import Swal from "sweetalert2";
+import ReactDOM from "react-dom/client";
+import FormularioEdicao from "../components/FormularioEdicao";
 
 DataTablesCore.Buttons.jszip(jszip);
 DataTablesCore.Buttons.pdfMake(pdfmake);
@@ -75,11 +77,9 @@ export default function Usuarios() {
             icon: 'question'
         }).then((result) => {
             if (result.isConfirmed) {
-                fetch('http://localhost:3000/api/deactivate-user', {
-                    method: 'POST',
-                    credentials: 'include',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user: id })
+                fetch(`http://localhost:3000/api/deactivate-user/${id}`, {
+                    method: 'PUT',
+                    credentials: 'include'
                 })
                     .then((response) => {
                         if (response.status === 200) {
@@ -122,11 +122,9 @@ export default function Usuarios() {
             icon: 'question'
         }).then((result) => {
             if (result.isConfirmed) {
-                fetch('http://localhost:3000/api/activate-user', {
-                    method: 'POST',
-                    credentials: 'include',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user: id })
+                fetch(`http://localhost:3000/api/activate-user/${id}`, {
+                    method: 'PUT',
+                    credentials: 'include'
                 })
                     .then((response) => {
                         if (response.status === 200) {
@@ -158,8 +156,91 @@ export default function Usuarios() {
     };
 
     const editarUsuario = (id) => {
-        // aqui você pode abrir um modal, redirecionar ou o que quiser
-        console.log('Editar usuário', id);
+        const swalContainer = document.createElement('div');
+
+        const root = ReactDOM.createRoot(swalContainer);
+
+        fetch(`http://localhost:3000/api/get-user/${id}`, {
+            credentials: 'include'
+        })
+            .then(async res => {
+                if (res.status === 204) {
+                    Swal.fire('Erro', 'Usuário não encontrado.', 'error');
+                    return Promise.reject('Usuário não encontrado');
+                }
+                if (!res.ok) {
+
+                    const err = await res.json();
+                    return await Promise.reject(err);
+                }
+                return res.json();
+            })
+            .then(data => {
+
+                const tipoUsuario = data.tipo;
+                const nomeUsuario = data.usuario;
+
+                root.render(<FormularioEdicao dadosIniciais={{ tipo: tipoUsuario }} />);
+
+                Swal.fire({
+                    title: `Editar Usuário ${id} - ${nomeUsuario}`,
+                    html: swalContainer,
+                    showCancelButton: true,
+                    confirmButtonText: 'Salvar',
+                    cancelButtonText: 'Cancelar',
+                    reverseButtons: true,
+                    preConfirm: () => {
+
+                        const senha = document.getElementById('swal-input-senha').value;
+                        const tipo = document.getElementById('swal-input-tipo').value;
+
+                        if (!tipo) {
+                            Swal.showValidationMessage('Por favor, selecione um tipo de usuário.');
+                            return false;
+                        }
+
+                        return { senha, tipo };
+                    },
+
+                    didClose: () => {
+                        root.unmount();
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+
+                        // console.log("Dados para enviar para a API:", result.value);
+                        // Swal.fire('Salvo!', 'O usuário foi atualizado com sucesso.', 'success');
+
+                        fetch(`http://localhost:3000/api/update-user/${id}`, {
+                            method: 'PUT',
+                            credentials: 'include',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ senha: result.value.senha, tipo: result.value.tipo })
+                        })
+                            .then((response) => {
+                                if (response.status === 200) {
+                                    Swal.fire('', 'Usuário atualizado', 'success');
+                                    if (result.value.tipo !== tipoUsuario) {
+                                        setTableData(prev =>
+                                            prev.map(user =>
+                                                user.id === id ? {
+                                                    ...user, tipo: result.value.tipo == 'o' ? 'Operador' : 'Financeiro'
+                                                } : user
+                                            )
+                                        );
+                                    }
+
+                                }
+                            });
+                    }
+                });
+            })
+            .catch(err => {
+                const errorMessage = err.message || 'Não foi possível carregar os dados do usuário.';
+                Swal.fire('', errorMessage, 'error');
+            });
     };
 
 
@@ -218,6 +299,23 @@ export default function Usuarios() {
                             </div>
                             <div className='card-body'>
                                 <div className="container-fluid">
+                                    <div className="row mb-3">
+                                        <div className="row">
+                                            <div className="card">
+                                                <div className="card-body">
+                                                    <div class="row align-items-center">
+                                                        {/* <div class="col">
+                                                            <p class="card-text">Adicionados</p>
+                                                            <h3 class="card-title"><?php print $rows_questionario ?></h3>
+                                                        </div>
+                                                        <div class="col-auto">
+                                                            <i class="fa-regular fa-square-plus fa-2x"></i>
+                                                        </div> */}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div className="row mb-3">
                                         <div className="col-md-12 text-end">
                                             <a href="adicionarUsuarios" className="btn btn-primary"><i className="bi bi-person-add"></i> Adicionar Usuários</a>
