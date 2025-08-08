@@ -1,0 +1,42 @@
+import React, { useEffect, useRef, useState } from "react";
+
+function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
+    const [imgData, setImgData] = useState("");
+
+
+    useEffect(() => {
+        const ws = new WebSocket("ws://localhost:8000/ws/yolo?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3VhcmlvX3NhaWRhIn0.ZTxGGnMc4oMrhuxuwPKmsKxeiWvFkE6TQ0D4L4XczWo");
+
+        ws.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                if (data.img) {
+                    setImgData("data:image/jpeg;base64," + data.img);
+                    console.log("Placa detectada:", data.placa, "Confiança:", data.confianca);
+                    if (data.placa != null && data.confianca >= 0.9) {
+                        onPlacaDetectadaTraseira(data.placa);
+                        ws.close();
+                    }
+                }
+            } catch (error) {
+                console.error("Erro ao processar dados do WebSocket:", error);
+            }
+        };
+
+        return () => {
+            ws.close();
+        };
+    }, [onPlacaDetectadaTraseira]);
+
+
+
+    return (
+        <>
+            {imgData != '' && (
+                < img src={imgData} alt="Detecção" className="img-fluid" />
+            )}
+        </>
+    );
+}
+
+export default YoloViewerTraseiro;

@@ -2,11 +2,14 @@ import Menu from "../components/menu"
 import YoloViewer from "../components/YoloViewer"
 import "../assets/js/bootstrap.esm.min.js"
 import { useState } from "react";
+import YoloViewerTraseiro from "../components/YoloViewerTraseiro.jsx";
 
 export default function Painel() {
   const [placa, setPlaca] = useState('');
+  const [placaSaida, setPlacaSaida] = useState('');
 
   const [yoloAtivo, setYoloAtivo] = useState(true);
+  const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -15,9 +18,20 @@ export default function Painel() {
     setPlaca("");
   };
 
+  const handleSubmitSaida = (e) => {
+    e.preventDefault();
+    console.log("Placa enviada:", placaSaida);
+    setYoloAtivoSaida(true);
+    setPlacaSaida("");
+  };
+
   const handlePlacaDetectada = (placaDetectada) => {
     setPlaca(placaDetectada);
     setYoloAtivo(false);
+  };
+  const handlePlacaDetectadaSaida = (placaDetectada) => {
+    setPlacaSaida(placaDetectada);
+    setYoloAtivoSaida(false);
   };
 
   return (
@@ -35,7 +49,7 @@ export default function Painel() {
                   <div className="col-md-6 pb-3">
                     <div className="card shadow-sm">
                       <div className="card-header">
-                        <h5 className="card-title">Visualização da Câmera <strong>Frontal</strong> Tempo Real</h5>
+                        <h5 className="card-title">Visualização da Câmera <strong>Entrada</strong> em Tempo Real</h5>
                       </div>
                       <div className="card-body d-flex justify-content-center align-items-center">
                         <div className="row">
@@ -49,12 +63,12 @@ export default function Painel() {
                   <div className="col-md-6 pb-3">
                     <div className="card shadow-sm">
                       <div className="card-header">
-                        <h5 className="card-title">Visualização da Câmera <strong>Traseira</strong> Tempo Real</h5>
+                        <h5 className="card-title">Visualização da Câmera <strong>Saída</strong> em Tempo Real</h5>
                       </div>
                       <div className="card-body d-flex justify-content-center align-items-center">
                         <div className="row">
                           <div className="col-md-12">
-                            {yoloAtivo && <YoloViewer onPlacaDetectada={handlePlacaDetectada} />}
+                            {yoloAtivoSaida && <YoloViewerTraseiro onPlacaDetectadaTraseira={handlePlacaDetectadaSaida} />}
                           </div>
                         </div>
                       </div>

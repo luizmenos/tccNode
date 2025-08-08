@@ -5,7 +5,7 @@ function YoloViewer({ onPlacaDetectada }) {
 
 
     useEffect(() => {
-        const ws = new WebSocket("ws://localhost:8000/ws/yolo?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3VhcmlvX3Rlc3RlIiwiZXhwIjoxNzg0MjExMzczfQ.sxsO14W3PYZfVyGRd_MCq_uZLpwPUFzU9uftK8wzAQk");
+        const ws = new WebSocket("ws://localhost:8000/ws/yolo?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3VhcmlvX2VudHJhZGEifQ.XcxKDHoOxFXo0ZZCQLVe5WdEibMzTUfkEZiM5jYjAz8");
 
         ws.onmessage = (event) => {
             try {
@@ -32,8 +32,9 @@ function YoloViewer({ onPlacaDetectada }) {
 
     return (
         <>
-            {/* <h2>Detecção em tempo real com YOLO</h2> */}
-            < img src={imgData} alt="Detecção" className="img-fluid" />
+            {imgData != '' && (
+                < img src={imgData} alt="Detecção" className="img-fluid" />
+            )}
         </>
     );
 }

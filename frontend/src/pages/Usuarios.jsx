@@ -8,8 +8,8 @@ import DataTable from 'datatables.net-react';
 import DataTablesCore from 'datatables.net-bs5';
 
 // --- Buttons Extension ---
-import 'datatables.net-buttons';             
-import 'datatables.net-buttons-bs5';         
+import 'datatables.net-buttons';
+import 'datatables.net-buttons-bs5';
 import 'datatables.net-buttons/js/buttons.html5.mjs';
 
 // --- Other Extensions ---
@@ -77,9 +77,10 @@ export default function Usuarios() {
                 return res.json();
             })
             .then(data => {
-                setQuantUsuarios(data.usersCount);
-                setQuantUsuariosAtivos(data.activesCount);
-                setQuantUsuariosInativos(data.inactivesCount);
+                console.log(data);
+                setQuantUsuarios(data.usersCount.quantUsuarios);
+                setQuantUsuariosAtivos(data.activesCount.quantAtivos);
+                setQuantUsuariosInativos(data.inactivesCount.quantInativos);
             });
     }, []);
 
@@ -218,9 +219,9 @@ export default function Usuarios() {
                 Swal.fire({
                     title: `Editar Usuário ${id} - ${nomeUsuario}`,
                     html: swalContainer,
-                    showCancelButton: true,
+                    showDenyButton: true,
                     confirmButtonText: 'Salvar',
-                    cancelButtonText: 'Cancelar',
+                    denyButtonText: 'Cancelar',
                     reverseButtons: true,
                     preConfirm: () => {
 
@@ -336,7 +337,7 @@ export default function Usuarios() {
                                         <div className="col-md-4">
                                             <div className="card text-white bg-card-2">
                                                 <div className="card-body">
-                                                    <div class="row align-items-center">
+                                                    <div className="row align-items-center">
                                                         <div className="col">
                                                             <p className="card-text">
                                                                 Usuários
@@ -344,7 +345,7 @@ export default function Usuarios() {
                                                             <h3 className="card-title">{quantUsuarios}</h3>
                                                         </div>
                                                         <div className="col-auto">
-                                                            <i className="bi bi-people fs-4"></i>
+                                                            <i className="bi bi-people fs-2"></i>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -353,7 +354,7 @@ export default function Usuarios() {
                                         <div className="col-md-4">
                                             <div className="card text-white bg-card-3">
                                                 <div className="card-body">
-                                                    <div class="row align-items-center">
+                                                    <div className="row align-items-center">
                                                         <div className="col">
                                                             <p className="card-text">
                                                                 Usuários Ativos
@@ -361,7 +362,7 @@ export default function Usuarios() {
                                                             <h3 className="card-title">{quantUsuariosAtivos}</h3>
                                                         </div>
                                                         <div className="col-auto">
-                                                            <i className="bi bi-people fs-4"></i>
+                                                            <i className="bi bi-person-check fs-2"></i>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -370,7 +371,7 @@ export default function Usuarios() {
                                         <div className="col-md-4">
                                             <div className="card text-white bg-card-1">
                                                 <div className="card-body">
-                                                    <div class="row align-items-center">
+                                                    <div className="row align-items-center">
                                                         <div className="col">
                                                             <p className="card-text">
                                                                 Usuários Desativados
@@ -378,7 +379,7 @@ export default function Usuarios() {
                                                             <h3 className="card-title">{quantUsuariosInativos}</h3>
                                                         </div>
                                                         <div className="col-auto">
-                                                            <i className="bi bi-people fs-4"></i>
+                                                            <i className="bi bi-person-x fs-2"></i>
                                                         </div>
                                                     </div>
                                                 </div>

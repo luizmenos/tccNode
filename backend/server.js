@@ -96,19 +96,19 @@ app.get('/api/get-users-stats', async (req, res) => {
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
     try {
-        const rows = await pool.execute('SELECT COUNT(*) FROM usuarios');
+        const [rows] = await pool.execute('SELECT COUNT(*) AS quantUsuarios FROM usuarios');
 
         if (rows.length === 0) {
             return res.status(404).json({ message: 'Usuários não encontrados' });
         }
 
-        const rowsActive = await pool.execute("SELECT COUNT(*) FROM usuarios WHERE ativo = 's'");
-        const rowsInactive = await pool.execute("SELECT COUNT(*) FROM usuarios WHERE ativo = 'n'");
+        const [rowsActive] = await pool.execute("SELECT COUNT(*) AS quantAtivos FROM usuarios WHERE ativo = 's'");
+        const [rowsInactive] = await pool.execute("SELECT COUNT(*) AS quantInativos FROM usuarios WHERE ativo = 'n'");
 
         return res.status(200).json({
-            usersCount: rows,
-            activesCount: rowsActive,
-            inactivesCount: rowsInactive
+            usersCount: rows[0],
+            activesCount: rowsActive[0],
+            inactivesCount: rowsInactive[0]
         });
 
     } catch (error) {
