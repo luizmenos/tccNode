@@ -25,9 +25,106 @@ app.use(session({
     }
 }));
 
+/**
+ * 
+ * 
+ * GETS 
+ * 
+ * 
+ */
+
 app.get('/api/usuario', (req, res) => {
     res.json({ usuario: req.session.usuario || null });
 });
+
+app.get('/api/check-auth', async (req, res) => {
+    if (req.session.usuario) {
+        res.json({ authenticated: true, user: req.session.usuario });
+    } else {
+        res.json({ authenticated: false });
+    }
+});
+
+app.get('/api/get-users', async (req, res) => {
+
+    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    const [rows] = await pool.execute(
+        'SELECT id, usuario, data_criado, data_atualizado, tipo, ativo FROM usuarios WHERE usuario != ?',
+        ['luiz']
+    )
+
+    if (rows.length === 0) {
+        return res.status(404).json({ message: 'Usuário não encontrado' });
+    }
+
+    const formattedRows = rows.map(row => ({
+        ...row,
+        tipo: row.tipo == 'o' ? 'Operador' : 'Financeiro',
+        ativo: row.ativo == 's' ? 'Sim' : 'Não',
+        data_criado: new Date(row.data_criado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+        data_atualizado: new Date(row.data_atualizado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+    }));
+
+    return res.status(200).json({
+        usersRow: formattedRows
+    });
+
+});
+
+app.get('/api/get-user/:id', async (req, res) => {
+    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    try {
+        const id = req.params.id;
+        const [rows] = await pool.execute('SELECT tipo, usuario FROM usuarios WHERE id = ?', [id]);
+
+
+        if (rows.length === 0) {
+            return res.status(404).json({ message: 'Usuário não encontrado' });
+        }
+
+        return res.status(200).json(rows[0]);
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+})
+
+app.get('/api/get-users-stats', async (req, res) => {
+    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    try {
+        const rows = await pool.execute('SELECT COUNT(*) FROM usuarios');
+
+        if (rows.length === 0) {
+            return res.status(404).json({ message: 'Usuários não encontrados' });
+        }
+
+        const rowsActive = await pool.execute("SELECT COUNT(*) FROM usuarios WHERE ativo = 's'");
+        const rowsInactive = await pool.execute("SELECT COUNT(*) FROM usuarios WHERE ativo = 'n'");
+
+        return res.status(200).json({
+            usersCount: rows,
+            activesCount: rowsActive,
+            inactivesCount: rowsInactive
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+})
+
+/**
+ * 
+ * 
+ * POSTS
+ * 
+ * 
+ */
+
 
 app.post('/api/login', async (req, res) => {
     const { usuario, senha } = req.body;
@@ -70,62 +167,6 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-app.get('/api/check-auth', async (req, res) => {
-    if (req.session.usuario) {
-        res.json({ authenticated: true, user: req.session.usuario });
-    } else {
-        res.json({ authenticated: false });
-    }
-});
-
-
-app.get('/api/get-users', async (req, res) => {
-
-    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
-
-    const [rows] = await pool.execute(
-        'SELECT id, usuario, data_criado, data_atualizado, tipo, ativo FROM usuarios WHERE usuario != ?',
-        ['luiz']
-    )
-
-    if (rows.length === 0) {
-        return res.status(204).end();
-    }
-
-    const formattedRows = rows.map(row => ({
-        ...row,
-        tipo: row.tipo == 'o' ? 'Operador' : 'Financeiro',
-        ativo: row.ativo == 's' ? 'Sim' : 'Não',
-        data_criado: new Date(row.data_criado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
-        data_atualizado: new Date(row.data_atualizado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
-    }));
-
-    return res.status(200).json({
-        usersRow: formattedRows
-    });
-
-});
-
-app.get('/api/get-user/:id', async (req, res) => {
-    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
-
-    try {
-        const id = req.params.id;
-        const [rows] = await pool.execute('SELECT tipo, usuario FROM usuarios WHERE id = ?', [id]);
-
-
-        if (rows.length === 0) {
-            return res.status(404).json({ message: 'Usuário não encontrado' });
-        }
-
-        return res.status(200).json(rows[0]);
-
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ message: 'Erro interno no servidor' });
-    }
-})
-
 app.post('/api/insert-user', async (req, res) => {
 
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
@@ -155,6 +196,14 @@ app.post('/api/insert-user', async (req, res) => {
 
     return res.status(200).end();
 });
+
+/**
+ * 
+ * 
+ * PUTS 
+ * 
+ * 
+ */
 
 app.put('/api/deactivate-user/:id', async (req, res) => {
 

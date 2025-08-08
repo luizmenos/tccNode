@@ -72,14 +72,14 @@ export default function FormUsuarios() {
                                         </div>
                                         <div className="col-md-4">
                                             <label className="form-label">Senha</label>
-                                            <div class="input-group">
+                                            <div className="input-group">
                                                 <input name='senha' type={`${mostrarSenha ? 'text' : 'password'}`} className="form-control" value={formData.senha} onChange={handleChange} required autoComplete="off" maxLength="100" />
-                                                <span class="input-group-text"> <i className={`bi ${mostrarSenha ? 'bi-eye-slash' : 'bi-eye'} `} onClick={toggleMostrarSenha} style={{ cursor: 'pointer' }}></i></span>
+                                                <span className="input-group-text"> <i className={`bi ${mostrarSenha ? 'bi-eye-slash' : 'bi-eye'} `} onClick={toggleMostrarSenha} style={{ cursor: 'pointer' }}></i></span>
                                             </div>
                                         </div>
                                         <div className="col-md-4">
                                             <label className="form-label">Tipo</label>
-                                            <select name="tipo" className="form-select">
+                                            <select name="tipo" className="form-select" onChange={handleChange} required>
                                                 <option hidden>Selecione</option>
                                                 <option value='o'>Operador</option>
                                                 <option value='f'>Financeiro</option>

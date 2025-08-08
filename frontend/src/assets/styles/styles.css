@@ -52,3 +52,15 @@ main {
     margin-bottom: 2.5rem;
     text-align: center;
 }
+
+.bg-card-1 {
+    background-color: #fb5658;
+}
+
+.bg-card-2 {
+    background-color: #764ff6;
+}
+
+.bg-card-3 {
+    background-color: #4686e5;
+}

@@ -1,28 +1,42 @@
-import Menu from "../components/menu"
+import Menu from "../components/menu";
 import { useState, useEffect } from "react";
 import jszip from 'jszip';
 import pdfmake from 'pdfmake';
 import DataTable from 'datatables.net-react';
+
+// --- Core and Styling ---
 import DataTablesCore from 'datatables.net-bs5';
-import 'datatables.net-buttons-bs5';
+
+// --- Buttons Extension ---
+import 'datatables.net-buttons';             
+import 'datatables.net-buttons-bs5';         
 import 'datatables.net-buttons/js/buttons.html5.mjs';
+
+// --- Other Extensions ---
 import DateTime from 'datatables.net-datetime';
 import 'datatables.net-fixedcolumns-bs5';
 import 'datatables.net-fixedheader-bs5';
 import 'datatables.net-keytable-bs5';
-import 'datatables.net-responsive-bs5';
+// import 'datatables.net-responsive-bs5';
 import 'datatables.net-select-bs5';
+
+// --- Project-specific files ---
 import language from '../assets/js/pt-BR.mjs';
 import Swal from "sweetalert2";
 import ReactDOM from "react-dom/client";
 import FormularioEdicao from "../components/FormularioEdicao";
 
+
 DataTablesCore.Buttons.jszip(jszip);
 DataTablesCore.Buttons.pdfMake(pdfmake);
+
 DataTable.use(DataTablesCore);
 
 export default function Usuarios() {
     const [tableData, setTableData] = useState([]);
+    const [quantUsuarios, setQuantUsuarios] = useState(0);
+    const [quantUsuariosAtivos, setQuantUsuariosAtivos] = useState(0);
+    const [quantUsuariosInativos, setQuantUsuariosInativos] = useState(0);
 
     useEffect(() => {
         fetch('http://localhost:3000/api/get-users', {
@@ -47,6 +61,25 @@ export default function Usuarios() {
                     };
                 });
                 setTableData(tableRows);
+            });
+
+        fetch(`http://localhost:3000/api/get-users-stats`, {
+            credentials: 'include'
+        })
+            .then(async res => {
+                if (res.status === 204) {
+                    return Promise.reject('Usuários não encontrados');
+                }
+                if (!res.ok) {
+                    const err = await res.json();
+                    return await Promise.reject(err);
+                }
+                return res.json();
+            })
+            .then(data => {
+                setQuantUsuarios(data.usersCount);
+                setQuantUsuariosAtivos(data.activesCount);
+                setQuantUsuariosInativos(data.inactivesCount);
             });
     }, []);
 
@@ -164,7 +197,7 @@ export default function Usuarios() {
             credentials: 'include'
         })
             .then(async res => {
-                if (res.status === 204) {
+                if (res.status === 404) {
                     Swal.fire('Erro', 'Usuário não encontrado.', 'error');
                     return Promise.reject('Usuário não encontrado');
                 }
@@ -300,17 +333,53 @@ export default function Usuarios() {
                             <div className='card-body'>
                                 <div className="container-fluid">
                                     <div className="row mb-3">
-                                        <div className="row">
-                                            <div className="card">
+                                        <div className="col-md-4">
+                                            <div className="card text-white bg-card-2">
                                                 <div className="card-body">
                                                     <div class="row align-items-center">
-                                                        {/* <div class="col">
-                                                            <p class="card-text">Adicionados</p>
-                                                            <h3 class="card-title"><?php print $rows_questionario ?></h3>
+                                                        <div className="col">
+                                                            <p className="card-text">
+                                                                Usuários
+                                                            </p>
+                                                            <h3 className="card-title">{quantUsuarios}</h3>
                                                         </div>
-                                                        <div class="col-auto">
-                                                            <i class="fa-regular fa-square-plus fa-2x"></i>
-                                                        </div> */}
+                                                        <div className="col-auto">
+                                                            <i className="bi bi-people fs-4"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="col-md-4">
+                                            <div className="card text-white bg-card-3">
+                                                <div className="card-body">
+                                                    <div class="row align-items-center">
+                                                        <div className="col">
+                                                            <p className="card-text">
+                                                                Usuários Ativos
+                                                            </p>
+                                                            <h3 className="card-title">{quantUsuariosAtivos}</h3>
+                                                        </div>
+                                                        <div className="col-auto">
+                                                            <i className="bi bi-people fs-4"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="col-md-4">
+                                            <div className="card text-white bg-card-1">
+                                                <div className="card-body">
+                                                    <div class="row align-items-center">
+                                                        <div className="col">
+                                                            <p className="card-text">
+                                                                Usuários Desativados
+                                                            </p>
+                                                            <h3 className="card-title">{quantUsuariosInativos}</h3>
+                                                        </div>
+                                                        <div className="col-auto">
+                                                            <i className="bi bi-people fs-4"></i>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
