@@ -34,42 +34,55 @@ app.use(session({
  */
 
 app.get('/api/usuario', (req, res) => {
-    res.json({ usuario: req.session.usuario || null });
+    try {
+        res.json({ usuario: req.session.usuario || null });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
 });
 
 app.get('/api/check-auth', async (req, res) => {
-    if (req.session.usuario) {
-        res.json({ authenticated: true, user: req.session.usuario });
-    } else {
-        res.json({ authenticated: false });
+    try {
+        if (req.session.usuario) {
+            res.json({ authenticated: true, user: req.session.usuario });
+        } else {
+            res.json({ authenticated: false });
+        }
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
     }
 });
 
 app.get('/api/get-users', async (req, res) => {
 
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+    try {
+        const [rows] = await pool.execute(
+            'SELECT id, usuario, data_criado, data_atualizado, tipo, ativo FROM usuarios WHERE usuario != ?',
+            ['luiz']
+        )
 
-    const [rows] = await pool.execute(
-        'SELECT id, usuario, data_criado, data_atualizado, tipo, ativo FROM usuarios WHERE usuario != ?',
-        ['luiz']
-    )
+        if (rows.length === 0) {
+            return res.status(404).json({ message: 'Usuário não encontrado' });
+        }
 
-    if (rows.length === 0) {
-        return res.status(404).json({ message: 'Usuário não encontrado' });
+        const formattedRows = rows.map(row => ({
+            ...row,
+            tipo: row.tipo == 'o' ? 'Operador' : 'Financeiro',
+            ativo: row.ativo == 's' ? 'Sim' : 'Não',
+            data_criado: new Date(row.data_criado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+            data_atualizado: new Date(row.data_atualizado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+        }));
+
+        return res.status(200).json({
+            usersRow: formattedRows
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
     }
-
-    const formattedRows = rows.map(row => ({
-        ...row,
-        tipo: row.tipo == 'o' ? 'Operador' : 'Financeiro',
-        ativo: row.ativo == 's' ? 'Sim' : 'Não',
-        data_criado: new Date(row.data_criado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
-        data_atualizado: new Date(row.data_atualizado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
-    }));
-
-    return res.status(200).json({
-        usersRow: formattedRows
-    });
-
 });
 
 app.get('/api/get-user/:id', async (req, res) => {
@@ -135,7 +148,7 @@ app.post('/api/login', async (req, res) => {
 
     try {
         const [rows] = await pool.execute(
-            'SELECT id, senha_hash FROM usuarios WHERE usuario = ?',
+            'SELECT id, senha_hash, tipo FROM usuarios WHERE usuario = ?',
             [usuario]
         );
 
@@ -155,6 +168,7 @@ app.post('/api/login', async (req, res) => {
 
             req.session.user_id = user.id;
             req.session.usuario = usuario;
+            req.session.user_type = user.tipo;
 
             req.session.save(() => {
                 res.status(200).json('foi-se');
@@ -182,19 +196,23 @@ app.post('/api/insert-user', async (req, res) => {
     if (!tipo || !['o', 'f'].includes(tipo)) {
         return res.status(400).json({ statSwal: 'error', message: 'Tipo de Usuário não informado' });
     }
+    try {
+        senhaHash = await argon2.hash(senha, { type: argon2.argon2id });
 
-    senhaHash = await argon2.hash(senha, { type: argon2.argon2id });
+        await pool.execute(
+            'INSERT INTO usuarios (usuario, senha_hash, tipo) VALUES (?, ?, ?)',
+            [
+                usuario,
+                senhaHash,
+                tipo
+            ]
+        );
 
-    await pool.execute(
-        'INSERT INTO usuarios (usuario, senha_hash, tipo) VALUES (?, ?, ?)',
-        [
-            usuario,
-            senhaHash,
-            tipo
-        ]
-    );
-
-    return res.status(200).end();
+        return res.status(200).end();
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
 });
 
 /**
@@ -209,30 +227,39 @@ app.put('/api/deactivate-user/:id', async (req, res) => {
 
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
-    const { user } = req.params.id;
+    const id = req.params.id;
 
-    if (!user) {
+
+    if (!id) {
         return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
     }
+    try {
+        await pool.execute("UPDATE usuarios SET ativo = 'n' WHERE id = ?", [id]);
 
-    await pool.execute("UPDATE usuarios SET ativo = 'n' WHERE id = ?", [user]);
-
-    return res.status(200).end();
+        return res.status(200).end();
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
 })
 
 app.put('/api/activate-user/:id', async (req, res) => {
 
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
-    const { user } = req.params.id;
+    const id = req.params.id;
 
-    if (!user) {
+    if (!id) {
         return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
     }
+    try {
+        await pool.execute("UPDATE usuarios SET ativo = 's' WHERE id = ?", [id]);
 
-    await pool.execute("UPDATE usuarios SET ativo = 's' WHERE id = ?", [user]);
-
-    return res.status(200).end();
+        return res.status(200).end();
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
 })
 
 app.put('/api/update-user/:id', async (req, res) => {
@@ -240,6 +267,10 @@ app.put('/api/update-user/:id', async (req, res) => {
 
     try {
         const id = req.params.id;
+
+        if (!id) {
+            return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
+        }
 
         const { senha, tipo } = req.body;
 

@@ -2,7 +2,7 @@ import Menu from "../components/menu"
 import YoloViewer from "../components/YoloViewer"
 import "../assets/js/bootstrap.esm.min.js"
 import { useState } from "react";
-import YoloViewerTraseiro from "../components/YoloViewerTraseiro.jsx";
+import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
 
 export default function Painel() {
   const [placa, setPlaca] = useState('');
@@ -29,6 +29,7 @@ export default function Painel() {
     setPlaca(placaDetectada);
     setYoloAtivo(false);
   };
+
   const handlePlacaDetectadaSaida = (placaDetectada) => {
     setPlacaSaida(placaDetectada);
     setYoloAtivoSaida(false);
@@ -57,6 +58,16 @@ export default function Painel() {
                             {yoloAtivo && <YoloViewer onPlacaDetectada={handlePlacaDetectada} />}
                           </div>
                         </div>
+                        <div className="row">
+                          <div className="col-md-12 d-flex justify-content-center">
+                            <form onSubmit={handleSubmit}>
+                              <div className="plate-field">
+                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
+                              </div>
+                              <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR ENTRADA</button>
+                            </form>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -71,22 +82,23 @@ export default function Painel() {
                             {yoloAtivoSaida && <YoloViewerTraseiro onPlacaDetectadaTraseira={handlePlacaDetectadaSaida} />}
                           </div>
                         </div>
+                        <div className="row">
+                          <div className="col-md-12 d-flex justify-content-center">
+                            <form onSubmit={handleSubmitSaida}>
+                              <div className="plate-field">
+                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa-saida" value={placaSaida} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlacaSaida(e.target.value)} />
+                              </div>
+                              <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
+                            </form>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="row">
-                <div className="col-md-12 d-flex justify-content-center">
-                  <form onSubmit={handleSubmit}>
-                    <div className="plate-field">
-                      <input type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
-                    </div>
-                    <button type="submit">Enviar</button>
-                  </form>
-                </div>
-              </div>
+
             </div>
           </div>
         </div>

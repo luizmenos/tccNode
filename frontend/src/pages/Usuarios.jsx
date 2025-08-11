@@ -111,6 +111,7 @@ export default function Usuarios() {
             icon: 'question'
         }).then((result) => {
             if (result.isConfirmed) {
+                console.log(id);
                 fetch(`http://localhost:3000/api/deactivate-user/${id}`, {
                     method: 'PUT',
                     credentials: 'include'
@@ -335,16 +336,16 @@ export default function Usuarios() {
                                 <div className="container-fluid">
                                     <div className="row mb-3">
                                         <div className="col-md-4">
-                                            <div className="card text-white bg-card-2">
+                                            <div className="card text-dark ">{/*text-white bg-card-2*/}
                                                 <div className="card-body">
-                                                    <div className="row align-items-center">
+                                                    <div className="row align-items-center w-100">
                                                         <div className="col">
                                                             <p className="card-text">
-                                                                Usuários
+                                                                Total
                                                             </p>
                                                             <h3 className="card-title">{quantUsuarios}</h3>
                                                         </div>
-                                                        <div className="col-auto">
+                                                        <div className="col-auto border-1 border rounded">
                                                             <i className="bi bi-people fs-2"></i>
                                                         </div>
                                                     </div>
@@ -352,16 +353,16 @@ export default function Usuarios() {
                                             </div>
                                         </div>
                                         <div className="col-md-4">
-                                            <div className="card text-white bg-card-3">
+                                            <div className="card text-dark">{/*text-white bg-card-3*/}
                                                 <div className="card-body">
-                                                    <div className="row align-items-center">
+                                                    <div className="row align-items-center w-100">
                                                         <div className="col">
                                                             <p className="card-text">
-                                                                Usuários Ativos
+                                                                Ativos
                                                             </p>
                                                             <h3 className="card-title">{quantUsuariosAtivos}</h3>
                                                         </div>
-                                                        <div className="col-auto">
+                                                        <div className="col-auto border-1 border rounded">
                                                             <i className="bi bi-person-check fs-2"></i>
                                                         </div>
                                                     </div>
@@ -369,16 +370,16 @@ export default function Usuarios() {
                                             </div>
                                         </div>
                                         <div className="col-md-4">
-                                            <div className="card text-white bg-card-1">
+                                            <div className="card text-dark">{/*text-white bg-card-1*/}
                                                 <div className="card-body">
-                                                    <div className="row align-items-center">
+                                                    <div className="row align-items-center w-100">
                                                         <div className="col">
                                                             <p className="card-text">
-                                                                Usuários Desativados
+                                                                Desativados
                                                             </p>
                                                             <h3 className="card-title">{quantUsuariosInativos}</h3>
                                                         </div>
-                                                        <div className="col-auto">
+                                                        <div className="col-auto border-1 border rounded">
                                                             <i className="bi bi-person-x fs-2"></i>
                                                         </div>
                                                     </div>

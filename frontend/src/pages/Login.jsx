@@ -21,25 +21,36 @@ export default function Login() {
         setMostrarSenha(!mostrarSenha);
     };
 
-    const validar = (e) => {
-        e.preventDefault();
-        for (const campo in formData) {
-            if (formData[campo].trim() === '') {
-                Swal.fire('',
-                    `O campo ${campo.charAt(0).toUpperCase() + campo.slice(1)} não pode estar vazio`,
-                    'warning'
-                );
-                return;
-            }
-        }
-        fetch('http://localhost:3000/api/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) })
-            .then((response) => {
-                if (response.status === 200) {
-                    navigate('./Painel')
-                } else {
-                    Swal.fire('', `${response.erro}`, `${response.statSwal}`);
+    const validar = async (e) => {
+
+        try {
+            e.preventDefault();
+            for (const campo in formData) {
+                if (formData[campo].trim() === '') {
+                    Swal.fire('',
+                        `O campo ${campo.charAt(0).toUpperCase() + campo.slice(1)} não pode estar vazio`,
+                        'warning'
+                    );
+                    return;
                 }
-            });
+            }
+
+            const response = await fetch('http://localhost:3000/api/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) })
+
+            if (!response.ok) {
+
+                const errorData = await response.json();
+                // console.log(errorData);
+
+                throw new Error(errorData.erro || 'Ocorreu um erro desconhecido');
+            }
+            if (response.status === 200) {
+                navigate('./Painel');
+            }
+
+        } catch (error) {
+            Swal.fire('', `${error.message}`, `warning`);
+        }
     }
 
     const handleChange = (e) => {
