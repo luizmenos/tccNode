@@ -1,11 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useAuth } from "../context/AuthProvider";
 
-function YoloViewer({ onPlacaDetectada }) {
+function YoloViewer({ token, onPlacaDetectada }) {
     const [imgData, setImgData] = useState("");
-
+    const { tokenEntrada, loading } = useAuth();
 
     useEffect(() => {
-        const ws = new WebSocket("wss://localhost:8000/ws/yolo");
+
+        if (loading || !tokenEntrada) return;
+
+        const ws = new WebSocket("ws://localhost:8000/ws/yolo");
 
         ws.onopen = (event) => {
             console.log("Conexão aberta, enviando token para autenticação...");
@@ -42,9 +46,10 @@ function YoloViewer({ onPlacaDetectada }) {
         };
 
 
-    }, [onPlacaDetectada]);
+    }, [onPlacaDetectada, loading]);
 
-
+    if (loading) return <p>Verificando permissões...</p>;
+    if (!tokenEntrada) return <p>Você não tem permissão para acessar este recurso.</p>;
 
     return (
         <>

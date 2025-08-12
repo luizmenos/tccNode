@@ -1,11 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useAuth } from "../context/AuthProvider";
 
 function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
     const [imgData, setImgData] = useState("");
-
+    const { tokenSaida, loading } = useAuth();
 
     useEffect(() => {
-        const ws = new WebSocket("ws://localhost:8000/ws/yolo");
+
+        if (loading || !tokenEntrada) return;
+
+        const ws = new WebSocket("ws://localhost:8000/ws/yoloTraseiro");
 
         ws.onopen = (event) => {
             console.log("Conexão aberta, enviando token para autenticação...");
@@ -14,7 +18,7 @@ function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
                 token: tokenSaida
             }));
         };
-        
+
         ws.onmessage = (event) => {
             try {
                 const data = JSON.parse(event.data);

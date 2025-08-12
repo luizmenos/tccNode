@@ -1,49 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthProvider';
 import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import "../assets/styles/styles.css";
 
 function Menu() {
     const navigate = useNavigate();
-    const [auth, setAuth] = useState(null);
-    const [usuario, setUsuario] = useState('');
-    const [tipo, setTipo] = useState('');
-    const [tokenEntrada, setTokenEntrada] = useState('');
-    const [tokenSaida, setTokenSaida] = useState('');
+    const { user, isAuthenticated, loading } = useAuth();
 
     useEffect(() => {
-        fetch('http://localhost:3000/api/check-auth', {
-            credentials: 'include'
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.authenticated) {
-                    setAuth(true);
-                    setUsuario(data.user);
-                    setTipo(data.tipo);
-                } else {
-                    navigate('/');
-                }
-            });
-    }, []);
 
-    if (auth === null) return <p>Verificando autenticação...</p>;
-    if (!auth) return null;
+        if (!loading && !isAuthenticated) {
+            navigate('/');
+        }
+    }, [loading, isAuthenticated, navigate]);
 
-    if (['o', 'a'].includes(tipo)) {
-        useEffect(() => {
-            fetch('http://localhost:3000/api/get-tokens', {
-                credentials: 'include'
-            })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.tokenEntrada) {
-                        setTokenEntrada(data.tokenEntrada);
-                    }
-                    if (data.tokenSaida) {
-                        setTokenSaida(data.tokenSaida);
-                    }
-                });
-        }, []);
+
+    if (loading || !isAuthenticated) {
+        return null;
     }
 
     return (
@@ -97,7 +70,7 @@ function Menu() {
                             </span>
                         </a>
                     </li>
-                    {usuario === 'luiz' && (
+                    {user === 'luiz' && (
                         <li className="nav-item">
                             <a href="usuarios" className={
                                 location.pathname === '/usuarios'
@@ -116,7 +89,13 @@ function Menu() {
                 <div className="dropdown">
                     <a href="#" className="d-flex align-items-center link-dark text-decoration-none dropdown-toggle" id="dropdownUser2" data-bs-toggle="dropdown" aria-expanded="false">
                         <i className="bi bi-person fs-6"></i>
-                        <strong>{(usuario.charAt(0).toUpperCase() + usuario.slice(1))}</strong>
+
+                        {user && (
+
+                            <strong>
+                                {user.nome.charAt(0).toUpperCase() + user.nome.slice(1)}
+                            </strong>
+                        )}
                     </a>
                     <ul className="dropdown-menu text-small shadow" aria-labelledby="dropdownUser2">
                         <li><a className="dropdown-item" href="#">New project...</a></li>
@@ -155,7 +134,7 @@ function Menu() {
                             <i className="bi bi-grid fs-6"></i>
                         </a>
                     </li>
-                    {usuario === 'luiz' && (
+                    {user === 'luiz' && (
                         <li>
                             <a href="#" className="nav-link py-3 border-bottom" title="" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Customers">
                                 <i className="bi bi-people fs-6"></i>

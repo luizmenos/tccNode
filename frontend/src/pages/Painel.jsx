@@ -1,8 +1,8 @@
 import Menu from "../components/menu"
 import YoloViewer from "../components/YoloViewer"
+import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
 import "../assets/js/bootstrap.esm.min.js"
 import { useState } from "react";
-import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
 
 export default function Painel() {
   const [placa, setPlaca] = useState('');
@@ -34,6 +34,7 @@ export default function Painel() {
     setPlacaSaida(placaDetectada);
     setYoloAtivoSaida(false);
   };
+
 
   return (
     <main className="bg-light-subtle">

@@ -62,7 +62,7 @@ def verificar_token(token: str, secret_key: str):
 
     except jwt.ExpiredSignatureError:
         raise TokenError("Token expirou")
-    except jwt.PyJWTError as e:
+    except JWTError as e:
         raise InvalidToken(f"Token inválido: {e}")
 
 # def verificar_token_ws(token: str):
