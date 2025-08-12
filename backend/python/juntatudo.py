@@ -171,7 +171,7 @@ async def websocket_endpoint(websocket: WebSocket):
         await websocket.close(code=1011, reason="Erro interno do servidor")
 
 @app.websocket("/ws/yoloTraseiro")
-async def websocket_endpoint(websocket: WebSocket):
+async def websocket_endpoint_saida(websocket: WebSocket):
     await websocket.accept()
     
     cap = None

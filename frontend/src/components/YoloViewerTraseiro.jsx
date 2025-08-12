@@ -7,7 +7,7 @@ function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
 
     useEffect(() => {
 
-        if (loading || !tokenEntrada) return;
+        if (loading || !tokenSaida) return;
 
         const wsSaida = new WebSocket("ws://localhost:8000/ws/yoloTraseiro");
 

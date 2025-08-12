@@ -1,5 +1,5 @@
 import { useAuth } from '../context/AuthProvider';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import "../assets/styles/styles.css";
 
@@ -29,17 +29,17 @@ function Menu() {
                 <hr />
                 <ul className="nav nav-pills flex-column mb-auto">
                     <li className="nav-item">
-                        <a href="painel" className={
+                        <Link to="/painel" className={
                             location.pathname === '/painel'
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
                         } aria-current="page">
                             <i className="bi bi-house-door fs-6"></i>
                             <span>Home</span>
-                        </a>
+                        </Link>
                     </li>
                     <li className="nav-item">
-                        <a href="relatorios" className={
+                        <Link to="/relatorios" className={
                             location.pathname === '/relatorios'
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
@@ -48,10 +48,11 @@ function Menu() {
                             <span>
                                 Relatórios
                             </span>
-                        </a>
+                        </Link>
                     </li>
                     <li className="nav-item">
-                        <a href="#" className={
+                        {/* Mesmo para links "mortos", use <Link to="#"> */}
+                        <Link to="#" className={
                             location.pathname === '/seiLa'
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
@@ -60,19 +61,19 @@ function Menu() {
                             <span>
                                 Orders
                             </span>
-                        </a>
+                        </Link>
                     </li>
                     <li className="nav-item">
-                        <a href="#" className="nav-link link-dark">
+                        <Link to="#" className="nav-link link-dark">
                             <i className="bi bi-grid fs-6"></i>
                             <span>
                                 Products
                             </span>
-                        </a>
+                        </Link>
                     </li>
-                    {user === 'luiz' && (
+                    {user?.nome === 'luiz' && (
                         <li className="nav-item">
-                            <a href="usuarios" className={
+                            <Link to="/usuarios" className={
                                 location.pathname === '/usuarios'
                                     ? 'nav-link active'
                                     : 'nav-link link-dark'
@@ -81,7 +82,7 @@ function Menu() {
                                 <span>
                                     Usuários
                                 </span>
-                            </a>
+                            </Link>
                         </li>
                     )}
                 </ul>
