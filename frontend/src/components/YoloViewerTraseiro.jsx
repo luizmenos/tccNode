@@ -9,9 +9,9 @@ function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
 
         if (loading || !tokenEntrada) return;
 
-        const ws = new WebSocket("ws://localhost:8000/ws/yoloTraseiro");
+        const wsSaida = new WebSocket("ws://localhost:8000/ws/yoloTraseiro");
 
-        ws.onopen = (event) => {
+        wsSaida.onopen = (event) => {
             console.log("Conexão aberta, enviando token para autenticação...");
             ws.send(JSON.stringify({
                 type: 'auth',
@@ -19,7 +19,7 @@ function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
             }));
         };
 
-        ws.onmessage = (event) => {
+        wsSaida.onmessage = (event) => {
             try {
                 const data = JSON.parse(event.data);
                 if (data.img) {
@@ -27,7 +27,7 @@ function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
                     console.log("Placa detectada:", data.placa, "Confiança:", data.confianca);
                     if (data.placa != null && data.confianca >= 0.9) {
                         onPlacaDetectadaTraseira(data.placa);
-                        ws.close();
+                        wsSaida.close();
                     }
                 }
             } catch (error) {
@@ -36,7 +36,7 @@ function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
         };
 
         return () => {
-            ws.close();
+            wsSaida.close();
         };
     }, [onPlacaDetectadaTraseira]);
 
