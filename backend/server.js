@@ -3,6 +3,7 @@ const session = require('express-session');
 const cors = require('cors');
 const argon2 = require('argon2');
 const pool = require('./db');
+const jwt = require('jsonwebtoken');
 
 const app = express();
 
@@ -21,7 +22,7 @@ app.use(session({
         secure: false,
         httpOnly: true,
         sameSite: 'lax',
-        maxAge: 6 * 60 * 60 * 1000
+        maxAge: 5 * 60 * 60 * 1000
     }
 }));
 
@@ -35,7 +36,7 @@ app.use(session({
 
 app.get('/api/usuario', (req, res) => {
     try {
-        res.json({ usuario: req.session.usuario || null });
+        return res.json({ usuario: req.session.usuario || null });
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: 'Erro interno no servidor' });
@@ -45,10 +46,29 @@ app.get('/api/usuario', (req, res) => {
 app.get('/api/check-auth', async (req, res) => {
     try {
         if (req.session.usuario) {
-            res.json({ authenticated: true, user: req.session.usuario });
+            return res.json({ authenticated: true, user: req.session.usuario, tipo: req.session.tipo });
         } else {
-            res.json({ authenticated: false });
+            return res.json({ authenticated: false });
         }
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+});
+
+app.get('/api/get-tokens', async (req, res) => {
+    try {
+        if (req.session.usuario && req.session.tokenCameraEntrada && req.session.tokenCameraSaida) {
+            return res.json({
+                tokenEntrada: req.session.tokenCameraEntrada,
+                tokenSaida: req.session.tokenCameraSaida
+            });
+        } else {
+            return res.status(401).json({
+                message: 'O usuário não possui acesso à essa funcionalidade'
+            });
+        }
+
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: 'Erro interno no servidor' });
@@ -168,7 +188,22 @@ app.post('/api/login', async (req, res) => {
 
             req.session.user_id = user.id;
             req.session.usuario = usuario;
-            req.session.user_type = user.tipo;
+            req.session.tipo = user.tipo;
+
+            const payload = {
+                userId: user.id,
+                usuario: user.usuario,
+                tipo: user.tipo
+            };
+
+            if (['o', 'a'].includes(user.tipo)) {
+                const tokenCameraEntrada = jwt.sign(payload, process.env.TOKEN_ENTRADA, { expiresIn: '5h' });
+                const tokenCameraSaida = jwt.sign(payload, process.env.TOKEN_SAIDA, { expiresIn: '5h' });
+
+                req.session.tokenCameraEntrada = tokenCameraEntrada;
+                req.session.tokenCameraSaida = tokenCameraSaida;
+            }
+
 
             req.session.save(() => {
                 res.status(200).json('foi-se');

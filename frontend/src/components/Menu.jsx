@@ -6,6 +6,9 @@ function Menu() {
     const navigate = useNavigate();
     const [auth, setAuth] = useState(null);
     const [usuario, setUsuario] = useState('');
+    const [tipo, setTipo] = useState('');
+    const [tokenEntrada, setTokenEntrada] = useState('');
+    const [tokenSaida, setTokenSaida] = useState('');
 
     useEffect(() => {
         fetch('http://localhost:3000/api/check-auth', {
@@ -16,6 +19,7 @@ function Menu() {
                 if (data.authenticated) {
                     setAuth(true);
                     setUsuario(data.user);
+                    setTipo(data.tipo);
                 } else {
                     navigate('/');
                 }
@@ -24,6 +28,23 @@ function Menu() {
 
     if (auth === null) return <p>Verificando autenticação...</p>;
     if (!auth) return null;
+
+    if (['o', 'a'].includes(tipo)) {
+        useEffect(() => {
+            fetch('http://localhost:3000/api/get-tokens', {
+                credentials: 'include'
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.tokenEntrada) {
+                        setTokenEntrada(data.tokenEntrada);
+                    }
+                    if (data.tokenSaida) {
+                        setTokenSaida(data.tokenSaida);
+                    }
+                });
+        }, []);
+    }
 
     return (
         <>

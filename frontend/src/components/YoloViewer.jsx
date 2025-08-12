@@ -5,7 +5,15 @@ function YoloViewer({ onPlacaDetectada }) {
 
 
     useEffect(() => {
-        const ws = new WebSocket("ws://localhost:8000/ws/yolo?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3VhcmlvX2VudHJhZGEifQ.XcxKDHoOxFXo0ZZCQLVe5WdEibMzTUfkEZiM5jYjAz8");
+        const ws = new WebSocket("wss://localhost:8000/ws/yolo");
+
+        ws.onopen = (event) => {
+            console.log("Conexão aberta, enviando token para autenticação...");
+            ws.send(JSON.stringify({
+                type: 'auth',
+                token: tokenEntrada
+            }));
+        };
 
         ws.onmessage = (event) => {
             try {
@@ -23,9 +31,17 @@ function YoloViewer({ onPlacaDetectada }) {
             }
         };
 
+
+        ws.onclose = (event) => {
+            console.log("Conexão fechada. Motivo:", event.reason);
+        };
+
+
         return () => {
             ws.close();
         };
+
+
     }, [onPlacaDetectada]);
 
 

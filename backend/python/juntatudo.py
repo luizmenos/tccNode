@@ -1,4 +1,5 @@
-from fastapi import FastAPI, WebSocket, HTTPException
+from fastapi import FastAPI, WebSocket, HTTPException, WebSocketDisconnect, WebSocketException
+import json
 import cv2
 import numpy as np
 import urllib.request
@@ -9,39 +10,78 @@ import os
 from ultralytics import YOLO
 from paddleocr import PaddleOCR
 from jose import jwt, JWTError
+from dotenv import load_dotenv
 
 os.environ['KMP_DUPLICATE_LIB_OK'] = 'True'
 
 app = FastAPI()
 ocr = PaddleOCR(use_angle_cls=True, lang='en')
+load_dotenv()
+
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
-webcam_yolo = YOLO('yolov8n.pt')  
+webcam_yolo = YOLO('yolo11n.pt')  
 url = 'http://192.168.35.7:8080/shot.jpg'
 
 
 padrao_placa = re.compile(r"^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$")
 
-SECRET_KEY = "cea087b3f18016b43e0121741941f16f3e4cdc6c630464871a1b368a61410ab0"
+SECRET_KEY_ENTRADA = os.getenv("TOKEN_SECRETO_ENTRADA")
+SECRET_KEY_SAIDA = os.getenv("TOKEN_SECRETO_SAIDA")
 ALGORITHM = "HS256"
 
+class TokenError(Exception): pass
+class InvalidToken(TokenError): pass
+class NotAuthorized(TokenError): pass
 
-def verificar_token_ws(token: str):
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        usuario = payload.get("sub")
-        if usuario != 'usuario_entrada':
-            raise Exception("Usuário inválido")
-    except JWTError:
-        raise Exception("Token inválido")
+def verificar_token(token: str, secret_key: str):
+    """
+    Verifica a validade e autorização de um token JWT.
     
-def verificar_token_ws_traseiro(token: str):
+    Args:
+        token: O token JWT recebido.
+        secret_key: A chave secreta para verificação (entrada ou saida).
+
+    Returns:
+        O payload do token se for válido e autorizado.
+
+    Raises:
+        InvalidToken: Se o token for malformado, expirado ou tiver assinatura inválida.
+        NotAuthorized: Se o usuário dentro do token não tiver permissão.
+    """
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        usuario = payload.get("sub")
-        if usuario != 'usuario_saida':
-            raise Exception("Usuário inválido")
-    except JWTError:
-        raise Exception("Token inválido")
+        payload = jwt.decode(token, secret_key, algorithms=[ALGORITHM])
+
+        user_type = payload.get("tipo")
+        
+ 
+        if user_type not in ['o', 'a']:
+            raise NotAuthorized(f"Usuário do tipo '{user_type}' não tem permissão.")
+        
+
+        return payload
+
+    except jwt.ExpiredSignatureError:
+        raise TokenError("Token expirou")
+    except jwt.PyJWTError as e:
+        raise InvalidToken(f"Token inválido: {e}")
+
+# def verificar_token_ws(token: str):
+#     try:
+#         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+#         usuario = payload.get("sub")
+#         if usuario != 'usuario_entrada':
+#             raise Exception("Usuário inválido")
+#     except JWTError:
+#         raise Exception("Token inválido")
+    
+# def verificar_token_ws_traseiro(token: str):
+#     try:
+#         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+#         usuario = payload.get("sub")
+#         if usuario != 'usuario_saida':
+#             raise Exception("Usuário inválido")
+#     except JWTError:
+#         raise Exception("Token inválido")
 
 def extrair_placa_ocr(imagem):
     melhor_texto = ''
@@ -63,12 +103,32 @@ def extrair_placa_ocr(imagem):
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
 
-    try:
-        token = websocket.query_params.get("token")
-        if not token:
-            raise Exception("Token não fornecido")
-        verificar_token_ws(token)
+    authenticated = False
+    dados_usuario = None
 
+    try:
+        auth_message_str = await websocket.receive_text()
+        
+        try:
+            auth_data = json.loads(auth_message_str)
+      
+            if auth_data.get("type") == "auth" and "token" in auth_data:
+                token = auth_data["token"]
+                dados_usuario = verificar_token(token, SECRET_KEY_ENTRADA) 
+                
+                authenticated = True
+                print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
+                
+                # await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
+                
+            else:
+                raise InvalidToken("Formato da mensagem de autenticação inválido.")
+
+        except (json.JSONDecodeError, TokenError) as e:
+            print(f"Falha na autenticação: {e}")
+            await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
+            return
+   
         while True:
             img_resp = urllib.request.urlopen(url)
             img_np = np.array(bytearray(img_resp.read()), dtype=np.uint8)
@@ -101,22 +161,46 @@ async def websocket_endpoint(websocket: WebSocket):
             })
 
             await asyncio.sleep(0.3)  
+    except WebSocketDisconnect:
+        if authenticated:
+            print(f"Cliente {dados_usuario.get('usuario')} desconectado.")
+        else:
+            print("Cliente não autenticado desconectado.")
     except Exception as e:
-        print(f"Erro no WebSocket: {e}")
-        await websocket.send_json({'erro': str(e)})
-        await websocket.close()
+        print(f"Ocorreu um erro inesperado: {e}")
+        await websocket.close(code=1011, reason="Erro interno do servidor")
 
 @app.websocket("/ws/yoloTraseiro")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
+    
     cap = None
+    authenticated = False
+    dados_usuario = None
 
     try:
-        token = websocket.query_params.get("token")
-        if not token:
-            raise Exception("Token não fornecido")
-        verificar_token_ws_traseiro(token)
+        auth_message_str = await websocket.receive_text()
+        
+        try:
+            auth_data = json.loads(auth_message_str)
+      
+            if auth_data.get("type") == "auth" and "token" in auth_data:
+                token = auth_data["token"]
+                dados_usuario = verificar_token(token, SECRET_KEY_ENTRADA) 
+                
+                authenticated = True
+                print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
+                
+                # await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
+                
+            else:
+                raise InvalidToken("Formato da mensagem de autenticação inválido.")
 
+        except (json.JSONDecodeError, TokenError) as e:
+            print(f"Falha na autenticação: {e}")
+            await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
+            return
+        
         cap =  cv2.VideoCapture(0)
         if not cap.isOpened():
             raise Exception("Não foi possível acessar a webcam")
@@ -151,12 +235,14 @@ async def websocket_endpoint(websocket: WebSocket):
             })
 
             await asyncio.sleep(0.3) 
+    except WebSocketDisconnect:
+        if authenticated:
+            print(f"Cliente {dados_usuario.get('usuario')} desconectado.")
+        else:
+            print("Cliente não autenticado desconectado.")
     except Exception as e:
-        import traceback
-        print("Erro no WebSocket:")
-        traceback.print_exc()
-        await websocket.send_json({'erro': str(e)})
-        await websocket.close()
+        print(f"Ocorreu um erro inesperado: {e}")
+        await websocket.close(code=1011, reason="Erro interno do servidor")
     finally:
         if cap:
             cap.release()

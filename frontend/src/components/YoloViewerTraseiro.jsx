@@ -5,8 +5,16 @@ function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
 
 
     useEffect(() => {
-        const ws = new WebSocket("ws://localhost:8000/ws/yolo?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3VhcmlvX3NhaWRhIn0.ZTxGGnMc4oMrhuxuwPKmsKxeiWvFkE6TQ0D4L4XczWo");
+        const ws = new WebSocket("ws://localhost:8000/ws/yolo");
 
+        ws.onopen = (event) => {
+            console.log("Conexão aberta, enviando token para autenticação...");
+            ws.send(JSON.stringify({
+                type: 'auth',
+                token: tokenSaida
+            }));
+        };
+        
         ws.onmessage = (event) => {
             try {
                 const data = JSON.parse(event.data);
