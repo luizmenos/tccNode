@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 
-function YoloViewer({ token, onPlacaDetectada }) {
+function YoloViewer({ onPlacaDetectada }) {
     const [imgData, setImgData] = useState("");
     const { tokenEntrada, loading } = useAuth();
 

@@ -54,19 +54,21 @@ export default function Painel() {
                         <h5 className="card-title">Visualização da Câmera <strong>Entrada</strong> em Tempo Real</h5>
                       </div>
                       <div className="card-body d-flex justify-content-center align-items-center">
-                        <div className="row">
-                          <div className="col-md-12">
-                            {yoloAtivo && <YoloViewer onPlacaDetectada={handlePlacaDetectada} />}
+                        <div className="container-fluid">
+                          <div className="row">
+                            <div className="col-md-12">
+                              {yoloAtivo && <YoloViewer onPlacaDetectada={handlePlacaDetectada} />}
+                            </div>
                           </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-12 d-flex justify-content-center">
-                            <form onSubmit={handleSubmit}>
-                              <div className="plate-field">
-                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
-                              </div>
-                              <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR ENTRADA</button>
-                            </form>
+                          <div className="row">
+                            <div className="col-md-12 d-flex justify-content-center">
+                              <form onSubmit={handleSubmit}>
+                                <div className="plate-field">
+                                  <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
+                                </div>
+                                <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR ENTRADA</button>
+                              </form>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -78,19 +80,21 @@ export default function Painel() {
                         <h5 className="card-title">Visualização da Câmera <strong>Saída</strong> em Tempo Real</h5>
                       </div>
                       <div className="card-body d-flex justify-content-center align-items-center">
-                        <div className="row">
-                          <div className="col-md-12">
-                            {yoloAtivoSaida && <YoloViewerTraseiro onPlacaDetectadaTraseira={handlePlacaDetectadaSaida} />}
+                        <div className="container-fluid">
+                          <div className="row">
+                            <div className="col-md-12">
+                              {yoloAtivoSaida && <YoloViewerTraseiro onPlacaDetectadaTraseira={handlePlacaDetectadaSaida} />}
+                            </div>
                           </div>
-                        </div>
-                        <div className="row">
-                          <div className="col-md-12 d-flex justify-content-center">
-                            <form onSubmit={handleSubmitSaida}>
-                              <div className="plate-field">
-                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa-saida" value={placaSaida} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlacaSaida(e.target.value)} />
-                              </div>
-                              <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
-                            </form>
+                          <div className="row">
+                            <div className="col-md-12 d-flex justify-content-center">
+                              <form onSubmit={handleSubmitSaida}>
+                                <div className="plate-field">
+                                  <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa-saida" value={placaSaida} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlacaSaida(e.target.value)} />
+                                </div>
+                                <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
+                              </form>
+                            </div>
                           </div>
                         </div>
                       </div>
