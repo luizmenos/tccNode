@@ -13,7 +13,7 @@ function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
 
         wsSaida.onopen = (event) => {
             console.log("Conexão aberta, enviando token para autenticação...");
-            ws.send(JSON.stringify({
+            wsSaida.send(JSON.stringify({
                 type: 'auth',
                 token: tokenSaida
             }));

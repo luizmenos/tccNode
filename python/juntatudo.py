@@ -20,13 +20,13 @@ load_dotenv()
 
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
 webcam_yolo = YOLO('yolo11n.pt')  
-url = 'http://192.168.35.7:8080/shot.jpg'
+url = 'http://192.168.10.70:8080/shot.jpg'
 
 
 padrao_placa = re.compile(r"^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$")
 
-SECRET_KEY_ENTRADA = os.getenv("TOKEN_SECRETO_ENTRADA")
-SECRET_KEY_SAIDA = os.getenv("TOKEN_SECRETO_SAIDA")
+SECRET_KEY_ENTRADA = os.getenv("TOKEN_ENTRADA")
+SECRET_KEY_SAIDA = os.getenv("TOKEN_SAIDA")
 ALGORITHM = "HS256"
 
 class TokenError(Exception): pass
@@ -111,7 +111,7 @@ async def websocket_endpoint(websocket: WebSocket):
         
         try:
             auth_data = json.loads(auth_message_str)
-      
+            print (auth_data['token'])
             if auth_data.get("type") == "auth" and "token" in auth_data:
                 token = auth_data["token"]
                 dados_usuario = verificar_token(token, SECRET_KEY_ENTRADA) 
@@ -119,7 +119,7 @@ async def websocket_endpoint(websocket: WebSocket):
                 authenticated = True
                 print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
                 
-                # await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
+                await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
                 
             else:
                 raise InvalidToken("Formato da mensagem de autenticação inválido.")
@@ -186,7 +186,7 @@ async def websocket_endpoint_saida(websocket: WebSocket):
       
             if auth_data.get("type") == "auth" and "token" in auth_data:
                 token = auth_data["token"]
-                dados_usuario = verificar_token(token, SECRET_KEY_ENTRADA) 
+                dados_usuario = verificar_token(token, SECRET_KEY_SAIDA) 
                 
                 authenticated = True
                 print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
