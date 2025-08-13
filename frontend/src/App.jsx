@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Login from './pages/Login';
-import Painel from './pages/painel';
+import Painel from './pages/Painel';
 import Usuarios from './pages/Usuarios';
 import FormUsuarios from './pages/FormUsuarios';
 import { AuthProvider } from './context/AuthProvider';

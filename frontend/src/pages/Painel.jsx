@@ -1,4 +1,4 @@
-import Menu from "../components/menu"
+import Menu from "../components/Menu"
 import YoloViewer from "../components/YoloViewer"
 import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
 import "../assets/js/bootstrap.esm.min.js"
@@ -65,7 +65,7 @@ export default function Painel() {
                               <div className="plate-field">
                                 <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
                               </div>
-                              <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR ENTRADA</button>
+                              <button className="btn btn-dark w-100 fs-3" type="submit">CONFIRMAR ENTRADA</button>
                             </form>
                           </div>
                         </div>
@@ -89,7 +89,7 @@ export default function Painel() {
                               <div className="plate-field">
                                 <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa-saida" value={placaSaida} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlacaSaida(e.target.value)} />
                               </div>
-                              <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
+                              <button className="btn btn-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
                             </form>
                           </div>
                         </div>

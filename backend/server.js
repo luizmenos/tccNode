@@ -1,18 +1,20 @@
-const express = require('express');
-const session = require('express-session');
-const cors = require('cors');
-const argon2 = require('argon2');
-const pool = require('./db');
-const jwt = require('jsonwebtoken');
+import express, { json } from 'express';
+import session from 'express-session';
+import cors from 'cors';
+import { verify, hash, argon2id } from 'argon2';
+import pool from './db.js';
+import jwt from 'jsonwebtoken';
 
 const app = express();
+
+const { sign } = jwt;
 
 app.use(cors({
     origin: 'http://localhost:5173',
     credentials: true
 }));
 
-app.use(express.json());
+app.use(json());
 
 app.use(session({
     secret: 'segredinho123',
@@ -79,7 +81,7 @@ app.get('/api/get-users', async (req, res) => {
 
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
     try {
-        const [rows] = await pool.execute(
+        const [rows] = await execute(
             'SELECT id, usuario, data_criado, data_atualizado, tipo, ativo FROM usuarios WHERE usuario != ?',
             ['luiz']
         )
@@ -110,7 +112,7 @@ app.get('/api/get-user/:id', async (req, res) => {
 
     try {
         const id = req.params.id;
-        const [rows] = await pool.execute('SELECT tipo, usuario FROM usuarios WHERE id = ?', [id]);
+        const [rows] = await execute('SELECT tipo, usuario FROM usuarios WHERE id = ?', [id]);
 
 
         if (rows.length === 0) {
@@ -129,14 +131,14 @@ app.get('/api/get-users-stats', async (req, res) => {
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
     try {
-        const [rows] = await pool.execute('SELECT COUNT(*) AS quantUsuarios FROM usuarios');
+        const [rows] = await execute('SELECT COUNT(*) AS quantUsuarios FROM usuarios');
 
         if (rows.length === 0) {
             return res.status(404).json({ message: 'Usuários não encontrados' });
         }
 
-        const [rowsActive] = await pool.execute("SELECT COUNT(*) AS quantAtivos FROM usuarios WHERE ativo = 's'");
-        const [rowsInactive] = await pool.execute("SELECT COUNT(*) AS quantInativos FROM usuarios WHERE ativo = 'n'");
+        const [rowsActive] = await execute("SELECT COUNT(*) AS quantAtivos FROM usuarios WHERE ativo = 's'");
+        const [rowsInactive] = await execute("SELECT COUNT(*) AS quantInativos FROM usuarios WHERE ativo = 'n'");
 
         return res.status(200).json({
             usersCount: rows[0],
@@ -167,7 +169,7 @@ app.post('/api/login', async (req, res) => {
     }
 
     try {
-        const [rows] = await pool.execute(
+        const [rows] = await execute(
             'SELECT id, senha_hash, tipo FROM usuarios WHERE usuario = ?',
             [usuario]
         );
@@ -177,7 +179,7 @@ app.post('/api/login', async (req, res) => {
         }
 
         const user = rows[0];
-        const match = await argon2.verify(user.senha_hash, senha);
+        const match = await verify(user.senha_hash, senha);
 
         if (!match) {
             return res.status(401).json({ statSwal: 'error', erro: 'Senha incorreta' });
@@ -197,8 +199,8 @@ app.post('/api/login', async (req, res) => {
             };
 
             if (['o', 'a'].includes(user.tipo)) {
-                const tokenCameraEntrada = jwt.sign(payload, process.env.TOKEN_ENTRADA, { expiresIn: '5h' });
-                const tokenCameraSaida = jwt.sign(payload, process.env.TOKEN_SAIDA, { expiresIn: '5h' });
+                const tokenCameraEntrada = sign(payload, process.env.TOKEN_ENTRADA, { expiresIn: '5h' });
+                const tokenCameraSaida = sign(payload, process.env.TOKEN_SAIDA, { expiresIn: '5h' });
 
                 req.session.tokenCameraEntrada = tokenCameraEntrada;
                 req.session.tokenCameraSaida = tokenCameraSaida;
@@ -232,9 +234,9 @@ app.post('/api/insert-user', async (req, res) => {
         return res.status(400).json({ statSwal: 'error', message: 'Tipo de Usuário não informado' });
     }
     try {
-        senhaHash = await argon2.hash(senha, { type: argon2.argon2id });
+        senhaHash = await hash(senha, { type: argon2id });
 
-        await pool.execute(
+        await execute(
             'INSERT INTO usuarios (usuario, senha_hash, tipo) VALUES (?, ?, ?)',
             [
                 usuario,
@@ -269,7 +271,7 @@ app.put('/api/deactivate-user/:id', async (req, res) => {
         return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
     }
     try {
-        await pool.execute("UPDATE usuarios SET ativo = 'n' WHERE id = ?", [id]);
+        await execute("UPDATE usuarios SET ativo = 'n' WHERE id = ?", [id]);
 
         return res.status(200).end();
     } catch (error) {
@@ -288,7 +290,7 @@ app.put('/api/activate-user/:id', async (req, res) => {
         return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
     }
     try {
-        await pool.execute("UPDATE usuarios SET ativo = 's' WHERE id = ?", [id]);
+        await execute("UPDATE usuarios SET ativo = 's' WHERE id = ?", [id]);
 
         return res.status(200).end();
     } catch (error) {
@@ -310,12 +312,12 @@ app.put('/api/update-user/:id', async (req, res) => {
         const { senha, tipo } = req.body;
 
         if (senha && senha.trim() != '') {
-            const senhaHash = await argon2.hash(senha, { type: argon2.argon2id });
-            await pool.execute("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [senhaHash, id]);
+            const senhaHash = await hash(senha, { type: argon2id });
+            await execute("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [senhaHash, id]);
         }
 
         if (tipo) {
-            await pool.execute("UPDATE usuarios SET tipo = ? WHERE id = ?", [tipo, id]);
+            await execute("UPDATE usuarios SET tipo = ? WHERE id = ?", [tipo, id]);
         }
 
         return res.status(200).end();

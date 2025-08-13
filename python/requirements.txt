@@ -1,0 +1,9 @@
+numpy
+fastapi[standard]
+jose[cryptography]
+python-jose
+ultralytics
+paddlepaddle
+paddleocr
+python-dotenv
+opencv-python

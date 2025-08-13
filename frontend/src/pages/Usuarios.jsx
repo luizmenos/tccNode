@@ -1,4 +1,4 @@
-import Menu from "../components/menu";
+import Menu from "../components/Menu";
 import { useState, useEffect } from "react";
 import jszip from 'jszip';
 import pdfmake from 'pdfmake';

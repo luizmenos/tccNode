@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Menu from "../components/menu";
+import Menu from "../components/Menu";
 import { useNavigate } from 'react-router-dom';
 import Swal from "sweetalert2";
 export default function FormUsuarios() {

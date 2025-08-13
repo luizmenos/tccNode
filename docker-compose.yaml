@@ -1,0 +1,67 @@
+services:
+  # Serviço do Backend Node.js
+  backend:
+    build: ./backend
+    container_name: meu-backend-node
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules # Garante que os node_modules do container não sejam sobrescritos
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - db
+    networks:
+      - minha-rede
+
+  # Serviço do Frontend React
+  frontend:
+    build: ./frontend
+    container_name: meu-frontend-react
+    restart: always
+    ports:
+      - "5173:80" # Mapeia a porta 80 do container Nginx para a 5173 da sua máquina
+    volumes:
+      - ./frontend/src:/app/src # Para desenvolvimento com hot-reload
+    networks:
+      - minha-rede
+
+  # Serviço Python com FastAPI
+  python-service:
+    build: ./python
+    container_name: meu-servico-python
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./python:/app
+    depends_on:
+      - db
+    networks:
+      - minha-rede
+
+  # Serviço do Banco de Dados MySQL
+  db:
+    image: mysql:latest
+    container_name: meu-banco-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: sua_senha_root_aqui
+      MYSQL_DATABASE: nome_do_seu_banco
+      MYSQL_USER: seu_usuario_aqui
+      MYSQL_PASSWORD: sua_senha_aqui
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - minha-rede
+
+networks:
+  minha-rede:
+    driver: bridge
+
+volumes:
+  mysql-data:
