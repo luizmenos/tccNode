@@ -1,73 +1,74 @@
-# services:
-#   # Serviço do Backend Node.js
-#   backend:
-#     build: 
-#       context: ./backend
-#       dockerfile: Dockerfile.dev
-#     container_name: meu-backend-node-dev
-#     ports:
-#       - "3000:3000"
-#     volumes:
-#       # Mapeia o código para o container, incluindo node_modules para evitar reinstalações
-#       - ./backend:/app
-#       - /app/node_modules
-#     env_file:
-#       - ./backend/.env
-#     networks:
-#       - minha-rede
+services:
+  # Serviço do Backend Node.js
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: meu-backend-node-dev
+    command: npm run dev
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mapeia o código para o container, incluindo node_modules para evitar reinstalações
+      - ./backend:/app
+      - /app/node_modules
+    env_file:
+      - ./backend/.env
+    networks:
+      - minha-rede
 
-#   # Serviço do Frontend React
-#   frontend:
-#     # Não vamos usar o Dockerfile de produção. Usamos uma imagem base do Node.
-#     image: node:22-alpine
-#     container_name: meu-frontend-react-dev
-#     working_dir: /app
-#     ports:
-#       # Mapeamos a porta do Vite (5173) diretamente
-#       - "5173:5173"
-#     volumes:
-#       # Mapeamos TODO o código-fonte do frontend
-#       - ./frontend:/app
-#     # O comando mágico para instalar dependências (se necessário) e iniciar o servidor de dev
-#     command: sh -c "npm install && npm run dev"
-#     networks:
-#       - minha-rede
+  # Serviço do Frontend React
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: meu-frontend-react-dev
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    networks:
+      - minha-rede
 
-#   # Serviço Python com FastAPI
-#   python-service:
-#     build: ./python
-#     container_name: meu-servico-python
-#     restart: always
-#     ports:
-#       - "8000:8000"
-#     volumes:
-#       - ./python:/app
-#     depends_on:
-#       - db
-#     networks:
-#       - minha-rede
+  # Serviço Python com FastAPI
+  python-service:
+    build: ./python
+    container_name: meu-servico-python
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./python:/app
+    depends_on:
+      - db
+    networks:
+      - minha-rede
 
-#   # Serviço do Banco de Dados MySQL
-#   db:
-#     image: mysql:latest
-#     container_name: meu-banco-mysql
-#     restart: always
-#     environment:
-#       MYSQL_ROOT_PASSWORD: root_password1337
-#       MYSQL_DATABASE: estacionamento
-#       MYSQL_USER: tcc_user
-#       MYSQL_PASSWORD: app_password3306
-#     ports:
-#       - "3306:3306"
-#     volumes:
-#       - mysql-data:/var/lib/mysql
-#       - ./docker-entrypoint-initdb.d/estacionamento.sql:/docker-entrypoint-initdb.d/estacionamento.sql 
-#     networks:
-#       - minha-rede
+  # Serviço do Banco de Dados MySQL
+  db:
+    image: mysql:latest
+    container_name: meu-banco-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password1337
+      MYSQL_DATABASE: estacionamento
+      MYSQL_USER: tcc_user
+      MYSQL_PASSWORD: app_password3306
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker-entrypoint-initdb.d/estacionamento.sql:/docker-entrypoint-initdb.d/estacionamento.sql
+    networks:
+      - minha-rede
 
-# networks:
-#   minha-rede:
-#     driver: bridge
+networks:
+  minha-rede:
+    driver: bridge
 
-# volumes:
-#   mysql-data:
+volumes:
+  mysql-data:

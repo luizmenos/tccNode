@@ -1,0 +1,18 @@
+ARG NODE_VERSION=22.13.0
+
+ARG REACT_APP_API_URL
+
+FROM node:${NODE_VERSION}-slim as build
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm install
+
+COPY . .
+
+RUN npm run build
+
+# Deploy app for local development
+CMD ["npm", "run", "dev"]

@@ -4,11 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
+      "start": "vite", 
+      "dev": "vite --host 0.0.0.0 --port 5173",
+      "build": "vite build",
+      "lint": "eslint .",
+      "preview": "vite preview"
+    },
   "dependencies": {
     "@popperjs/core": "^2.11.8",
     "argon2": "^0.43.1",

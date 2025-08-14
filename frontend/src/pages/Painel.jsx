@@ -42,7 +42,7 @@ export default function Painel() {
         <div className="container-fluid pt-3">
           <div className="card">
             <div className="card-header">
-              <h5 className="card-title">Lançamento de Entradas</h5>
+              <h5 className="card-title">Lançamento de Entradas </h5>
             </div>
             <div className="card-body">
               <div className="container-fluid">
