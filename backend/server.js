@@ -46,6 +46,7 @@ app.get('/api/usuario', (req, res) => {
 });
 
 app.get('/api/check-auth', async (req, res) => {
+
     try {
         if (req.session.usuario) {
             return res.json({ authenticated: true, user: req.session.usuario, tipo: req.session.tipo });
@@ -208,7 +209,7 @@ app.post('/api/login', async (req, res) => {
 
 
             req.session.save(() => {
-                res.status(200).json({ statSwal: 'success', message: 'Login bem-sucedido' });;
+                res.status(200).json({ statSwal: 'success', message: 'Login bem-sucedido', token: crypto.randomUUID() });;
             });
         });
 

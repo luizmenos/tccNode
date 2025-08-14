@@ -1,11 +1,11 @@
 import { useState } from 'react'
+import PropTypes from 'prop-types';
 
 import Swal from 'sweetalert2'
 
 
-import { useNavigate } from 'react-router-dom'
 
-export default function Login() {
+export default function Login({ setToken }) {
 
     const [formData, setFormData] = useState({
         usuario: '',
@@ -14,7 +14,6 @@ export default function Login() {
 
     const [mostrarSenha, setMostrarSenha] = useState(false);
 
-    const navigate = useNavigate();
 
     const toggleMostrarSenha = () => {
         setMostrarSenha(!mostrarSenha);
@@ -27,7 +26,7 @@ export default function Login() {
             for (const campo in formData) {
                 if (formData[campo].trim() === '') {
                     Swal.fire('',
-                        `O campo ${campo.charAt(0).toUpperCase() + campo.slice(1)} não pode estar vazio`,
+                        `O campo ${campo.charAt(0).toUpperCase() + campo.slice(1)} nÃ£o pode estar vazio`,
                         'warning'
                     );
                     return;
@@ -36,14 +35,18 @@ export default function Login() {
 
             const response = await fetch('http://localhost:3000/api/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) })
 
+            const data = await response.json();
+
+
             if (!response.ok) {
 
-                const errorData = await response.json();
                 // console.log(errorData);
 
-                throw new Error(errorData.erro || 'Ocorreu um erro desconhecido');
+                throw new Error(data.erro || 'Ocorreu um erro desconhecido');
             }
-            navigate('./Painel');
+
+            setToken(data)
+            // navigate('./Painel');
 
         } catch (error) {
             Swal.fire('', `${error.message}`, `warning`);
@@ -95,7 +98,7 @@ export default function Login() {
                                     </div>
                                     {/*
                   <a className="float-start text-white" href="cadastro" id="sign-up">
-                    Não possui cadastro?
+                    NÃ£o possui cadastro?
                   </a>
                             */ }
                                     <button className="fancy w-100" type="submit">
@@ -112,4 +115,8 @@ export default function Login() {
 
         </>
     )
+}
+
+Login.propTypes = {
+    setToken: PropTypes.func.isRequired
 }

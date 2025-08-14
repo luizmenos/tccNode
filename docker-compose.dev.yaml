@@ -5,6 +5,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile.dev
     container_name: meu-backend-node-dev
+    restart: always
     command: npm run dev
     ports:
       - "3000:3000"

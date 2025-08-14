@@ -21,10 +21,10 @@ function Menu() {
     return (
         <>
             <div className="d-flex flex-column flex-shrink-0 p-3 bg-light-subtle" style={{ width: "280px" }} id="sidebar-wide">
-                <a href="painel" className="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-dark text-decoration-none">
+                <Link to="/painel" className="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-dark text-decoration-none">
                     <i className="bi bi-car-front-fill fs-3"> </i>
                     <span className="fs-4 ps-3">Estacionamento</span>
-                </a>
+                </Link>
                 <hr />
                 <ul className="nav nav-pills flex-column mb-auto">
                     <li className="nav-item">
