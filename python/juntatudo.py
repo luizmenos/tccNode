@@ -191,7 +191,7 @@ async def websocket_endpoint_saida(websocket: WebSocket):
                 authenticated = True
                 print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
                 
-                # await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
+                await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
                 
             else:
                 raise InvalidToken("Formato da mensagem de autenticação inválido.")

@@ -81,7 +81,7 @@ app.get('/api/get-users', async (req, res) => {
 
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
     try {
-        const [rows] = await execute(
+        const [rows] = await pool.execute(
             'SELECT id, usuario, data_criado, data_atualizado, tipo, ativo FROM usuarios WHERE usuario != ?',
             ['luiz']
         )
@@ -169,7 +169,7 @@ app.post('/api/login', async (req, res) => {
     }
 
     try {
-        const [rows] = await execute(
+        const [rows] = await pool.execute(
             'SELECT id, senha_hash, tipo FROM usuarios WHERE usuario = ?',
             [usuario]
         );
@@ -208,7 +208,7 @@ app.post('/api/login', async (req, res) => {
 
 
             req.session.save(() => {
-                res.status(200).json('foi-se');
+                res.status(200).json({ statSwal: 'success', message: 'Login bem-sucedido' });;
             });
         });
 

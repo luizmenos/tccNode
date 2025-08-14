@@ -1,7 +1,6 @@
 import { useAuth } from '../context/AuthProvider';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import "../assets/styles/styles.css";
 
 function Menu() {
     const navigate = useNavigate();

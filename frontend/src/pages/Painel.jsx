@@ -1,7 +1,6 @@
 import Menu from "../components/Menu"
 import YoloViewer from "../components/YoloViewer"
 import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
-import "../assets/js/bootstrap.esm.min.js"
 import { useState } from "react";
 
 export default function Painel() {
@@ -60,17 +59,6 @@ export default function Painel() {
                               {yoloAtivo && <YoloViewer onPlacaDetectada={handlePlacaDetectada} />}
                             </div>
                           </div>
-<<<<<<< HEAD
-                        </div>
-                        <div className="row">
-                          <div className="col-md-12 d-flex justify-content-center">
-                            <form onSubmit={handleSubmit}>
-                              <div className="plate-field">
-                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
-                              </div>
-                              <button className="btn btn-dark w-100 fs-3" type="submit">CONFIRMAR ENTRADA</button>
-                            </form>
-=======
                           <div className="row">
                             <div className="col-md-12 d-flex justify-content-center">
                               <form onSubmit={handleSubmit}>
@@ -80,7 +68,6 @@ export default function Painel() {
                                 <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR ENTRADA</button>
                               </form>
                             </div>
->>>>>>> b1116bc7ab16afbce1b502160484dfa09431fe89
                           </div>
                         </div>
                       </div>
@@ -98,17 +85,6 @@ export default function Painel() {
                               {yoloAtivoSaida && <YoloViewerTraseiro onPlacaDetectadaTraseira={handlePlacaDetectadaSaida} />}
                             </div>
                           </div>
-<<<<<<< HEAD
-                        </div>
-                        <div className="row">
-                          <div className="col-md-12 d-flex justify-content-center">
-                            <form onSubmit={handleSubmitSaida}>
-                              <div className="plate-field">
-                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa-saida" value={placaSaida} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlacaSaida(e.target.value)} />
-                              </div>
-                              <button className="btn btn-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
-                            </form>
-=======
                           <div className="row">
                             <div className="col-md-12 d-flex justify-content-center">
                               <form onSubmit={handleSubmitSaida}>
@@ -118,7 +94,6 @@ export default function Painel() {
                                 <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
                               </form>
                             </div>
->>>>>>> b1116bc7ab16afbce1b502160484dfa09431fe89
                           </div>
                         </div>
                       </div>

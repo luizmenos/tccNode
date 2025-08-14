@@ -1,8 +1,7 @@
 import { useState } from 'react'
 
 import Swal from 'sweetalert2'
-import '../assets/styles/styles.css'
-import '../index.css'
+
 
 import { useNavigate } from 'react-router-dom'
 
@@ -44,9 +43,7 @@ export default function Login() {
 
                 throw new Error(errorData.erro || 'Ocorreu um erro desconhecido');
             }
-            if (response.status === 200) {
-                navigate('./Painel');
-            }
+            navigate('./Painel');
 
         } catch (error) {
             Swal.fire('', `${error.message}`, `warning`);

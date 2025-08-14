@@ -19,7 +19,7 @@ body {
   align-items: center;
   min-height: 100%;
   animation: animatedBackground 550ms ease-in-out forwards;
-  background: url(http://localhost:5173/src/assets/images/estac1.png) fixed no-repeat center center/cover;
+  background: url(./assets/images/estac1.png) fixed no-repeat center center/cover;
 }
 
 #myVideo {

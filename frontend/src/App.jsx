@@ -4,6 +4,11 @@ import Painel from './pages/Painel';
 import Usuarios from './pages/Usuarios';
 import FormUsuarios from './pages/FormUsuarios';
 import { AuthProvider } from './context/AuthProvider';
+import './assets/styles/styles.css'
+import './index.css'
+import "./assets/js/bootstrap.esm.min.js"
+
+
 
 function App() {
   return (

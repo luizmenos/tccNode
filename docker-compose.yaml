@@ -48,14 +48,15 @@ services:
     container_name: meu-banco-mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: sua_senha_root_aqui
-      MYSQL_DATABASE: nome_do_seu_banco
-      MYSQL_USER: seu_usuario_aqui
-      MYSQL_PASSWORD: sua_senha_aqui
+      MYSQL_ROOT_PASSWORD: root_password1337
+      MYSQL_DATABASE: estacionamento
+      MYSQL_USER: tcc_user
+      MYSQL_PASSWORD: app_password3306
     ports:
       - "3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+      - ./docker-entrypoint-initdb.d/estacionamento.sql:/docker-entrypoint-initdb.d/estacionamento.sql 
     networks:
       - minha-rede
 
