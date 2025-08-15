@@ -1,31 +1,31 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Login from './pages/Login';
-import Painel from './pages/painel.jsx';
-import useToken from './hooks/UseToken.jsx';
-import Usuarios from './pages/Usuarios';
-import FormUsuarios from './pages/FormUsuarios';
-import ProtectedRoutes from './components/ProtectedRoutes.jsx';
-import { AuthProvider } from './context/AuthProvider';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import Login from "./pages/Login";
+import Painel from "./pages/Painel";
+import Usuarios from "./pages/Usuarios";
+import FormUsuarios from "./pages/FormUsuarios";
+import useToken from "./hooks/UseToken.jsx";
+import { AuthProvider } from "./context/AuthProvider";
 import './assets/styles/styles.css'
 import './index.css'
 import "./assets/js/bootstrap.esm.min.js"
 
 
-
-
-function App() {
-  const { token, setToken } = useToken();
+export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/login" element={!token ? <Login setToken={setToken} /> : <Navigate to="/painel" />} />
-          <Route element={<ProtectedRoutes />}>
-            <Route path="/painel" element={<Painel />} />
-            <Route path="/usuarios" element={<Usuarios />} />
-            <Route path="/adicionarUsuarios" element={<FormUsuarios />} />
+          {/* Rota pública */}
+          <Route path="/" element={<PublicPage />} />
+
+          {/* Área protegida com rotas aninhadas */}
+          <Route element={<PrivateLayout />}>
+            <Route path="/app/painel" element={<Painel />} />
+            <Route path="/app/usuarios" element={<Usuarios />} />
+            <Route path="/app/adicionarUsuarios" element={<FormUsuarios />} />
           </Route>
-          <Route path="/" element={<Navigate to={token ? "/painel" : "/login"} />} />
+
+          {/* Fallback */}
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </AuthProvider>
@@ -33,4 +33,15 @@ function App() {
   );
 }
 
-export default App;
+// Rota pública
+function PublicPage() {
+  const { token, setToken } = useToken();
+  return token ? <Navigate to="/app/painel" /> : <Login setToken={setToken} />;
+}
+
+// Layout privado
+function PrivateLayout() {
+  const { token } = useToken();
+  if (!token) return <Navigate to="/" />;
+  return <Outlet />; 
+}

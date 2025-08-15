@@ -7,3 +7,4 @@ paddlepaddle
 paddleocr
 python-dotenv
 opencv-python
+watchfiles

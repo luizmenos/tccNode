@@ -19,8 +19,8 @@ ocr = PaddleOCR(use_angle_cls=True, lang='en')
 load_dotenv()
 
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
-webcam_yolo = YOLO('yolo11n.pt')  
-url = 'http://192.168.10.70:8080/shot.jpg'
+webcam_yolo = YOLO('yolo11x.pt')  
+url = 'http://192.168.34.7:8080/shot.jpg'
 
 
 padrao_placa = re.compile(r"^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$")
@@ -28,6 +28,8 @@ padrao_placa = re.compile(r"^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$")
 SECRET_KEY_ENTRADA = os.getenv("TOKEN_ENTRADA")
 SECRET_KEY_SAIDA = os.getenv("TOKEN_SAIDA")
 ALGORITHM = "HS256"
+
+print(SECRET_KEY_ENTRADA)
 
 class TokenError(Exception): pass
 class InvalidToken(TokenError): pass
@@ -85,18 +87,23 @@ def verificar_token(token: str, secret_key: str):
 
 def extrair_placa_ocr(imagem):
     melhor_texto = ''
-    maior_conf = 0
+    maior_conf = 0.0
 
-    resultados = ocr.ocr(imagem)
-    if resultados:
-        for linha in resultados:
-            if linha:
-                for caixa in linha:
-                    pontos, (texto, conf) = caixa
-                    texto_limpo = texto.upper().replace(" ", "").replace("-", "").strip()
-                    if padrao_placa.fullmatch(texto_limpo) and conf > maior_conf:
-                        melhor_texto = texto_limpo
-                        maior_conf = conf
+    resultado = ocr.ocr(imagem)
+
+    # exit()
+    if isinstance(resultado, list) and len(resultado) == 1 and isinstance(resultado[0], dict):
+        resultado = resultado[0]
+
+    textos = resultado.get('rec_texts', [])
+    scores = resultado.get('rec_scores', [])
+
+    for texto, conf in zip(textos, scores):
+        texto_limpo = texto.upper().replace(" ", "").replace("-", "").strip()
+        if padrao_placa.fullmatch(texto_limpo) and conf > maior_conf:
+            melhor_texto = texto_limpo
+            maior_conf = conf
+
     return melhor_texto, maior_conf
 
 @app.websocket("/ws/yolo")
@@ -111,7 +118,7 @@ async def websocket_endpoint(websocket: WebSocket):
         
         try:
             auth_data = json.loads(auth_message_str)
-            print (auth_data['token'])
+            # print (auth_data['token'])
             if auth_data.get("type") == "auth" and "token" in auth_data:
                 token = auth_data["token"]
                 dados_usuario = verificar_token(token, SECRET_KEY_ENTRADA) 
@@ -136,18 +143,23 @@ async def websocket_endpoint(websocket: WebSocket):
             frame = cv2.resize(frame, (640, 480))
 
             resultados_yolo = modelo_yolo(frame)
-            caixas = resultados_yolo[0].boxes.xyxy.cpu().numpy()
-
+            resultado = resultados_yolo[0]
+            
             melhor_texto, maior_conf = '', 0
             fallback_usado = False
 
-            for caixa in caixas:
-                x1, y1, x2, y2 = map(int, caixa)
+            for box in resultado.boxes:
+                confianca_yolo = box.conf[0].item() 
+                coords = box.xyxy[0].tolist()
+                x1, y1, x2, y2 = map(int, coords)
                 roi = frame[y1:y2, x1:x2]
-                texto_roi, conf_roi = extrair_placa_ocr(roi)
-                if texto_roi and conf_roi > maior_conf:
-                    melhor_texto = texto_roi
-                    maior_conf = conf_roi
+                resultado_ocr = extrair_placa_ocr(roi)
+                if resultado_ocr and len(resultado_ocr) == 2:
+                    texto_roi, conf_roi = resultado_ocr
+                    
+                    if texto_roi and conf_roi > maior_conf:
+                        melhor_texto = texto_roi
+                        maior_conf = conf_roi
 
             annotated = resultados_yolo[0].plot()
             _, buffer = cv2.imencode('.jpg', annotated)

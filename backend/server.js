@@ -113,7 +113,7 @@ app.get('/api/get-user/:id', async (req, res) => {
 
     try {
         const id = req.params.id;
-        const [rows] = await execute('SELECT tipo, usuario FROM usuarios WHERE id = ?', [id]);
+        const [rows] = await pool.execute('SELECT tipo, usuario FROM usuarios WHERE id = ?', [id]);
 
 
         if (rows.length === 0) {
@@ -132,14 +132,14 @@ app.get('/api/get-users-stats', async (req, res) => {
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
     try {
-        const [rows] = await execute('SELECT COUNT(*) AS quantUsuarios FROM usuarios');
+        const [rows] = await pool.execute('SELECT COUNT(*) AS quantUsuarios FROM usuarios');
 
         if (rows.length === 0) {
             return res.status(404).json({ message: 'Usuários não encontrados' });
         }
 
-        const [rowsActive] = await execute("SELECT COUNT(*) AS quantAtivos FROM usuarios WHERE ativo = 's'");
-        const [rowsInactive] = await execute("SELECT COUNT(*) AS quantInativos FROM usuarios WHERE ativo = 'n'");
+        const [rowsActive] = await pool.execute("SELECT COUNT(*) AS quantAtivos FROM usuarios WHERE ativo = 's'");
+        const [rowsInactive] = await pool.execute("SELECT COUNT(*) AS quantInativos FROM usuarios WHERE ativo = 'n'");
 
         return res.status(200).json({
             usersCount: rows[0],
@@ -237,7 +237,7 @@ app.post('/api/insert-user', async (req, res) => {
     try {
         senhaHash = await hash(senha, { type: argon2id });
 
-        await execute(
+        await pool.execute(
             'INSERT INTO usuarios (usuario, senha_hash, tipo) VALUES (?, ?, ?)',
             [
                 usuario,
@@ -272,7 +272,7 @@ app.put('/api/deactivate-user/:id', async (req, res) => {
         return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
     }
     try {
-        await execute("UPDATE usuarios SET ativo = 'n' WHERE id = ?", [id]);
+        await pool.execute("UPDATE usuarios SET ativo = 'n' WHERE id = ?", [id]);
 
         return res.status(200).end();
     } catch (error) {
@@ -291,7 +291,7 @@ app.put('/api/activate-user/:id', async (req, res) => {
         return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
     }
     try {
-        await execute("UPDATE usuarios SET ativo = 's' WHERE id = ?", [id]);
+        await pool.execute("UPDATE usuarios SET ativo = 's' WHERE id = ?", [id]);
 
         return res.status(200).end();
     } catch (error) {
@@ -314,11 +314,11 @@ app.put('/api/update-user/:id', async (req, res) => {
 
         if (senha && senha.trim() != '') {
             const senhaHash = await hash(senha, { type: argon2id });
-            await execute("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [senhaHash, id]);
+            await pool.execute("UPDATE usuarios SET senha_hash = ? WHERE id = ?", [senhaHash, id]);
         }
 
         if (tipo) {
-            await execute("UPDATE usuarios SET tipo = ? WHERE id = ?", [tipo, id]);
+            await pool.execute("UPDATE usuarios SET tipo = ? WHERE id = ?", [tipo, id]);
         }
 
         return res.status(200).end();

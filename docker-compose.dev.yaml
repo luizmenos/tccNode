@@ -44,6 +44,10 @@ services:
       - "8000:8000"
     volumes:
       - ./python:/app
+    environment:
+      - TOKEN_ENTRADA=${TOKEN_ENTRADA}
+      - TOKEN_SAIDA=${TOKEN_SAIDA}
+    command: watchfiles "fastapi run /app/juntatudo.py" /app
     depends_on:
       - db
     networks:

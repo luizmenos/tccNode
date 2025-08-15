@@ -46,7 +46,7 @@ export default function Login({ setToken }) {
             }
 
             setToken(data)
-            // navigate('./Painel');
+            navigate('./app/painel');
 
         } catch (error) {
             Swal.fire('', `${error.message}`, `warning`);
