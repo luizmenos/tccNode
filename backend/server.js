@@ -153,6 +153,21 @@ app.get('/api/get-users-stats', async (req, res) => {
     }
 })
 
+app.get('/api/logout', async (req, res) => {
+    try {
+        req.session.destroy((err) => {
+            if (err) {
+                console.log(err);
+                return res.status(500).send('Erro ao fazer logout');
+            }
+            return res.status(200).end();
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+})
+
 /**
  * 
  * 

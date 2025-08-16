@@ -14,7 +14,7 @@ services:
       - ./backend:/app
       - /app/node_modules
     env_file:
-      - ./backend/.env
+      - ./.env
     networks:
       - minha-rede
 

@@ -18,18 +18,27 @@ function Menu() {
         return null;
     }
 
+    const logout = async () => {
+        localStorage.clear();
+        const response = await fetch('http://localhost:3000/api/logout', { credentials: 'include' });
+
+        if (response.ok) {
+            navigate('/');
+        }
+    }
+
     return (
         <>
             <div className="d-flex flex-column flex-shrink-0 p-3 bg-light-subtle" style={{ width: "280px" }} id="sidebar-wide">
-                <Link to="/painel" className="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-dark text-decoration-none">
+                <Link to="/app/painel" className="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-dark text-decoration-none">
                     <i className="bi bi-car-front-fill fs-3"> </i>
                     <span className="fs-4 ps-3">Estacionamento</span>
                 </Link>
                 <hr />
                 <ul className="nav nav-pills flex-column mb-auto">
                     <li className="nav-item">
-                        <Link to="/painel" className={
-                            location.pathname === '/painel'
+                        <Link to="/app/painel" className={
+                            location.pathname === '/painel' || location.pathname === '/app/painel'
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
                         } aria-current="page">
@@ -39,7 +48,7 @@ function Menu() {
                     </li>
                     <li className="nav-item">
                         <Link to="/relatorios" className={
-                            location.pathname === '/relatorios'
+                            location.pathname === '/relatorios' || location.pathname === '/app/relatorios'
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
                         }>
@@ -50,9 +59,9 @@ function Menu() {
                         </Link>
                     </li>
                     <li className="nav-item">
-                        {/* Mesmo para links "mortos", use <Link to="#"> */}
+
                         <Link to="#" className={
-                            location.pathname === '/seiLa'
+                            location.pathname === '/seiLa' || location.pathname === '/app/seiLa'
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
                         }>
@@ -72,8 +81,8 @@ function Menu() {
                     </li>
                     {user?.nome === 'luiz' && (
                         <li className="nav-item">
-                            <Link to="/usuarios" className={
-                                location.pathname === '/usuarios'
+                            <Link to="/app/usuarios" className={
+                                location.pathname === '/usuarios' || location.pathname === '/app/usuarios'
                                     ? 'nav-link active'
                                     : 'nav-link link-dark'
                             }>
@@ -98,13 +107,13 @@ function Menu() {
                         )}
                     </a>
                     <ul className="dropdown-menu text-small shadow" aria-labelledby="dropdownUser2">
-                        <li><a className="dropdown-item" href="#">New project...</a></li>
+                        {/* <li><a className="dropdown-item" href="#">New project...</a></li>
                         <li><a className="dropdown-item" href="#">Settings</a></li>
                         <li><a className="dropdown-item" href="#">Profile</a></li>
                         <li>
                             <hr className="dropdown-divider" />
-                        </li>
-                        <li><a className="dropdown-item" href="#">Sign out</a></li>
+                        </li> */}
+                        <li><a className="dropdown-item" onClick={logout}>Logout</a></li>
                     </ul>
                 </div>
             </div>

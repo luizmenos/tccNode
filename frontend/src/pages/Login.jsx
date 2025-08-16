@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import PropTypes from 'prop-types';
+// import PropTypes from 'prop-types';
 
 import Swal from 'sweetalert2'
+import { useNavigate } from 'react-router-dom';
 
 
 
-export default function Login({ setToken }) {
+export default function Login() {
+
+    const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
         usuario: '',
@@ -45,7 +48,7 @@ export default function Login({ setToken }) {
                 throw new Error(data.erro || 'Ocorreu um erro desconhecido');
             }
 
-            setToken(data)
+            // setToken(data)
             navigate('./app/painel');
 
         } catch (error) {
@@ -117,6 +120,6 @@ export default function Login({ setToken }) {
     )
 }
 
-Login.propTypes = {
-    setToken: PropTypes.func.isRequired
-}
+// Login.propTypes = {
+//     setToken: PropTypes.func.isRequired
+// }
