@@ -24,9 +24,9 @@ function YoloViewer({ onPlacaDetectada }) {
                 const data = JSON.parse(event.data);
                 if (data.img) {
                     setImgData("data:image/jpeg;base64," + data.img);
-                    console.log("Placa detectada:", data.placa, "Confiança:", data.confianca);
+                    console.log("Placa detectada:", data.placa, "Confiança:", data.confianca, 'Veículo:', data.tipo_veiculo);
                     if (data.placa != null && data.confianca >= 0.9) {
-                        onPlacaDetectada(data.placa);
+                        onPlacaDetectada(data.placa, data.tipo_veiculo);
                         ws.close();
                     }
                 }

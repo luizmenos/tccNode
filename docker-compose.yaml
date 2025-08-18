@@ -52,6 +52,7 @@ services:
       MYSQL_DATABASE: estacionamento
       MYSQL_USER: tcc_user
       MYSQL_PASSWORD: app_password3306
+      TZ: "America/Sao_Paulo"
     ports:
       - "3306:3306"
     volumes:

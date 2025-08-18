@@ -1,3 +1,4 @@
+import Swal from "sweetalert2";
 import Menu from "../components/Menu"
 import YoloViewer from "../components/YoloViewer"
 import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
@@ -7,14 +8,66 @@ export default function Painel() {
   const [placa, setPlaca] = useState('');
   const [placaSaida, setPlacaSaida] = useState('');
 
+  const [tipoVeiculo, setTipoVeiculo] = useState('');
+
   const [yoloAtivo, setYoloAtivo] = useState(true);
   const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
 
-  const handleSubmit = (e) => {
+  function validarPlaca(placa) {
+    const regex = /^[A-Za-z]{3}[0-9]{4}$|^[A-Za-z]{3}[0-9][A-Za-z][0-9]{2}$/;
+
+    return regex.test(placa);
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Placa enviada:", placa);
+
+    if (!validarPlaca(placa)) {
+      return false;
+    }
+
+    const response = await fetch('http://localhost:3000/api/insert-entry', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({placa: placa, tipoVeiculo: tipoVeiculo}) })
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      Swal.fire('', data.message, 'warning');
+      throw new Error(data.message || 'Ocorreu um erro desconhecido');
+    }
+
+    const qrCodeUrl = `https://quickchart.io/qr?text=${data.uuid}`;
+
+    Swal.fire({
+      title: '🎟️ Ticket de Estacionamento',
+      html: `
+      <div style="text-align: left; font-size: 15px;">
+        <p><b>Placa:</b> ${placa}</p>
+        <p><b>Tipo de veículo:</b> ${tipoVeiculo}</p>
+        <p><b>Horário de entrada:</b> ${data.horario}</p>
+        <div style="text-align: center; margin: 15px 0;">
+          <img src="${qrCodeUrl}" alt="QR Code" />
+          <p style="font-size: 12px; color: gray;">Identificador: ${data.uuid}</p>
+        </div>
+        <hr>
+        <p style="font-size: 14px; color: #555;">
+          ⏱️ 15 min de tolerância grátis<br>
+          💰 Valor por hora: R$ X,00<br>
+          📌 O pagamento deverá ser realizado na saída
+        </p>
+      </div>
+    `,
+      confirmButtonText: 'OK',
+      width: 400,
+      customClass: {
+        popup: 'rounded-xl shadow-lg'
+      }
+    });
+
+
+    // console.log("Placa enviada:", placa);
     setYoloAtivo(true);
     setPlaca("");
+    setTipoVeiculo("");
   };
 
   const handleSubmitSaida = (e) => {
@@ -56,7 +109,13 @@ export default function Painel() {
                         <div className="container-fluid">
                           <div className="row">
                             <div className="col-md-12">
-                              {yoloAtivo && <YoloViewer onPlacaDetectada={handlePlacaDetectada} />}
+                              {yoloAtivo && <YoloViewer
+                                onPlacaDetectada={(placa, tipo) => {
+                                  handlePlacaDetectada(placa);
+                                  setTipoVeiculo(tipo);
+                                }}
+                              />
+                              }
                             </div>
                           </div>
                           <div className="row">

@@ -28,6 +28,21 @@ app.use(session({
     }
 }));
 
+function getDataHoraAtual() {
+    const agora = new Date();
+
+    return agora.toLocaleString("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+    }).replace(",", "");
+}
+
 /**
  * 
  * 
@@ -236,11 +251,11 @@ app.post('/api/login', async (req, res) => {
 
 app.post('/api/insert-user', async (req, res) => {
 
-    if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+    if (req.session.tipo != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
     const { usuario, senha, tipo } = req.body;
 
-    if (!usuario || !senha) {
+    if (!usuario) {
         return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
     }
     if (!senha) {
@@ -262,6 +277,44 @@ app.post('/api/insert-user', async (req, res) => {
         );
 
         return res.status(200).end();
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+});
+
+app.post('/api/insert-entry', async (req, res) => {
+
+    if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    const { placa, tipoVeiculo } = req.body;
+
+    if (!placa) {
+        return res.status(400).json({ statSwal: 'error', message: 'Placa não informada' });
+    }
+    if (!tipoVeiculo) {
+        return res.status(400).json({ statSwal: 'error', message: 'Tipo do Veículo não informado' });
+    }
+
+    let categoriaVeiculo = '';
+
+    try {
+        const identificadorPlaca = crypto.randomUUID();
+
+        const horarioAgora = getDataHoraAtual();
+
+        if (tipoVeiculo == 'Carro') categoriaVeiculo = 1; else categoriaVeiculo = 2;
+
+        await pool.execute(
+            'INSERT INTO entradas (placa, categoria, identificador) VALUES (?, ?, ?)',
+            [
+                placa,
+                categoriaVeiculo,
+                identificadorPlaca
+            ]
+        );
+
+        return res.status(200).json({ uuid: identificadorPlaca, placa: placa, horario: horarioAgora });
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: 'Erro interno no servidor' });

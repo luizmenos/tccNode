@@ -11,6 +11,7 @@ from ultralytics import YOLO
 from paddleocr import PaddleOCR
 from jose import jwt, JWTError
 from dotenv import load_dotenv
+from collections import deque
 
 os.environ['KMP_DUPLICATE_LIB_OK'] = 'True'
 
@@ -20,7 +21,8 @@ load_dotenv()
 
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
 webcam_yolo = YOLO('yolo11x.pt')  
-url = 'http://192.168.34.7:8080/shot.jpg'
+url = 'http://192.168.10.114:8080/shot.jpg'
+placas_detectadas = deque(maxlen=3)
 
 
 padrao_placa = re.compile(r"^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$")
@@ -142,6 +144,21 @@ async def websocket_endpoint(websocket: WebSocket):
             frame = cv2.imdecode(img_np, -1)
             frame = cv2.resize(frame, (640, 480))
 
+
+            resultados_veiculo = webcam_yolo(frame)
+            classes = resultados_veiculo[0].boxes.cls.cpu().numpy() if resultados_veiculo[0].boxes is not None else []
+
+            tipo_veiculo = None
+            if len(classes) > 0:
+                for c in classes:
+                    label = resultados_veiculo[0].names[int(c)]
+                    if label in ["car", "truck", "motorbike"]:
+                        if label in ["car", "truck"]:
+                            tipo_veiculo = "Carro"
+                        else:
+                            tipo_veiculo = "Moto"
+                        break
+
             resultados_yolo = modelo_yolo(frame)
             resultado = resultados_yolo[0]
             
@@ -161,14 +178,23 @@ async def websocket_endpoint(websocket: WebSocket):
                         melhor_texto = texto_roi
                         maior_conf = conf_roi
 
+            placa_final = None
+            if melhor_texto:
+                placas_detectadas.append(melhor_texto)
+
+                if len(placas_detectadas) == 3 and len(set(placas_detectadas)) == 1:
+                    placa_final = placas_detectadas[0]
+
+
             annotated = resultados_yolo[0].plot()
             _, buffer = cv2.imencode('.jpg', annotated)
             jpg_base64 = base64.b64encode(buffer).decode('utf-8')
 
             await websocket.send_json({
                 'img': jpg_base64,
-                'placa': melhor_texto if melhor_texto else None,
+                'placa': placa_final if placa_final else None,
                 'confianca': round(maior_conf, 2) if melhor_texto else None,
+                'tipo_veiculo': tipo_veiculo,
                 'fallback_usado': fallback_usado
             })
 
