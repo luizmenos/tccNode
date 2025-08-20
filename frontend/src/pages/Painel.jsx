@@ -26,7 +26,7 @@ export default function Painel() {
       return false;
     }
 
-    const response = await fetch('http://localhost:3000/api/insert-entry', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({placa: placa, tipoVeiculo: tipoVeiculo}) })
+    const response = await fetch('http://localhost:3000/api/plate/', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa: placa, tipoVeiculo: tipoVeiculo }) })
 
     const data = await response.json();
 

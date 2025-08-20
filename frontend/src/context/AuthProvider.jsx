@@ -13,14 +13,14 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         const checkAuthAndGetTokens = async () => {
             try {
-                const authRes = await fetch('http://localhost:3000/api/check-auth', { credentials: 'include' });
+                const authRes = await fetch('http://localhost:3000/api/auth/check', { credentials: 'include' });
                 const authData = await authRes.json();
 
                 if (authData.authenticated) {
                     setUser({ nome: authData.user, tipo: authData.tipo });
 
                     if (['o', 'a'].includes(authData.tipo)) {
-                        const tokensRes = await fetch('http://localhost:3000/api/get-tokens', { credentials: 'include' });
+                        const tokensRes = await fetch('http://localhost:3000/api/auth/tokens', { credentials: 'include' });
                         const tokensData = await tokensRes.json();
                         setTokenEntrada(tokensData.tokenEntrada || '');
                         setTokenSaida(tokensData.tokenSaida || '');

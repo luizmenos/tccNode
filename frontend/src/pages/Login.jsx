@@ -36,7 +36,7 @@ export default function Login() {
                 }
             }
 
-            const response = await fetch('http://localhost:3000/api/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) })
+            const response = await fetch('http://localhost:3000/api/auth/login', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) })
 
             const data = await response.json();
 

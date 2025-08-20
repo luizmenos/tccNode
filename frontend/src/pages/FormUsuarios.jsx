@@ -25,7 +25,7 @@ export default function FormUsuarios() {
                 return;
             }
         }
-        fetch('http://localhost:3000/api/insert-user', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) })
+        fetch('http://localhost:3000/api/user/', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) })
             .then((response) => {
                 if (response.status === 200) {
                     // console.log(response);

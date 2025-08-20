@@ -1,5 +1,6 @@
 import Menu from "../components/Menu";
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import jszip from 'jszip';
 import pdfmake from 'pdfmake';
 import DataTable from 'datatables.net-react';
@@ -39,7 +40,7 @@ export default function Usuarios() {
     const [quantUsuariosInativos, setQuantUsuariosInativos] = useState(0);
 
     useEffect(() => {
-        fetch('http://localhost:3000/api/get-users', {
+        fetch('http://localhost:3000/api/user/all', {
             credentials: 'include'
         })
             .then(res => res.json())
@@ -63,13 +64,11 @@ export default function Usuarios() {
                 setTableData(tableRows);
             });
 
-        fetch(`http://localhost:3000/api/get-users-stats`, {
+        fetch(`http://localhost:3000/api/user/stats`, {
             credentials: 'include'
         })
             .then(async res => {
-                if (res.status === 204) {
-                    return Promise.reject('Usuários não encontrados');
-                }
+
                 if (!res.ok) {
                     const err = await res.json();
                     return await Promise.reject(err);
@@ -112,7 +111,7 @@ export default function Usuarios() {
         }).then((result) => {
             if (result.isConfirmed) {
                 console.log(id);
-                fetch(`http://localhost:3000/api/deactivate-user/${id}`, {
+                fetch(`http://localhost:3000/api/user/deactivate/${id}`, {
                     method: 'PUT',
                     credentials: 'include'
                 })
@@ -157,7 +156,7 @@ export default function Usuarios() {
             icon: 'question'
         }).then((result) => {
             if (result.isConfirmed) {
-                fetch(`http://localhost:3000/api/activate-user/${id}`, {
+                fetch(`http://localhost:3000/api/user/activate/${id}`, {
                     method: 'PUT',
                     credentials: 'include'
                 })
@@ -195,7 +194,7 @@ export default function Usuarios() {
 
         const root = ReactDOM.createRoot(swalContainer);
 
-        fetch(`http://localhost:3000/api/get-user/${id}`, {
+        fetch(`http://localhost:3000/api/user/${id}`, {
             credentials: 'include'
         })
             .then(async res => {
@@ -246,7 +245,7 @@ export default function Usuarios() {
                         // console.log("Dados para enviar para a API:", result.value);
                         // Swal.fire('Salvo!', 'O usuário foi atualizado com sucesso.', 'success');
 
-                        fetch(`http://localhost:3000/api/update-user/${id}`, {
+                        fetch(`http://localhost:3000/api/user/${id}`, {
                             method: 'PUT',
                             credentials: 'include',
                             headers: {
@@ -389,7 +388,7 @@ export default function Usuarios() {
                                     </div>
                                     <div className="row mb-3">
                                         <div className="col-md-12 text-end">
-                                            <a href="adicionarUsuarios" className="btn btn-primary"><i className="bi bi-person-add"></i> Adicionar Usuários</a>
+                                            <Link to="adicionarUsuarios" className="btn btn-primary"><i className="bi bi-person-add"></i> Adicionar Usuários</Link>
                                         </div>
                                     </div>
                                     <div className="row">
