@@ -3,8 +3,8 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 04/08/2025 às 22:07
--- Versão do servidor: 10.4.28-MariaDB
+-- Tempo de geração: 20/08/2025 às 22:05
+-- Versão do servidor: 9.4.0
 -- Versão do PHP: 8.2.4
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -28,9 +28,9 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `categorias` (
-  `id` int(11) NOT NULL,
-  `nome` varchar(20) NOT NULL,
-  `valor` int(11) NOT NULL COMMENT 'Cents'
+  `id` int NOT NULL,
+  `nome` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
+  `valor` int NOT NULL COMMENT 'Cents'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -48,12 +48,12 @@ INSERT INTO `categorias` (`id`, `nome`, `valor`) VALUES
 --
 
 CREATE TABLE `entradas` (
-  `id` int(11) NOT NULL,
-  `placa` varchar(7) NOT NULL,
-  `categoria` int(11) NOT NULL COMMENT '1 - Carro,\r\n2 - Moto',
-  `identificador` tinytext NOT NULL,
-  `data_hora` timestamp NOT NULL DEFAULT current_timestamp(),
-  `ativo` enum('n','s') NOT NULL DEFAULT 's'
+  `id` int NOT NULL,
+  `placa` varchar(7) COLLATE utf8mb4_general_ci NOT NULL,
+  `categoria` int NOT NULL COMMENT '1 - Carro,\r\n2 - Moto',
+  `identificador` tinytext COLLATE utf8mb4_general_ci NOT NULL,
+  `data_hora` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `ativo` enum('n','s') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 's'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -66,21 +66,40 @@ INSERT INTO `entradas` (`id`, `placa`, `categoria`, `identificador`, `data_hora`
 -- --------------------------------------------------------
 
 --
+-- Estrutura para tabela `saidas`
+--
+
+CREATE TABLE `saidas` (
+  `id` int NOT NULL,
+  `id_entrada` int NOT NULL,
+  `horario_saida` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `valor_total` int NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Estrutura para tabela `usuarios`
 --
 
 CREATE TABLE `usuarios` (
-  `id` int(11) NOT NULL,
-  `usuario` varchar(20) NOT NULL,
-  `senha_hash` varchar(255) NOT NULL
+  `id` int NOT NULL,
+  `usuario` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
+  `senha_hash` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `tipo` enum('a','o','f') COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `ativo` enum('s','n') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 's',
+  `data_criado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `data_atualizado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Despejando dados para a tabela `usuarios`
 --
 
-INSERT INTO `usuarios` (`id`, `usuario`, `senha_hash`) VALUES
-(1, 'luiz', '$argon2id$v=19$m=65536,t=4,p=1$dGpUdUpyWHJ6bXVDc1dxeg$TejFbzV6Id6iIEeNLyI1J1ozsZQv4tfTQzUfILaD9LA');
+INSERT INTO `usuarios` (`id`, `usuario`, `senha_hash`, `tipo`, `ativo`, `data_criado`, `data_atualizado`) VALUES
+(1, 'luiz', '$argon2id$v=19$m=65536,t=4,p=1$dGpUdUpyWHJ6bXVDc1dxeg$TejFbzV6Id6iIEeNLyI1J1ozsZQv4tfTQzUfILaD9LA', 'a', 's', '2025-08-11 23:27:39', '2025-08-11 23:27:50'),
+(2, 'Operador', '$argon2id$v=19$m=65536,t=3,p=4$kxYhxQvWKgL5ejXOnXkR6A$pV/R0Q7z1DSyVANNPiMegm0CA4ZokYR2QNtrqoO9j8c', 'o', 's', '2025-08-11 23:27:39', '2025-08-11 23:28:48'),
+(3, 'Financeiro', '$argon2id$v=19$m=65536,t=3,p=4$AWUGrH/LWpbrJ0PTvXwnbg$39pTGjVtEACUEAoSyb2OwzKH0VikXAAPd5tVJNi5oAg', 'f', 's', '2025-08-13 21:52:56', '2025-08-13 21:53:15');
 
 --
 -- Índices para tabelas despejadas
@@ -100,6 +119,13 @@ ALTER TABLE `entradas`
   ADD KEY `entrada_categoria` (`categoria`);
 
 --
+-- Índices de tabela `saidas`
+--
+ALTER TABLE `saidas`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `id_entrada` (`id_entrada`);
+
+--
 -- Índices de tabela `usuarios`
 --
 ALTER TABLE `usuarios`
@@ -113,19 +139,41 @@ ALTER TABLE `usuarios`
 -- AUTO_INCREMENT de tabela `categorias`
 --
 ALTER TABLE `categorias`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT de tabela `entradas`
 --
 ALTER TABLE `entradas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT de tabela `saidas`
+--
+ALTER TABLE `saidas`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de tabela `usuarios`
 --
 ALTER TABLE `usuarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- Restrições para tabelas despejadas
+--
+
+--
+-- Restrições para tabelas `entradas`
+--
+ALTER TABLE `entradas`
+  ADD CONSTRAINT `fk_entradas_categoria` FOREIGN KEY (`categoria`) REFERENCES `categorias` (`id`);
+
+--
+-- Restrições para tabelas `saidas`
+--
+ALTER TABLE `saidas`
+  ADD CONSTRAINT `fk_saidas_entrada` FOREIGN KEY (`id_entrada`) REFERENCES `entradas` (`id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

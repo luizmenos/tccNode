@@ -1,4 +1,4 @@
-import { getDataHoraAtual } from "./utils.js";
+import { getDataHoraAtual, calcularPrecoEstacionamento } from "./utils.js";
 
 
 export const insertEntry = async (req, res) => {
@@ -17,6 +17,18 @@ export const insertEntry = async (req, res) => {
     let categoriaVeiculo = '';
 
     try {
+
+        const [rowsAtivo] = await pool.execute(
+            `SELECT id FROM entradas WHERE placa = ? AND DATE(data_hora) >= DATE(NOW()) AND ativo = 's'`,
+            [
+                placa
+            ]
+        );
+
+        if (rowsAtivo.length > 0) {
+            return res.status(400).json({ message: 'A placa informada ainda possui uma entrada ativa' });
+        }
+
         const identificadorPlaca = crypto.randomUUID();
 
         const horarioAgora = getDataHoraAtual();
@@ -38,3 +50,64 @@ export const insertEntry = async (req, res) => {
         return res.status(500).json({ message: 'Erro interno no servidor' });
     }
 }
+
+export const insertExit = async (req, res) => {
+
+    if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    const { placa } = req.body;
+
+    if (!placa) {
+        return res.status(400).json({ statSwal: 'error', message: 'Placa não informada' });
+    }
+
+    try {
+        const [rowEntrada] = await pool.execute(
+            `SELECT id, data_hora, categoria, valor FROM entradas INNER JOIN categorias ON entradas.categoria = categorias.id WHERE placa = ? AND DATE(data_hora) >= DATE(NOW()) AND ativo = 's' ORDER BY ID DESC LIMIT 1`,
+            [
+                placa
+            ]
+        );
+
+        if (rowEntrada.length == 0) {
+            return res.status(404).json({ message: 'O veículo informado não possui entrada no sistema.' });
+        }
+
+        const entrada = rowEntrada[0].data_hora;
+        const saida = new Date();
+        const valorCategoria = rowEntrada[0].valor;
+
+        const preco = calcularPrecoEstacionamento(
+            entrada,
+            saida,
+            valorCategoria
+        );
+
+        await pool.execute(
+            `UPDATE entradas SET ativo = 'n' WHERE id = ?`,
+            [rowEntrada[0].id]
+        );
+
+        await pool.execute(
+            `INSERT INTO saidas (id_entrada, valor_total) VALUES (?, ?)`,
+            [
+                rowEntrada[0].id,
+                preco
+            ]
+        );
+
+        return res.status(200).json({
+            placa,
+            entrada,
+            saida: getDataHoraAtual(),
+            valor: preco
+        });
+
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+
+}
+
