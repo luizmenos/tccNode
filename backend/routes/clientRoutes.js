@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getCreditsByPlate } from "../controllers/clientController.js";
+import { getCreditsByPlate, getAllClients, getClientsStats } from "../controllers/clientController.js";
 
 
 
@@ -12,6 +12,9 @@ const router = Router();
  * 
  * 
  */
+
+router.get("/all", getAllClients);
+router.get("/stats", getClientsStats);
 
 router.get("/:plate/credits", getCreditsByPlate);
 

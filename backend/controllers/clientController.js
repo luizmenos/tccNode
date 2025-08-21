@@ -1,5 +1,59 @@
 import pool from "../db.js";
 
+export const getAllClients = async (req, res) => {
+    if (!['f', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    try {
+        const [rows] = await pool.execute(
+            'SELECT id, cpf, nome, creditos, data_hora_alteracao FROM clientes'
+        )
+
+        if (rows.length === 0) {
+            return res.status(404).json({ message: 'Clientes não encontrados' });
+        }
+
+        const formattedRows = rows.map(row => ({
+            ...row,
+            creditos: 'R$ ' + (row.creditos / 100).toFixed(2).replace('.', ','),
+            data_atualizado: new Date(row.data_hora_alteracao).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+        }));
+
+        return res.status(200).json({
+            usersRow: formattedRows
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+}
+
+export const getClientsStats = async (req, res) => {
+    if (!['f', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    try {
+        const [rows] = await pool.execute('SELECT COUNT(*) AS quantClientes FROM clientes');
+
+        if (rows.length === 0) {
+            return res.status(404).json({ message: 'Clientes não encontrados' });
+        }
+
+        const [rowsCreditos] = await pool.execute("SELECT SUM(creditos) AS quantCreditos FROM clientes WHERE creditos > 0");
+        const [rowsPlacas] = await pool.execute("SELECT COUNT(*) AS quantPlacas FROM placas");
+
+        return res.status(200).json({
+            clientsCount: rows[0],
+            creditsAmount: rowsCreditos[0],
+            platesCount: rowsPlacas[0]
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+}
+
+
 export const getCreditsByPlate = async (req, res) => {
 
     if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });

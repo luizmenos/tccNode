@@ -18,7 +18,7 @@ import DateTime from 'datatables.net-datetime';
 import 'datatables.net-fixedcolumns-bs5';
 import 'datatables.net-fixedheader-bs5';
 import 'datatables.net-keytable-bs5';
-// import 'datatables.net-responsive-bs5';
+import 'datatables.net-responsive-bs5';
 import 'datatables.net-select-bs5';
 
 // --- Project-specific files ---
@@ -96,7 +96,7 @@ export default function Usuarios() {
             }
         },
         { title: 'Data Criado', data: 'data_criado' },
-        { title: 'Ultima Atualização', data: 'data_atualizado' },
+        { title: 'Última Atualização', data: 'data_atualizado' },
         { title: 'Opções', data: 'opcoes' }
     ];
 

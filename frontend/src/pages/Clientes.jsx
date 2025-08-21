@@ -18,7 +18,7 @@ import DateTime from 'datatables.net-datetime';
 import 'datatables.net-fixedcolumns-bs5';
 import 'datatables.net-fixedheader-bs5';
 import 'datatables.net-keytable-bs5';
-// import 'datatables.net-responsive-bs5';
+import 'datatables.net-responsive-bs5';
 import 'datatables.net-select-bs5';
 
 // --- Project-specific files ---
@@ -35,27 +35,21 @@ DataTable.use(DataTablesCore);
 
 export default function Clientes() {
     const [tableData, setTableData] = useState([]);
-    const [quantUsuarios, setQuantUsuarios] = useState(0);
-    const [quantUsuariosAtivos, setQuantUsuariosAtivos] = useState(0);
-    const [quantUsuariosInativos, setQuantUsuariosInativos] = useState(0);
+    const [quantClientes, setQuantClientes] = useState(0);
+    const [quantPlacasVinculadas, setQuantPlacasVinculadas] = useState(0);
+    const [quantCreditos, setQuantCreditos] = useState(0);
 
     useEffect(() => {
-        fetch('http://localhost:3000/api/user/all', {
+        fetch('http://localhost:3000/api/client/all', {
             credentials: 'include'
         })
             .then(res => res.json())
             .then(data => {
-                const tableRows = data.usersRow.map(user => {
-                    const isAtivo = user.ativo.toLowerCase() === 'sim';
-
+                const tableRows = data.clientsRow.map(client => {
                     return {
-                        ...user,
+                        ...client,
                         opcoes: `
-                                <button class="btn btn-${isAtivo ? 'danger' : 'success'} btn-sm rounded-circle btn-toggle-ativo" data-id="${user.id}" data-ativo="${isAtivo ? 'sim' : 'não'}" title="${isAtivo ? 'Desativar' : 'Ativar'} Usuário">
-                                    <i class="bi bi-${isAtivo ? 'person-x' : 'person-check'}"></i>
-                                </button>
-                                &nbsp;
-                                <button class="btn btn-warning btn-sm rounded-circle btn-editar" data-id="${user.id}" title="Editar Usuário">
+                                <button class="btn btn-warning btn-sm rounded-circle btn-editar" data-id="${client.id}" title="Editar Cliente">
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
                                 `
@@ -77,25 +71,18 @@ export default function Clientes() {
             })
             .then(data => {
                 console.log(data);
-                setQuantUsuarios(data.usersCount.quantUsuarios);
-                setQuantUsuariosAtivos(data.activesCount.quantAtivos);
-                setQuantUsuariosInativos(data.inactivesCount.quantInativos);
+                setQuantClientes(data.clientsCount.quantClientes);
+                setQuantCreditos(data.creditsAmount.quantCreditos);
+                setQuantPlacasVinculadas(data.platesCount.quantPlacas);
             });
     }, []);
 
 
     const columns = [
         { title: 'ID', data: 'id' },
-        { title: 'Nome', data: 'usuario' },
-        { title: 'Tipo', data: 'tipo' },
-        {
-            title: 'Ativo', data: 'ativo', createdCell: function (td, cellData) {
-                if (cellData.toLowerCase() === 'não') {
-                    td.className = 'table-danger';
-                }
-            }
-        },
-        { title: 'Data Criado', data: 'data_criado' },
+        { title: 'CPF', data: 'cpf' },
+        { title: 'Nome', data: 'nome' },
+        { title: 'Quantidade de Créditos', data: 'creditos' },
         { title: 'Ultima Atualização', data: 'data_atualizado' },
         { title: 'Opções', data: 'opcoes' }
     ];
@@ -121,9 +108,9 @@ export default function Clientes() {
                                                     <div className="row align-items-center w-100">
                                                         <div className="col">
                                                             <p className="card-text">
-                                                                Total
+                                                                Clientes
                                                             </p>
-                                                            <h3 className="card-title">{quantUsuarios}</h3>
+                                                            <h3 className="card-title">{quantClientes}</h3>
                                                         </div>
                                                         <div className="col-auto border-1 border rounded">
                                                             <i className="bi bi-people fs-2"></i>
@@ -138,12 +125,27 @@ export default function Clientes() {
                                                     <div className="row align-items-center w-100">
                                                         <div className="col">
                                                             <p className="card-text">
-                                                                Ativos
+                                                                Placas Vinculadas
                                                             </p>
-                                                            <h3 className="card-title">{quantUsuariosAtivos}</h3>
+                                                            <h3 className="card-title">{quantPlacasVinculadas}</h3>
                                                         </div>
                                                         <div className="col-auto border-1 border rounded">
-                                                            <i className="bi bi-person-check fs-2"></i>
+                                                            <svg width="60" height="60" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ícone de placa de carro">
+
+                                                                <rect x="10" y="20" width="180" height="80" rx="10" ry="10" fill="#f3f6ff" stroke="#1f2937" strokeWidth="3" />
+
+                                                                <rect x="18" y="28" width="164" height="64" rx="6" ry="6" fill="none" stroke="#1f2937" strokeWidth="2" strokeDasharray="0 0" />
+
+                                                                <circle cx="30" cy="32" r="4" fill="#1f2937" />
+                                                                <circle cx="170" cy="32" r="4" fill="#1f2937" />
+                                                                <circle cx="30" cy="88" r="4" fill="#1f2937" />
+                                                                <circle cx="170" cy="88" r="4" fill="#1f2937" />
+
+                                                                <text x="100" y="72" textAnchor="middle" fontFamily="monospace" fontSize="32" fontWeight="700" fill="#111827" letterSpacing="2">
+                                                                    ABC-1234
+                                                                </text>
+                                                            </svg>
+
                                                         </div>
                                                     </div>
                                                 </div>
@@ -155,12 +157,12 @@ export default function Clientes() {
                                                     <div className="row align-items-center w-100">
                                                         <div className="col">
                                                             <p className="card-text">
-                                                                Desativados
+                                                                Total de Créditos
                                                             </p>
-                                                            <h3 className="card-title">{quantUsuariosInativos}</h3>
+                                                            <h3 className="card-title">R$ {(quantCreditos / 100).toFixed(2).replace('.', ',')}</h3>
                                                         </div>
                                                         <div className="col-auto border-1 border rounded">
-                                                            <i className="bi bi-person-x fs-2"></i>
+                                                            <i className="bi bi-cash-coin fs-2"></i>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -169,13 +171,13 @@ export default function Clientes() {
                                     </div>
                                     <div className="row mb-3">
                                         <div className="col-md-12 text-end">
-                                            <Link to="/app/adicionarUsuarios" className="btn btn-primary"><i className="bi bi-person-add"></i> Adicionar Usuários</Link>
+                                            <Link to="/app/adicionarClientes" className="btn btn-primary"><i className="bi bi-person-add"></i> Adicionar Usuários</Link>
                                         </div>
                                     </div>
                                     <div className="row">
                                         <div className="col-md-12">
                                             <DataTable
-                                                id="tabelaUsuarios"
+                                                id="tabelaClientes"
                                                 className="table table-bordered table-hover table-striped"
                                                 options={{
                                                     responsive: true,
