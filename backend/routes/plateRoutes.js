@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { insertEntry } from "../controllers/plateController.js";
+import { insertEntry, insertExit } from "../controllers/plateController.js";
 
 
 const router = Router();
@@ -13,6 +13,7 @@ const router = Router();
  */
 
 router.post("/", insertEntry);
+router.post("/exit", insertExit);
 
 
 export default router;

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 20/08/2025 às 22:05
+-- Tempo de geração: 21/08/2025 às 14:53
 -- Versão do servidor: 9.4.0
 -- Versão do PHP: 8.2.4
 
@@ -44,6 +44,23 @@ INSERT INTO `categorias` (`id`, `nome`, `valor`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Estrutura para tabela `clientes`
+--
+
+CREATE TABLE `clientes` (
+  `id` int NOT NULL,
+  `cpf` varchar(11) NOT NULL,
+  `nome` varchar(100) NOT NULL,
+  `creditos` int NOT NULL COMMENT 'Valor em centavios',
+  `data_hora_criacao` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `data_hora_alteracao` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `responsavel_criacao` int NOT NULL,
+  `responsavel_ultima_alteracao` int NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Estrutura para tabela `entradas`
 --
 
@@ -53,15 +70,31 @@ CREATE TABLE `entradas` (
   `categoria` int NOT NULL COMMENT '1 - Carro,\r\n2 - Moto',
   `identificador` tinytext COLLATE utf8mb4_general_ci NOT NULL,
   `data_hora` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `ativo` enum('n','s') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 's'
+  `ativo` enum('n','s') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 's',
+  `responsavel_entrada` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Despejando dados para a tabela `entradas`
 --
 
-INSERT INTO `entradas` (`id`, `placa`, `categoria`, `identificador`, `data_hora`, `ativo`) VALUES
-(1, 'ABC1D23', 1, '123456789', '2025-08-04 18:54:04', 's');
+INSERT INTO `entradas` (`id`, `placa`, `categoria`, `identificador`, `data_hora`, `ativo`, `responsavel_entrada`) VALUES
+(1, 'ABC1D23', 1, '123456789', '2025-08-04 18:54:04', 's', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `placas`
+--
+
+CREATE TABLE `placas` (
+  `id` int NOT NULL,
+  `id_cliente` int NOT NULL,
+  `placa` varchar(7) NOT NULL,
+  `data_criado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `data_alterado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `criado_por` int NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
 
@@ -112,11 +145,28 @@ ALTER TABLE `categorias`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Índices de tabela `clientes`
+--
+ALTER TABLE `clientes`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `responsavel_criacao` (`responsavel_criacao`),
+  ADD KEY `responsavel_ultima_alteracao` (`responsavel_ultima_alteracao`);
+
+--
 -- Índices de tabela `entradas`
 --
 ALTER TABLE `entradas`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `entrada_categoria` (`categoria`);
+  ADD KEY `entrada_categoria` (`categoria`),
+  ADD KEY `responsavel_entrada` (`responsavel_entrada`);
+
+--
+-- Índices de tabela `placas`
+--
+ALTER TABLE `placas`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `id_cliente` (`id_cliente`),
+  ADD KEY `criado_por` (`criado_por`);
 
 --
 -- Índices de tabela `saidas`
@@ -142,10 +192,22 @@ ALTER TABLE `categorias`
   MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
+-- AUTO_INCREMENT de tabela `clientes`
+--
+ALTER TABLE `clientes`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT de tabela `entradas`
 --
 ALTER TABLE `entradas`
   MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT de tabela `placas`
+--
+ALTER TABLE `placas`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT de tabela `saidas`
@@ -164,10 +226,25 @@ ALTER TABLE `usuarios`
 --
 
 --
+-- Restrições para tabelas `clientes`
+--
+ALTER TABLE `clientes`
+  ADD CONSTRAINT `clientes_ibfk_1` FOREIGN KEY (`responsavel_criacao`) REFERENCES `usuarios` (`id`),
+  ADD CONSTRAINT `clientes_ibfk_2` FOREIGN KEY (`responsavel_ultima_alteracao`) REFERENCES `usuarios` (`id`);
+
+--
 -- Restrições para tabelas `entradas`
 --
 ALTER TABLE `entradas`
+  ADD CONSTRAINT `entradas_ibfk_1` FOREIGN KEY (`responsavel_entrada`) REFERENCES `usuarios` (`id`),
   ADD CONSTRAINT `fk_entradas_categoria` FOREIGN KEY (`categoria`) REFERENCES `categorias` (`id`);
+
+--
+-- Restrições para tabelas `placas`
+--
+ALTER TABLE `placas`
+  ADD CONSTRAINT `placas_ibfk_1` FOREIGN KEY (`id_cliente`) REFERENCES `clientes` (`id`),
+  ADD CONSTRAINT `placas_ibfk_2` FOREIGN KEY (`criado_por`) REFERENCES `usuarios` (`id`);
 
 --
 -- Restrições para tabelas `saidas`

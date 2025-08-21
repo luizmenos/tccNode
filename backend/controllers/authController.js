@@ -64,7 +64,7 @@ export const login = async (req, res) => {
 
     try {
         const [rows] = await pool.execute(
-            'SELECT id, senha_hash, tipo FROM usuarios WHERE usuario = ?',
+            `SELECT id, senha_hash, tipo FROM usuarios WHERE usuario = ? AND ativo = 's'`,
             [usuario]
         );
 

@@ -70,8 +70,25 @@ export default function Painel() {
     setTipoVeiculo("");
   };
 
-  const handleSubmitSaida = (e) => {
+  const handleSubmitSaida = async (e) => {
     e.preventDefault();
+
+    if (!validarPlaca(placa)) {
+      return false;
+    }
+
+    const response = await fetch('http://localhost:3000/api/plate/exit', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa: placaSaida }) })
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      Swal.fire('', data.message || 'Ocorreu um erro desconhecido', 'warning');
+      throw new Error(data.message || 'Ocorreu um erro desconhecido');
+    }
+
+
+    const creditsResponse = await fetch(`http://localhost:3000/api/clients/${placaSaida}/credits`)
+
     console.log("Placa enviada:", placaSaida);
     setYoloAtivoSaida(true);
     setPlacaSaida("");
