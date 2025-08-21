@@ -47,7 +47,7 @@ function Menu() {
                         </Link>
                     </li>
                     <li className="nav-item">
-                        <Link to="/relatorios" className={
+                        <Link to="/app/relatorios" className={
                             location.pathname === '/relatorios' || location.pathname === '/app/relatorios'
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
@@ -71,14 +71,23 @@ function Menu() {
                             </span>
                         </Link>
                     </li>
-                    <li className="nav-item">
-                        <Link to="#" className="nav-link link-dark">
-                            <i className="bi bi-grid fs-6"></i>
-                            <span>
-                                Products
-                            </span>
-                        </Link>
-                    </li>
+                    {
+                        ['a', 'f'].includes(user.tipo) && (
+                            <li className="nav-item">
+                                <Link to="/app/clientes" className={
+                                    location.pathname === '/clientes' || location.pathname === '/app/clientes'
+                                        ? 'nav-link active'
+                                        : 'nav-link link-dark'
+                                }>
+                                    <i className="bi bi-people fs-6"></i>
+                                    <span>
+                                        Clientes
+                                    </span>
+                                </Link>
+                            </li>
+                        )
+                    }
+
                     {user?.nome === 'luiz' && (
                         <li className="nav-item">
                             <Link to="/app/usuarios" className={
@@ -86,7 +95,7 @@ function Menu() {
                                     ? 'nav-link active'
                                     : 'nav-link link-dark'
                             }>
-                                <i className="bi bi-people fs-6"></i>
+                                <i className="bi bi-person-gear fs-6"></i>
                                 <span>
                                     Usuários
                                 </span>

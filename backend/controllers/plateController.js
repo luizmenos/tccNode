@@ -1,5 +1,5 @@
 import { getDataHoraAtual, calcularPrecoEstacionamento } from "./utils.js";
-
+import pool from "../db.js";
 
 export const insertEntry = async (req, res) => {
 
@@ -63,7 +63,7 @@ export const insertExit = async (req, res) => {
 
     try {
         const [rowEntrada] = await pool.execute(
-            `SELECT id, data_hora, categoria, valor FROM entradas INNER JOIN categorias ON entradas.categoria = categorias.id WHERE placa = ? AND DATE(data_hora) >= DATE(NOW()) AND ativo = 's' ORDER BY ID DESC LIMIT 1`,
+            `SELECT entradas.id, data_hora, categoria, valor FROM entradas INNER JOIN categorias ON entradas.categoria = categorias.id WHERE placa = ? AND DATE(data_hora) >= DATE(NOW()) AND ativo = 's' ORDER BY entradas.id DESC LIMIT 1`,
             [
                 placa
             ]

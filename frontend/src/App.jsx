@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import Login from "./pages/Login";
+import Clientes from "./pages/Clientes.jsx";
 import Painel from "./pages/Painel";
 import Usuarios from "./pages/Usuarios";
 import FormUsuarios from "./pages/FormUsuarios";
@@ -20,6 +21,7 @@ export default function App() {
           <Route element={<PrivateLayout />}>
             <Route path="/app/painel" element={<Painel />} />
             <Route path="/app/usuarios" element={<Usuarios />} />
+            <Route path="/app/clientes" element={<Clientes />} />
             <Route path="/app/adicionarUsuarios" element={<FormUsuarios />} />
           </Route>
 

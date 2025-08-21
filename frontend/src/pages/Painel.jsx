@@ -13,11 +13,6 @@ export default function Painel() {
   const [yoloAtivo, setYoloAtivo] = useState(true);
   const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
 
-  function validarPlaca(placa) {
-    const regex = /^[A-Za-z]{3}[0-9]{4}$|^[A-Za-z]{3}[0-9][A-Za-z][0-9]{2}$/;
-
-    return regex.test(placa);
-  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,7 +46,8 @@ export default function Painel() {
         <hr>
         <p style="font-size: 14px; color: #555;">
           ⏱️ 15 min de tolerância grátis<br>
-          💰 Valor por hora: R$ X,00<br>
+          💰 Valor estimado a cada 3 horas: R$ ` + tipoVeiculo == 1 ? '10,00' : '5,00' +
+      `<br>
           📌 O pagamento deverá ser realizado na saída
         </p>
       </div>
@@ -73,9 +69,6 @@ export default function Painel() {
   const handleSubmitSaida = async (e) => {
     e.preventDefault();
 
-    if (!validarPlaca(placa)) {
-      return false;
-    }
 
     const response = await fetch('http://localhost:3000/api/plate/exit', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa: placaSaida }) })
 
@@ -85,11 +78,146 @@ export default function Painel() {
       Swal.fire('', data.message || 'Ocorreu um erro desconhecido', 'warning');
       throw new Error(data.message || 'Ocorreu um erro desconhecido');
     }
+    const valor = data.valor;
 
+    const creditsResponse = await fetch(`http://localhost:3000/api/client/${placaSaida}/credits`);
 
-    const creditsResponse = await fetch(`http://localhost:3000/api/clients/${placaSaida}/credits`)
+    const dataCredits = await creditsResponse.json();
 
-    console.log("Placa enviada:", placaSaida);
+    const creditos = dataCredits.creditos || 0;
+
+    const cpfCliente = dataCredits.cpf;
+
+    if (creditos == 0) {
+      await Swal.fire({
+        title: 'Saída de Veículo',
+        html: `
+    <p>Placa: <b>${placaSaida}</b></p>
+    <p>Valor: <b>R$ ${(valor / 100).toFixed(2)}</b></p>
+    <select id="metodoPagamento" class="swal2-select">
+      <option hidden>Selecione</option>
+      <option value="dinheiro">Dinheiro</option>
+      <option value="cartao">Cartão</option>
+      <option value="pix">PIX</option>
+    </select>
+    <div id="dinheiroDiv" style="margin-top:10px; display:none;">
+      <input type="number" id="valorPago" class="swal2-input" placeholder="Valor pago (R$)" step="0.01" min="${(valor / 100).toFixed(2)}">
+      <p id="troco"></p>
+    </div>
+  `,
+        didOpen: () => {
+          const metodoPagamento = Swal.getPopup().querySelector('#metodoPagamento');
+          const dinheiroDiv = Swal.getPopup().querySelector('#dinheiroDiv');
+          const valorPagoInput = Swal.getPopup().querySelector('#valorPago');
+          const trocoEl = Swal.getPopup().querySelector('#troco');
+
+          metodoPagamento.addEventListener('change', (e) => {
+            dinheiroDiv.style.display = e.target.value === 'dinheiro' ? 'block' : 'none';
+          });
+
+          valorPagoInput?.addEventListener('input', (e) => {
+            const pago = Math.round(parseFloat(e.target.value) * 100); // converte pra centavos
+            if (!isNaN(pago) && pago >= valor) {
+              const troco = (pago - valor) / 100;
+              trocoEl.textContent = `Troco: R$ ${troco.toFixed(2)}`;
+            } else {
+              trocoEl.textContent = '';
+            }
+          });
+        },
+        preConfirm: () => {
+          const metodo = Swal.getPopup().querySelector('#metodoPagamento').value;
+          if (metodo === 'dinheiro') {
+            const pago = Math.round(parseFloat(Swal.getPopup().querySelector('#valorPago').value) * 100);
+            if (isNaN(pago) || pago < valor) {
+              Swal.showValidationMessage('Valor pago insuficiente');
+              return false;
+            }
+            return { metodo, pago, troco: pago - valor };
+          }
+          return { metodo, pago: valor, troco: 0 };
+        }
+      });
+    } else {
+      await Swal.fire({
+        title: 'Saída de Veículo',
+        html: `
+    <p>Placa: <b>${placaSaida}</b></p>
+    <p>Valor: <b>R$ ${(valor / 100).toFixed(2)}</b></p>
+    <p>Créditos disponíveis: <b>R$ ${(creditos / 100).toFixed(2)}</b></p>
+    <select id="metodoPagamento2" class="swal2-select">
+      <option hidden>Selecione</option>
+      <option value="creditos">Créditos</option>
+      <option value="dinheiro">Dinheiro</option>
+      <option value="cartao">Cartão</option>
+      <option value="pix">PIX</option>
+    </select>
+    <div id="dinheiroDiv2" style="margin-top:10px; display:none;">
+      <input type="number" id="valorPago2" class="swal2-input" placeholder="Valor pago (R$)" step="0.01" min="${((valor - creditos) > 0 ? (valor - creditos) / 100 : 0).toFixed(2)}">
+      <p id="troco2"></p>
+    </div>
+  `,
+        didOpen: () => {
+          const metodoPagamento = Swal.getPopup().querySelector('#metodoPagamento2');
+          const dinheiroDiv = Swal.getPopup().querySelector('#dinheiroDiv2');
+          const valorPagoInput = Swal.getPopup().querySelector('#valorPago2');
+          const trocoEl = Swal.getPopup().querySelector('#troco2');
+
+          metodoPagamento.addEventListener('change', (e) => {
+            dinheiroDiv.style.display = e.target.value === 'dinheiro' ? 'block' : 'none';
+          });
+
+          valorPagoInput?.addEventListener('input', (e) => {
+            const pago = Math.round(parseFloat(e.target.value) * 100);
+            const restante = Math.max(0, valor - creditos);
+            if (!isNaN(pago) && pago >= restante) {
+              const troco = (pago - restante) / 100;
+              trocoEl.textContent = `Troco: R$ ${troco.toFixed(2)}`;
+            } else {
+              trocoEl.textContent = '';
+            }
+          });
+        },
+        preConfirm: () => {
+          const metodo = Swal.getPopup().querySelector('#metodoPagamento2').value;
+
+          if (metodo === 'creditos') {
+            if (creditos >= valor) {
+              return { metodo: 'creditos', pago: valor, troco: 0, creditosUsados: valor };
+            } else {
+              fetch(`http://localhost:3000/api/client/reduceCredits/${cpfCliente}`, {
+                method: 'PUT',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ credits: creditos })
+              });
+
+              return {
+                metodo: 'creditos+outro',
+                pago: valor,
+                troco: 0,
+                creditosUsados: creditos,
+                restante: valor - creditos
+              };
+            }
+          }
+
+          if (metodo === 'dinheiro') {
+            const pago = Math.round(parseFloat(Swal.getPopup().querySelector('#valorPago2').value) * 100);
+            const restante = Math.max(0, valor - creditos);
+            if (isNaN(pago) || pago < restante) {
+              Swal.showValidationMessage('Valor pago insuficiente');
+              return false;
+            }
+            return { metodo, pago, troco: pago - restante, creditosUsados: creditos };
+          }
+
+          // cartão/pix
+          return { metodo, pago: valor - creditos, troco: 0, creditosUsados: creditos };
+        }
+      });
+    }
+
     setYoloAtivoSaida(true);
     setPlacaSaida("");
   };

@@ -89,18 +89,19 @@ export const insertUser = async (req, res) => {
 
     if (req.session.tipo != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
-    const { usuario, senha, tipo } = req.body;
-
-    if (!usuario) {
-        return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
-    }
-    if (!senha) {
-        return res.status(400).json({ statSwal: 'error', message: 'Senha não informada' });
-    }
-    if (!tipo || !['o', 'f'].includes(tipo)) {
-        return res.status(400).json({ statSwal: 'error', message: 'Tipo de Usuário não informado' });
-    }
     try {
+
+        const { usuario, senha, tipo } = req.body;
+
+        if (!usuario) {
+            return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
+        }
+        if (!senha) {
+            return res.status(400).json({ statSwal: 'error', message: 'Senha não informada' });
+        }
+        if (!tipo || !['o', 'f'].includes(tipo)) {
+            return res.status(400).json({ statSwal: 'error', message: 'Tipo de Usuário não informado' });
+        }
         senhaHash = await hash(senha, { type: argon2id });
 
         await pool.execute(
@@ -124,13 +125,14 @@ export const deactivateUser = async (req, res) => {
 
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
-    const id = req.params.id;
 
-
-    if (!id) {
-        return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
-    }
     try {
+        const id = req.params.id;
+
+
+        if (!id) {
+            return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
+        }
         await pool.execute("UPDATE usuarios SET ativo = 'n' WHERE id = ?", [id]);
 
         return res.status(200).end();
@@ -144,12 +146,13 @@ export const activateUser = async (req, res) => {
 
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
-    const id = req.params.id;
 
-    if (!id) {
-        return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
-    }
     try {
+        const id = req.params.id;
+
+        if (!id) {
+            return res.status(400).json({ statSwal: 'error', message: 'Usuário não informado' });
+        }
         await pool.execute("UPDATE usuarios SET ativo = 's' WHERE id = ?", [id]);
 
         return res.status(200).end();

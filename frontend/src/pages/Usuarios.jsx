@@ -388,7 +388,7 @@ export default function Usuarios() {
                                     </div>
                                     <div className="row mb-3">
                                         <div className="col-md-12 text-end">
-                                            <Link to="adicionarUsuarios" className="btn btn-primary"><i className="bi bi-person-add"></i> Adicionar Usuários</Link>
+                                            <Link to="/app/adicionarUsuarios" className="btn btn-primary"><i className="bi bi-person-add"></i> Adicionar Usuários</Link>
                                         </div>
                                     </div>
                                     <div className="row">
