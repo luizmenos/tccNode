@@ -41,19 +41,19 @@ export default function Painel() {
     const qrCodeUrl = `https://quickchart.io/qr?text=${data.uuid}`;
 
     Swal.fire({
-      title: '🎟️ Ticket de Estacionamento',
+      title: '🎟️ Ticket Estacionamento',
       html: `
       <div style="text-align: left; font-size: 15px;">
         <p><b>Placa:</b> ${placa}</p>
-        <p><b>Tipo de veículo:</b> ${tipoVeiculo}</p>
-        <p><b>Horário de entrada:</b> ${data.horario}</p>
+        <p><b>Tipo:</b> ${tipoVeiculo}</p>
+        <p><b>Entrada:</b> ${data.horario}</p>
         <div style="text-align: center; margin: 15px 0;">
           <img src="${qrCodeUrl}" alt="QR Code" />
           <p style="font-size: 12px; color: gray;">Identificador: ${data.uuid}</p>
         </div>
         <hr>
         <p style="font-size: 14px; color: #555;">
-          ⏱️ 15 min de tolerância grátis<br>
+          ⏱️ 15 min de tolerância<br>
           💰 Valor estimado a cada 3 horas: R$ ` + tipoVeiculo == 1 ? '10,00' : '5,00' + `<br>
           📌 O pagamento deverá ser realizado na saída
         </p>
