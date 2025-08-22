@@ -30,7 +30,7 @@ export default function FormUsuarios() {
                 if (response.status === 200) {
                     // console.log(response);
                     Swal.fire('', `Registro inserido com sucesso`, `success`).then(() => {
-                        navigate('../Usuarios');
+                        navigate('app/usuarios');
                     });
                 } else {
                     Swal.fire('', `${response.message}`, `${response.statSwal}`);
@@ -46,7 +46,7 @@ export default function FormUsuarios() {
     };
 
     const retornar = () => {
-        navigate('../Usuarios');
+        navigate('app/usuarios');
     }
 
     const toggleMostrarSenha = () => {

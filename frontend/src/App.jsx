@@ -1,10 +1,13 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
+
 import Login from "./pages/Login";
 import Clientes from "./pages/Clientes.jsx";
 import Painel from "./pages/Painel";
 import Usuarios from "./pages/Usuarios";
-import FormUsuarios from "./pages/FormUsuarios";
+import FormUsuarios from "./forms/FormUsuarios.jsx";
+import FormClientes from "./forms/FormClientes.jsx";
 import { AuthProvider, useAuth } from "./context/AuthProvider";
+
 import './assets/styles/styles.css'
 import './index.css'
 import "./assets/js/bootstrap.esm.min.js"
@@ -23,6 +26,7 @@ export default function App() {
             <Route path="/app/usuarios" element={<Usuarios />} />
             <Route path="/app/clientes" element={<Clientes />} />
             <Route path="/app/adicionarUsuarios" element={<FormUsuarios />} />
+            <Route path="/app/adicionarClientes" element={<FormClientes />} />
           </Route>
 
           {/* fallback */}
