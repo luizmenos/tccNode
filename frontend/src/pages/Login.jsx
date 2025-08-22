@@ -81,13 +81,13 @@ export default function Login() {
                 <div className="right-side d-flex justify-content-center align-items-center">
                     <div className="container-fluid d-flex justify-content-center align-items-center">
                         <div className="row w-100 d-flex justify-content-center">
-                            <div className="logo logo-dir">
+                            {/* <div className="logo logo-dir">
                                 <img src="img/uriquest-high-resolution-logo-white-transparent.png" className="img-fluid" />
-                            </div>
+                            </div> */}
                             <div className="login-area">
 
                                 <form onSubmit={validar}>
-                                    <h5 className="text-white">Entre abaixo com seu Usuário e Senha</h5>
+                                    <img className='img-fluid' src='src/assets/images/LogoVertical.png' style={{maxWidth : '300px'}}/>
                                     <div className="input-group-s">
                                         <input name='usuario' type="text" onChange={handleChange} value={formData.usuario} className="text-white" autoComplete="off" required maxLength="20" />
                                         <span className="highlight"></span>
