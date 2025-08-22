@@ -21,7 +21,7 @@ load_dotenv()
 
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
 webcam_yolo = YOLO('yolo11x.pt')  
-url = 'http://192.168.10.114:8080/shot.jpg'
+url = 'http://192.168.34.38:8080/shot.jpg'
 placas_detectadas = deque(maxlen=3)
 
 

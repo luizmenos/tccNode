@@ -42,7 +42,7 @@ function Menu() {
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
                         } aria-current="page">
-                            <i className="bi bi-house-door fs-6"></i>
+                            <i className="bi bi-house-door fs-6 me-2"></i>
                             <span>Home</span>
                         </Link>
                     </li>
@@ -52,7 +52,7 @@ function Menu() {
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
                         }>
-                            <i className="bi bi-speedometer2 fs-6"></i>
+                            <i className="bi bi-speedometer2 fs-6 me-2"></i>
                             <span>
                                 Relatórios
                             </span>
@@ -65,7 +65,7 @@ function Menu() {
                                 ? 'nav-link active'
                                 : 'nav-link link-dark'
                         }>
-                            <i className="bi bi-table fs-6"></i>
+                            <i className="bi bi-table fs-6 me-2"></i>
                             <span>
                                 Orders
                             </span>
@@ -79,7 +79,7 @@ function Menu() {
                                         ? 'nav-link active'
                                         : 'nav-link link-dark'
                                 }>
-                                    <i className="bi bi-people fs-6"></i>
+                                    <i className="bi bi-people fs-6 me-2"></i>
                                     <span>
                                         Clientes
                                     </span>
@@ -95,7 +95,7 @@ function Menu() {
                                     ? 'nav-link active'
                                     : 'nav-link link-dark'
                             }>
-                                <i className="bi bi-person-gear fs-6"></i>
+                                <i className="bi bi-person-gear fs-6 me-2"></i>
                                 <span>
                                     Usuários
                                 </span>
@@ -106,7 +106,7 @@ function Menu() {
                 <hr />
                 <div className="dropdown">
                     <a href="#" className="d-flex align-items-center link-dark text-decoration-none dropdown-toggle" id="dropdownUser2" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i className="bi bi-person fs-6"></i>
+                        <i className="bi bi-person fs-6 me-2"></i>
 
                         {user && (
 

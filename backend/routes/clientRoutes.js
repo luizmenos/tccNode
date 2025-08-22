@@ -27,8 +27,8 @@ router.get("/:plate/credits", getCreditsByPlate);
  * 
  */
 
-router.post("/", insertClient);
-router.post("/plates/", insertClientPlates);
+// router.post("/", insertClient);
+// router.post("/plates/", insertClientPlates);
 
 /**
  * 

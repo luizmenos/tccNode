@@ -5,8 +5,8 @@ export const insertEntry = async (req, res) => {
 
     if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
-    const { placa, tipoVeiculo } = req.body;
-
+    const { placa , tipoVeiculo } = req.body;
+    
     if (!placa) {
         return res.status(400).json({ statSwal: 'error', message: 'Placa não informada' });
     }
@@ -36,11 +36,12 @@ export const insertEntry = async (req, res) => {
         if (tipoVeiculo == 'Carro') categoriaVeiculo = 1; else categoriaVeiculo = 2;
 
         await pool.execute(
-            'INSERT INTO entradas (placa, categoria, identificador) VALUES (?, ?, ?)',
+            'INSERT INTO entradas (placa, categoria, identificador, responsavel_entrada) VALUES (?, ?, ?, ?)',
             [
                 placa,
                 categoriaVeiculo,
-                identificadorPlaca
+                identificadorPlaca,
+                req.session.user_id
             ]
         );
 

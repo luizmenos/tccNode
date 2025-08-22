@@ -13,6 +13,11 @@ export default function Painel() {
   const [yoloAtivo, setYoloAtivo] = useState(true);
   const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
 
+  function validarPlaca(placa) {
+    const regex = /^[A-Za-z]{3}[0-9]{4}$|^[A-Za-z]{3}[0-9][A-Za-z][0-9]{2}$/;
+
+    return regex.test(placa);
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -21,7 +26,10 @@ export default function Painel() {
       return false;
     }
 
-    const response = await fetch('http://localhost:3000/api/plate/', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa: placa, tipoVeiculo: tipoVeiculo }) })
+    const veiculoTipo = 'Carro';
+
+
+    const response = await fetch('http://localhost:3000/api/plate/', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa: placa, tipoVeiculo: veiculoTipo }) })
 
     const data = await response.json();
 
@@ -46,8 +54,7 @@ export default function Painel() {
         <hr>
         <p style="font-size: 14px; color: #555;">
           ⏱️ 15 min de tolerância grátis<br>
-          💰 Valor estimado a cada 3 horas: R$ ` + tipoVeiculo == 1 ? '10,00' : '5,00' +
-      `<br>
+          💰 Valor estimado a cada 3 horas: R$ ` + tipoVeiculo == 1 ? '10,00' : '5,00' + `<br>
           📌 O pagamento deverá ser realizado na saída
         </p>
       </div>
@@ -65,6 +72,7 @@ export default function Painel() {
     setPlaca("");
     setTipoVeiculo("");
   };
+
 
   const handleSubmitSaida = async (e) => {
     e.preventDefault();
