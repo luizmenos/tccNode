@@ -92,3 +92,77 @@ export const getCreditsByPlate = async (req, res) => {
 
 }
 
+export const insertClient = async (req, res) => {
+    if (!['f', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    try {
+        const { cpf, nome, creditosCentavos } = req.body;
+
+        if (!cpf) {
+            return res.status(404).json({ message: 'CPF não informado' });
+        }
+        if (!nome) {
+            return res.status(404).json({ message: 'Nome não informado' });
+        }
+        if (!creditosCentavos) {
+            return res.status(404).json({ message: 'Créditos não informados' });
+        }
+
+        const [result] = await pool.execute(
+            'INSERT INTO clientes (cpf, nome, creditos, responsavel_criacao, responsavel_ultima_alteracao) VALUES (?, ?, ?, ?, ?)',
+            [
+                cpf,
+                nome,
+                creditosCentavos,
+                req.session.user_id,
+                req.session.user_id
+            ]
+        );
+
+        const novoId = result.insertId;
+
+        return res.status(200).json({ id: novoId });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+}
+
+export const insertClientPlates = async (req, res) => {
+    if (!['f', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    try {
+        const { placas, id } = req.body;
+
+        if (placas.length == 0) {
+            return res.status(404).json({ message: 'Placas não informadas' });
+        }
+        if (!id) {
+            return res.status(404).json({ message: 'Usuário não informado' });
+        }
+
+        const insertedIds = [];
+
+        for (const placa of placas) {
+            const [result] = await pool.execute(
+                'INSERT INTO placas (id_cliente, id_categoria, placa, criado_por) VALUES (?, ?, ?, ?)',
+                [
+                    id,
+                    id_categoria,
+                    placa,
+                    req.session.user_id
+                ]
+            );
+
+            insertedIds.push(result.insertId);
+        }
+
+        return res.status(200).json({ insertedIds });
+
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+}

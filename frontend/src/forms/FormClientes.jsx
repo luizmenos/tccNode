@@ -3,23 +3,77 @@ import Menu from "../components/Menu";
 import { useNavigate } from 'react-router-dom';
 import Swal from "sweetalert2";
 import InputMask from "@mona-health/react-input-mask";
+import CurrencyInput from 'react-currency-input-field';
 
 export default function FormClientes() {
+
+    function validarCPF(cpf) {
+        if (!cpf) return false;
+
+
+        cpf = cpf.replace(/\D/g, "");
+
+
+        if (cpf.length !== 11) return false;
+
+
+        if (/^(\d)\1+$/.test(cpf)) return false;
+
+
+        let soma = 0;
+        for (let i = 0; i < 9; i++) {
+            soma += parseInt(cpf.charAt(i)) * (10 - i);
+        }
+        let resto = (soma * 10) % 11;
+        if (resto === 10 || resto === 11) resto = 0;
+        if (resto !== parseInt(cpf.charAt(9))) return false;
+
+        soma = 0;
+        for (let i = 0; i < 10; i++) {
+            soma += parseInt(cpf.charAt(i)) * (11 - i);
+        }
+        resto = (soma * 10) % 11;
+        if (resto === 10 || resto === 11) resto = 0;
+        if (resto !== parseInt(cpf.charAt(10))) return false;
+
+        return true;
+    }
 
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
         cpf: "",
         nome: "",
-        creditos: "",
+        creditos: 0.00,
         placas: [""],
     });
+
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value,
+        });
+    };
+
 
 
     const handlePlacaChange = (index, value) => {
         const novasPlacas = [...formData.placas];
-        novasPlacas[index] = value.toUpperCase();
+        novasPlacas[index] = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
         setFormData({ ...formData, placas: novasPlacas });
+    };
+
+    const handleBlur = (valor) => {
+        const regexAntiga = /^[A-Z]{3}[0-9]{4}$/;       // AAA1111
+        const regexMercosul = /^[A-Z]{3}[0-9][A-Z][0-9]{2}$/; // AAA1A11
+
+        if (!regexAntiga.test(valor) && !regexMercosul.test(valor)) {
+            Swal.fire({
+                icon: 'warning',
+                html: "Placa inválida<br> Deve seguir os padrões: <br> <strong>AAA1234</strong> ou <strong>AAA1A11</strong>"
+            });
+            return false;
+        }
     };
 
     const adicionarPlaca = () => {
@@ -31,13 +85,35 @@ export default function FormClientes() {
         setFormData({ ...formData, placas: novasPlacas });
     };
 
+    const handleCurrencyChange = (valor, name) => {
+        setFormData((prev) => ({ ...prev, [name]: valor }));
+    };
+
     const validar = async (e) => {
         e.preventDefault();
 
-        if (!formData.nome.trim() || !formData.cpf.trim()) {
-            Swal.fire("Atenção", "Preencha todos os campos obrigatórios", "warning");
+        const creditosCentavos = parseFloat(formData.creditos.replace(',', '.')) * 100;
+
+        if (!formData.nome.trim()) {
+            Swal.fire("", "Preencha o campo Nome", "warning");
             return;
         }
+
+        if (!validarCPF(formData.cpf.trim())) {
+            Swal.fire("", "Preencha o campo CPF corretamente", "warning");
+            return;
+        }
+
+        if (creditosCentavos < 100) {
+            Swal.fire("", "O valor mínimo de créditos é R$ 1,00", "warning");
+            return;
+        }
+
+        if (formData.placas.length == 0) {
+            Swal.fire("", "É necessário vincular pelo menos 1 placa ao cliente", "warning");
+            return;
+        }
+
 
         try {
             const response = await fetch("http://localhost:3000/api/client/", {
@@ -46,18 +122,41 @@ export default function FormClientes() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     ...formData,
-                    creditos: Number(formData.creditos) * 100,
+                    creditos: creditosCentavos,
                 }),
             });
 
+            const data = await response.json();
+
             if (response.ok) {
-                Swal.fire("Sucesso", "Registro inserido com sucesso", "success").then(
-                    () => {
-                        navigate("/app/clientes");
+
+                try {
+                    const responsePlates = await fetch("http://localhost:3000/api/client/plates/", {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { "Content-Type": 'application/json' },
+                        body: JSON.stringify({
+                            ...formData,
+                            idCliente: data.id
+                        }),
+                    });
+                    if (responsePlates.ok) {
+                        Swal.fire("Sucesso", "Registro inserido com sucesso", "success").then(
+                            () => {
+                                navigate("/app/clientes");
+                            }
+                        );
+                    } else {
+                        const dataPlates = await responsePlates.json();
+                        Swal.fire('', `Ocorreu um erro ao vincular as placas ao cliente: ${dataPlates.message}` || "Ocorreu um erro inesperado", "error");
+
                     }
-                );
+
+                } catch (err) {
+                    Swal.fire("Erro", "Falha de conexão com servidor", "error");
+                }
+
             } else {
-                const data = await response.json();
                 Swal.fire("Erro", data.message || "Erro ao salvar cliente", "error");
             }
         } catch (err) {
@@ -65,12 +164,6 @@ export default function FormClientes() {
         }
     };
 
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value,
-        });
-    };
 
     const retornar = () => {
         navigate('app/clientes');
@@ -119,20 +212,21 @@ export default function FormClientes() {
                                     </div>
 
                                     <div className="col-md-4">
-                                        <label className="form-label">Créditos (R$)</label>
-                                        <InputMask
-                                            mask="99999.99"
+                                        <label className="form-label">Créditos (<strong>Ex: R$ 10,00</strong>)</label>
+                                        <CurrencyInput
+                                            name="creditos"
+                                            placeholder="Ex: 10,00"
+                                            decimalsLimit={2}
+                                            decimalSeparator=","
+                                            disableGroupSeparators
+                                            disableAbbreviations
+                                            prefix="R$ "
                                             value={formData.creditos}
-                                            onChange={handleChange}
-                                        >
-                                            <input
-                                                type="text"
-                                                name="creditos"
-                                                className="form-control"
-                                                required
-                                                autoComplete="off"
-                                            />
-                                        </InputMask>
+                                            onValueChange={handleCurrencyChange}
+                                            className="form-control"
+                                            inputMode="numeric"
+                                            required
+                                        />
                                     </div>
                                 </div>
 
@@ -144,13 +238,14 @@ export default function FormClientes() {
                                                 <input
                                                     type="text"
                                                     value={placa}
-                                                    onChange={(e) =>
-                                                        handlePlacaChange(index, e.target.value)
-                                                    }
+                                                    onChange={(e) => handlePlacaChange(index, e.target.value)}
+                                                    onBlur={() => handleBlur(placa)}
                                                     className="form-control"
-                                                    placeholder="AAA-1234"
-                                                    maxLength="8"
+                                                    placeholder="AAA1234 ou AAA1A11"
+                                                    maxLength={7}
+                                                    required
                                                 />
+
                                                 <button
                                                     type="button"
                                                     className="btn btn-danger"

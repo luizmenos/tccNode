@@ -73,7 +73,9 @@ export default function Login() {
                     </div>
 
                     <div className="text">
-                        <h3 className="text-white h3">Estacionamento: Tralalero Tralala, <br />Descobrindo Placas!</h3>
+                        <h3 className="text-white h3">
+                            Estacionamento: Vagas rápidas,<br /> descobertas certas!
+                        </h3>
                     </div>
                 </div>
                 <div className="right-side d-flex justify-content-center align-items-center">

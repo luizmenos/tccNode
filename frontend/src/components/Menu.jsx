@@ -122,7 +122,7 @@ function Menu() {
                         <li>
                             <hr className="dropdown-divider" />
                         </li> */}
-                        <li><a className="dropdown-item" onClick={logout}>Logout</a></li>
+                        <li><a className="dropdown-item" onClick={logout} style={{ cursor: "pointer" }}>Sair</a></li>
                     </ul>
                 </div>
             </div>

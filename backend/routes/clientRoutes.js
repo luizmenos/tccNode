@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getCreditsByPlate, getAllClients, getClientsStats } from "../controllers/clientController.js";
+import { getCreditsByPlate, getAllClients, getClientsStats, insertClient, insertClientPlates } from "../controllers/clientController.js";
 
 
 
@@ -27,7 +27,8 @@ router.get("/:plate/credits", getCreditsByPlate);
  * 
  */
 
-// router.post("/", insertClient);
+router.post("/", insertClient);
+router.post("/plates/", insertClientPlates);
 
 /**
  * 
