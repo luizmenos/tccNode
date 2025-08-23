@@ -124,7 +124,7 @@ export default function Painel() {
           });
 
           valorPagoInput?.addEventListener('input', (e) => {
-            const pago = Math.round(parseFloat(e.target.value) * 100); // converte pra centavos
+            const pago = Math.round(parseFloat(e.target.value) * 100);
             if (!isNaN(pago) && pago >= valor) {
               const troco = (pago - valor) / 100;
               trocoEl.textContent = `Troco: R$ ${troco.toFixed(2)}`;
@@ -256,7 +256,7 @@ export default function Painel() {
                   <div className="col-md-6 pb-3">
                     <div className="card shadow-sm">
                       <div className="card-header">
-                        <h5 className="card-title">Visualização da Câmera <strong>Entrada</strong> em Tempo Real</h5>
+                        <h5 className="card-title">Câmera <strong>Entrada</strong></h5>
                       </div>
                       <div className="card-body d-flex justify-content-center align-items-center">
                         <div className="container-fluid">
@@ -285,6 +285,7 @@ export default function Painel() {
                       </div>
                     </div>
                   </div>
+                  {/*
                   <div className="col-md-6 pb-3">
                     <div className="card shadow-sm">
                       <div className="card-header">
@@ -311,6 +312,7 @@ export default function Painel() {
                       </div>
                     </div>
                   </div>
+                  */ }
                 </div>
               </div>
 

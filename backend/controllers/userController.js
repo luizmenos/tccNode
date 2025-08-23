@@ -12,6 +12,7 @@ export const getUser = (req, res) => {
 
 export const getAllUsers = async (req, res) => {
     if (req.session.usuario != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
     try {
         const [rows] = await pool.execute(
             'SELECT id, usuario, data_criado, data_atualizado, tipo, ativo FROM usuarios WHERE usuario != ?',

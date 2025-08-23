@@ -208,79 +208,79 @@ async def websocket_endpoint(websocket: WebSocket):
         print(f"Ocorreu um erro inesperado: {e}")
         await websocket.close(code=1011, reason="Erro interno do servidor")
 
-@app.websocket("/ws/yoloTraseiro")
-async def websocket_endpoint_saida(websocket: WebSocket):
-    await websocket.accept()
+# @app.websocket("/ws/yoloTraseiro")
+# async def websocket_endpoint_saida(websocket: WebSocket):
+#     await websocket.accept()
     
-    cap = None
-    authenticated = False
-    dados_usuario = None
+#     cap = None
+#     authenticated = False
+#     dados_usuario = None
 
-    try:
-        auth_message_str = await websocket.receive_text()
+#     try:
+#         auth_message_str = await websocket.receive_text()
         
-        try:
-            auth_data = json.loads(auth_message_str)
+#         try:
+#             auth_data = json.loads(auth_message_str)
       
-            if auth_data.get("type") == "auth" and "token" in auth_data:
-                token = auth_data["token"]
-                dados_usuario = verificar_token(token, SECRET_KEY_SAIDA) 
+#             if auth_data.get("type") == "auth" and "token" in auth_data:
+#                 token = auth_data["token"]
+#                 dados_usuario = verificar_token(token, SECRET_KEY_SAIDA) 
                 
-                authenticated = True
-                print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
+#                 authenticated = True
+#                 print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
                 
-                await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
+#                 await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
                 
-            else:
-                raise InvalidToken("Formato da mensagem de autenticação inválido.")
+#             else:
+#                 raise InvalidToken("Formato da mensagem de autenticação inválido.")
 
-        except (json.JSONDecodeError, TokenError) as e:
-            print(f"Falha na autenticação: {e}")
-            await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
-            return
+#         except (json.JSONDecodeError, TokenError) as e:
+#             print(f"Falha na autenticação: {e}")
+#             await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
+#             return
         
-        cap =  cv2.VideoCapture(0)
-        if not cap.isOpened():
-            raise Exception("Não foi possível acessar a webcam")
+#         cap =  cv2.VideoCapture(0)
+#         if not cap.isOpened():
+#             raise Exception("Não foi possível acessar a webcam")
        
-        while True:
-            ret, frame = cap.read()
-            if not ret:
-                raise Exception("Erro ao capturar frame da webcam")
-            resultados_yolo = modelo_yolo(frame)
-            caixas = resultados_yolo[0].boxes.xyxy.cpu().numpy()
+#         while True:
+#             ret, frame = cap.read()
+#             if not ret:
+#                 raise Exception("Erro ao capturar frame da webcam")
+#             resultados_yolo = modelo_yolo(frame)
+#             caixas = resultados_yolo[0].boxes.xyxy.cpu().numpy()
 
-            melhor_texto, maior_conf = '', 0
-            fallback_usado = False
+#             melhor_texto, maior_conf = '', 0
+#             fallback_usado = False
 
-            for caixa in caixas:
-                x1, y1, x2, y2 = map(int, caixa)
-                roi = frame[y1:y2, x1:x2]
-                texto_roi, conf_roi = extrair_placa_ocr(roi)
-                if texto_roi and conf_roi > maior_conf:
-                    melhor_texto = texto_roi
-                    maior_conf = conf_roi
+#             for caixa in caixas:
+#                 x1, y1, x2, y2 = map(int, caixa)
+#                 roi = frame[y1:y2, x1:x2]
+#                 texto_roi, conf_roi = extrair_placa_ocr(roi)
+#                 if texto_roi and conf_roi > maior_conf:
+#                     melhor_texto = texto_roi
+#                     maior_conf = conf_roi
 
-            annotated = resultados_yolo[0].plot()
-            _, buffer = cv2.imencode('.jpg', annotated)
-            jpg_base64 = base64.b64encode(buffer).decode('utf-8')
+#             annotated = resultados_yolo[0].plot()
+#             _, buffer = cv2.imencode('.jpg', annotated)
+#             jpg_base64 = base64.b64encode(buffer).decode('utf-8')
 
-            await websocket.send_json({
-                'img': jpg_base64,
-                'placa': melhor_texto if melhor_texto else None,
-                'confianca': round(maior_conf, 2) if melhor_texto else None,
-                'fallback_usado': fallback_usado
-            })
+#             await websocket.send_json({
+#                 'img': jpg_base64,
+#                 'placa': melhor_texto if melhor_texto else None,
+#                 'confianca': round(maior_conf, 2) if melhor_texto else None,
+#                 'fallback_usado': fallback_usado
+#             })
 
-            await asyncio.sleep(0.3) 
-    except WebSocketDisconnect:
-        if authenticated:
-            print(f"Cliente {dados_usuario.get('usuario')} desconectado.")
-        else:
-            print("Cliente não autenticado desconectado.")
-    except Exception as e:
-        print(f"Ocorreu um erro inesperado: {e}")
-        await websocket.close(code=1011, reason="Erro interno do servidor")
-    finally:
-        if cap:
-            cap.release()
+#             await asyncio.sleep(0.3) 
+#     except WebSocketDisconnect:
+#         if authenticated:
+#             print(f"Cliente {dados_usuario.get('usuario')} desconectado.")
+#         else:
+#             print("Cliente não autenticado desconectado.")
+#     except Exception as e:
+#         print(f"Ocorreu um erro inesperado: {e}")
+#         await websocket.close(code=1011, reason="Erro interno do servidor")
+#     finally:
+#         if cap:
+#             cap.release()

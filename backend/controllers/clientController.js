@@ -19,7 +19,7 @@ export const getAllClients = async (req, res) => {
         }));
 
         return res.status(200).json({
-            usersRow: formattedRows
+            clientsRow: formattedRows
         });
 
     } catch (error) {
@@ -96,7 +96,9 @@ export const insertClient = async (req, res) => {
     if (!['f', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
     try {
-        const { cpf, nome, creditosCentavos } = req.body;
+        const { cpf, nome, creditos } = req.body;
+
+        const creditosCentavos = creditos;
 
         if (!cpf) {
             return res.status(404).json({ message: 'CPF não informado' });
@@ -133,14 +135,16 @@ export const insertClientPlates = async (req, res) => {
     if (!['f', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
     try {
-        const { placas, id } = req.body;
+        const { placas, idCliente } = req.body;
 
         if (placas.length == 0) {
             return res.status(404).json({ message: 'Placas não informadas' });
         }
-        if (!id) {
+        if (!idCliente) {
             return res.status(404).json({ message: 'Usuário não informado' });
         }
+
+        const id_categoria = 1;
 
         const insertedIds = [];
 
@@ -148,7 +152,7 @@ export const insertClientPlates = async (req, res) => {
             const [result] = await pool.execute(
                 'INSERT INTO placas (id_cliente, id_categoria, placa, criado_por) VALUES (?, ?, ?, ?)',
                 [
-                    id,
+                    idCliente,
                     id_categoria,
                     placa,
                     req.session.user_id

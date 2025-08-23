@@ -131,6 +131,7 @@ export default function FormClientes() {
             if (response.ok) {
 
                 try {
+                    console.log(data.id);
                     const responsePlates = await fetch("http://localhost:3000/api/client/plates/", {
                         method: 'POST',
                         credentials: 'include',
