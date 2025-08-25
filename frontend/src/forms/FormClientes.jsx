@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Menu from "../components/Menu";
 import { useNavigate } from 'react-router-dom';
 import Swal from "sweetalert2";
 import InputMask from "@mona-health/react-input-mask";
 import CurrencyInput from 'react-currency-input-field';
+import React from "react";
 
 export default function FormClientes() {
 
@@ -45,8 +46,10 @@ export default function FormClientes() {
         cpf: "",
         nome: "",
         creditos: 0.00,
-        placas: [""],
+        placas: [{ placa: "", categoria: "" }],
     });
+
+    const [categories, setCategories] = useState([]);
 
     const handleChange = (e) => {
         setFormData({
@@ -60,6 +63,12 @@ export default function FormClientes() {
     const handlePlacaChange = (index, value) => {
         const novasPlacas = [...formData.placas];
         novasPlacas[index] = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        setFormData({ ...formData, placas: novasPlacas });
+    };
+
+    const handleCategoriaChange = (index, value) => {
+        const novasPlacas = [...formData.placas];
+        novasPlacas[index].categoria = value;
         setFormData({ ...formData, placas: novasPlacas });
     };
 
@@ -77,7 +86,10 @@ export default function FormClientes() {
     };
 
     const adicionarPlaca = () => {
-        setFormData({ ...formData, placas: [...formData.placas, ""] });
+        setFormData({
+            ...formData,
+            placas: [...formData.placas, { placa: "", categoria: "" }],
+        });
     };
 
     const removerPlaca = (index) => {
@@ -170,6 +182,22 @@ export default function FormClientes() {
         navigate('app/clientes');
     }
 
+
+    useEffect(() => {
+        fetch("http://localhost:3000/api/category/all", {
+            credentials: "include",
+        })
+            .then((res) => res.json())
+            .then((data) => {
+
+                setCategories(
+                    data.categoriesRows.map((c) => ({
+                        ...c
+                    }))
+                );
+            })
+    }, []);
+    console.log(categories);
     return (
 
         <main className="bg-light-subtle">
@@ -234,18 +262,32 @@ export default function FormClientes() {
                                 <div className="row mt-3">
                                     <div className="col-md-12">
                                         <label className="form-label">Placas do Cliente</label>
-                                        {formData.placas.map((placa, index) => (
+                                        {formData.placas.map((item, index) => (
                                             <div key={index} className="input-group mb-2">
                                                 <input
                                                     type="text"
-                                                    value={placa}
+                                                    value={item.placa}
                                                     onChange={(e) => handlePlacaChange(index, e.target.value)}
-                                                    onBlur={() => handleBlur(placa)}
+                                                    onBlur={() => handleBlur(item.placa)}
                                                     className="form-control"
                                                     placeholder="AAA1234 ou AAA1A11"
                                                     maxLength={7}
                                                     required
                                                 />
+
+                                                <select
+                                                    className="form-select"
+                                                    value={item.categoria}
+                                                    onChange={(e) => handleCategoriaChange(index, e.target.value)}
+                                                    required
+                                                >
+                                                    <option hidden>Selecione categoria</option>
+                                                    {categories.map((cat) => (
+                                                        <option key={cat.id} value={cat.id}>
+                                                            {cat.nome.charAt(0).toUpperCase() + cat.nome.slice(1)}
+                                                        </option>
+                                                    ))}
+                                                </select>
 
                                                 <button
                                                     type="button"

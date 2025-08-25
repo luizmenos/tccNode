@@ -3,6 +3,7 @@ import Menu from "../components/Menu"
 import YoloViewer from "../components/YoloViewer"
 import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
 import { useState } from "react";
+import html2canvas from "html2canvas";
 
 export default function Painel() {
   const [placa, setPlaca] = useState('');
@@ -28,7 +29,6 @@ export default function Painel() {
 
     const veiculoTipo = 'Carro';
 
-
     const response = await fetch('http://localhost:3000/api/plate/', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa: placa, tipoVeiculo: veiculoTipo }) })
 
     const data = await response.json();
@@ -43,18 +43,18 @@ export default function Painel() {
     Swal.fire({
       title: '🎟️ Ticket Estacionamento',
       html: `
-      <div style="text-align: left; font-size: 15px;">
+      <div style="text-align: left; font-size: 15px;" id="ticket">
         <p><b>Placa:</b> ${placa}</p>
-        <p><b>Tipo:</b> ${tipoVeiculo}</p>
+        <p><b>Tipo:</b> ${veiculoTipo}</p>
         <p><b>Entrada:</b> ${data.horario}</p>
         <div style="text-align: center; margin: 15px 0;">
-          <img src="${qrCodeUrl}" alt="QR Code" />
+          <img id = "qrcode" src="${qrCodeUrl}" alt="QR Code" />
           <p style="font-size: 12px; color: gray;">Identificador: ${data.uuid}</p>
         </div>
         <hr>
         <p style="font-size: 14px; color: #555;">
           ⏱️ 15 min de tolerância<br>
-          💰 Valor estimado a cada 3 horas: R$ ` + tipoVeiculo == 1 ? '10,00' : '5,00' + `<br>
+          💰 Valor estimado a cada 3 horas: R$ ${(veiculoTipo == 1 ? '10,00' : '5,00')}<br>
           📌 O pagamento deverá ser realizado na saída
         </p>
       </div>
@@ -63,6 +63,21 @@ export default function Painel() {
       width: 400,
       customClass: {
         popup: 'rounded-xl shadow-lg'
+      },
+      didOpen: () => {
+        const popup = Swal.getPopup();
+        const ticket = popup.querySelector("#ticket");
+
+        // espera a imagem carregar antes de capturar
+        const qr = ticket.querySelector("#qrcode");
+        qr.onload = () => {
+          html2canvas(ticket, { useCORS: true }).then(canvas => {
+            const link = document.createElement("a");
+            link.download = `${data.uuid}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+          });
+        };
       }
     });
 
