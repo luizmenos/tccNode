@@ -44,4 +44,4 @@ USER appuser
 EXPOSE 8000
 
 # Roda a aplicação.
-CMD ["fastapi", "run", "juntatudo.py"]
+CMD ["fastapi", "run", "plate_detect.py"]

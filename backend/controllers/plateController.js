@@ -56,17 +56,37 @@ export const insertExit = async (req, res) => {
 
     if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
-    const { placa } = req.body;
+    const { identificadorPlaca } = req.body;
 
-    if (!placa) {
-        return res.status(400).json({ statSwal: 'error', message: 'Placa não informada' });
+    if (!identificadorPlaca) {
+        return res.status(400).json({ statSwal: 'error', message: 'Identificador da placa não informado. Favor ler o QRcode presente no ticket' });
     }
 
     try {
         const [rowEntrada] = await pool.execute(
-            `SELECT entradas.id, data_hora, categoria, valor FROM entradas INNER JOIN categorias ON entradas.categoria = categorias.id WHERE placa = ? AND DATE(data_hora) >= DATE(NOW()) AND ativo = 's' ORDER BY entradas.id DESC LIMIT 1`,
+            `SELECT 
+                entradas.id, 
+                data_hora, 
+                categoria, 
+                valor, 
+                placa 
+            FROM 
+                entradas 
+            INNER JOIN 
+                categorias 
+            ON 
+                entradas.categoria = categorias.id 
+            WHERE 
+                identificador = ? 
+            /* AND 
+                 DATE(data_hora) = DATE(NOW())  */
+            AND 
+                ativo = 's' 
+            ORDER BY 
+                entradas.id DESC 
+            LIMIT 1`,
             [
-                placa
+                identificadorPlaca
             ]
         );
 
@@ -77,6 +97,7 @@ export const insertExit = async (req, res) => {
         const entrada = rowEntrada[0].data_hora;
         const saida = new Date();
         const valorCategoria = rowEntrada[0].valor;
+        const placa = rowEntrada[0].placa;
 
         const preco = calcularPrecoEstacionamento(
             entrada,

@@ -47,7 +47,7 @@ services:
     environment:
       - TOKEN_ENTRADA=${TOKEN_ENTRADA}
       - TOKEN_SAIDA=${TOKEN_SAIDA}
-    command: watchfiles "fastapi run /app/juntatudo.py" /app
+    command: watchfiles "fastapi run /app/plate_detect.py" /app
     depends_on:
       - db
     networks:

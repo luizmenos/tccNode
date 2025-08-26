@@ -4,10 +4,13 @@ import YoloViewer from "../components/YoloViewer"
 import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
 import { useState } from "react";
 import html2canvas from "html2canvas";
+import LeitorQrcode from "../components/LeitorQrcode";
 
 export default function Painel() {
   const [placa, setPlaca] = useState('');
   const [placaSaida, setPlacaSaida] = useState('');
+
+  const [qrcode, setQrCode] = useState('');
 
   const [tipoVeiculo, setTipoVeiculo] = useState('');
 
@@ -93,7 +96,7 @@ export default function Painel() {
     e.preventDefault();
 
 
-    const response = await fetch('http://localhost:3000/api/plate/exit', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa: placaSaida }) })
+    const response = await fetch('http://localhost:3000/api/plate/exit', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ /*placa: placaSaida */ identificadorPlaca: qrcode }) })
 
     const data = await response.json();
 
@@ -103,7 +106,11 @@ export default function Painel() {
     }
     const valor = data.valor;
 
-    const creditsResponse = await fetch(`http://localhost:3000/api/client/${placaSaida}/credits`);
+    // const creditsResponse = await fetch(`http://localhost:3000/api/client/${placaSaida}/credits`);
+
+    setPlacaSaida(data.placa);
+
+    const creditsResponse = await fetch(`http://localhost:3000/api/client/${qrcode}/credits`, {credentials: 'include'});
 
     const dataCredits = await creditsResponse.json();
 
@@ -250,6 +257,11 @@ export default function Painel() {
     setYoloAtivo(false);
   };
 
+  const handleQrcodeDetectado = (qrcodeDetectado) => {
+    setQrCode(qrcodeDetectado);
+
+  };
+
   const handlePlacaDetectadaSaida = (placaDetectada) => {
     setPlacaSaida(placaDetectada);
     setYoloAtivoSaida(false);
@@ -293,6 +305,32 @@ export default function Painel() {
                                   <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
                                 </div>
                                 <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR ENTRADA</button>
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-md-6 pb-3">
+                    <div className="card shadow-sm">
+                      <div className="card-header">
+                        <h5 className="card-title">Visualização da Câmera <strong>Saída</strong> em Tempo Real</h5>
+                      </div>
+                      <div className="card-body d-flex justify-content-center align-items-center">
+                        <div className="container-fluid">
+                          <div className="row">
+                            <div className="col-md-12">
+                              <LeitorQrcode onQrcodeDetectado={handleQrcodeDetectado} />
+                            </div>
+                          </div>
+                          <div className="row">
+                            <div className="col-md-12 d-flex justify-content-center">
+                              <form onSubmit={handleSubmitSaida}>
+
+                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="qr-code" value={qrcode} id="qr-code" className="form-control" onChange={e => setQrCode(e.target.value)} />
+
+                                <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
                               </form>
                             </div>
                           </div>

@@ -59,16 +59,42 @@ export const getCreditsByPlate = async (req, res) => {
     if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
     try {
-        const placa = req.params.plate;
+        // const placa = req.params.plate;
+        const identificador = req.params.identifier;
 
-        if (!placa) {
-            return res.status(404).json({ message: 'Placa não informada' });
+        // if (!placa) {
+        //     return res.status(404).json({ message: 'Placa não informada' });
+        // }
+
+        if (!identificador) {
+            return res.status(404).json({ message: 'Identificador não informado' });
         }
 
+        // const [rows] = await pool.execute(
+        //     `SELECT creditos, cpf FROM clientes INNER JOIN placas ON clientes.id = placas.id_cliente WHERE placas.placa = ?`,
+        //     [
+        //         placa
+        //     ]
+        // );
+
         const [rows] = await pool.execute(
-            `SELECT creditos, cpf FROM clientes INNER JOIN placas ON clientes.id = placas.id_cliente WHERE placas.placa = ?`,
+            `SELECT 
+                creditos, 
+                cpf 
+            FROM 
+                clientes 
+            INNER JOIN 
+                placas 
+            ON 
+                clientes.id = placas.id_cliente
+            INNER JOIN 
+                entradas
+            ON
+                placas.placa = entradas.placa
+            WHERE 
+                entradas.identificador = ?`,
             [
-                placa
+                identificador
             ]
         );
 
@@ -144,17 +170,16 @@ export const insertClientPlates = async (req, res) => {
             return res.status(404).json({ message: 'Usuário não informado' });
         }
 
-        const id_categoria = 1;
 
         const insertedIds = [];
 
-        for (const placa of placas) {
+        for (const p of placas) {
             const [result] = await pool.execute(
                 'INSERT INTO placas (id_cliente, id_categoria, placa, criado_por) VALUES (?, ?, ?, ?)',
                 [
                     idCliente,
-                    id_categoria,
-                    placa,
+                    parseInt(p.categoria, 10),
+                    p.placa,
                     req.session.user_id
                 ]
             );

@@ -16,7 +16,7 @@ const router = Router();
 router.get("/all", getAllClients);
 router.get("/stats", getClientsStats);
 
-router.get("/:plate/credits", getCreditsByPlate);
+router.get("/:identifier/credits", getCreditsByPlate);
 
 
 /**
