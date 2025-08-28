@@ -335,7 +335,7 @@ async def qrcode_ws(websocket: WebSocket):
                     })
                 await asyncio.sleep(0.3) 
         else: 
-            frame = cv2.imread("tests/teste-ticket-8e5a97f8-ac63-459e-a047-67bf2e6b3713.png")
+            frame = cv2.imread("images/test/teste-ticket-8e5a97f8-ac63-459e-a047-67bf2e6b3713.png")
             while True:
                 data, bbox, _ = detector.detectAndDecode(frame)
                 
@@ -347,10 +347,6 @@ async def qrcode_ws(websocket: WebSocket):
                         'qrcode': data
                     })
                 await asyncio.sleep(0.3) 
-                
-        
-        
-    
     except WebSocketDisconnect:
         if authenticated:
             print(f"Cliente {dados_usuario.get('usuario')} desconectado.")

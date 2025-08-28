@@ -46,7 +46,7 @@ function YoloViewer({ onPlacaDetectada }) {
         };
 
 
-    }, [onPlacaDetectada, loading]);
+    }, []);
 
     if (loading) return <p>Verificando permissões...</p>;
     if (!tokenEntrada) return <p>Você não tem permissão para acessar este recurso.</p>;

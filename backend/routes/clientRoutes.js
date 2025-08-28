@@ -1,7 +1,5 @@
 import { Router } from "express";
-import { getCreditsByPlate, getAllClients, getClientsStats, insertClient, insertClientPlates } from "../controllers/clientController.js";
-
-
+import { getCreditsByPlate, getAllClients, getClientsStats, insertClient, insertClientPlates, reduceCredits} from "../controllers/clientController.js";
 
 const router = Router();
 
@@ -39,6 +37,6 @@ router.post("/plates/", insertClientPlates);
  */
 
 // router.put("/:id", updateClient);
-// router.put("/reduceCredits/:cpf", reduceCredits);
+router.put("/reduceCredits/:cpf", reduceCredits);
 
 export default router;

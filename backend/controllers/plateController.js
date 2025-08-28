@@ -5,8 +5,8 @@ export const insertEntry = async (req, res) => {
 
     if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
-    const { placa , tipoVeiculo } = req.body;
-    
+    const { placa, tipoVeiculo } = req.body;
+
     if (!placa) {
         return res.status(400).json({ statSwal: 'error', message: 'Placa não informada' });
     }
@@ -110,7 +110,7 @@ export const insertExit = async (req, res) => {
             [rowEntrada[0].id]
         );
 
-        await pool.execute(
+        const [result] = await pool.execute(
             `INSERT INTO saidas (id_entrada, valor_total) VALUES (?, ?)`,
             [
                 rowEntrada[0].id,
@@ -122,7 +122,8 @@ export const insertExit = async (req, res) => {
             placa,
             entrada,
             saida: getDataHoraAtual(),
-            valor: preco
+            valor: preco,
+            insertedId: result.insertId
         });
 
 
@@ -133,3 +134,38 @@ export const insertExit = async (req, res) => {
 
 }
 
+export const updateExit = async (req, res) => {
+
+    if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    const idSaida = req.params.id;
+
+    const { metodoPagamento, valorPago } = req.body;
+
+    if (!idSaida) {
+        return res.status(400).json({ statSwal: 'error', message: 'Id da saída não informado.' });
+    }
+
+    if (!metodoPagamento) {
+        return res.status(400).json({ statSwal: 'error', message: 'Método de pagamento não informado.' });
+    }
+
+    if (!valorPago) {
+        return res.status(400).json({ statSwal: 'error', message: 'Valor pago não informado.' });
+    }
+
+    try {
+        await pool.execute('UPDATE saidas SET metodo_pagamento = ?, valor_pago = ? WHERE id = ?',
+            [
+                metodoPagamento,
+                valorPago,
+                idSaida
+            ]
+        );
+
+        return res.status(200).end();
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+}

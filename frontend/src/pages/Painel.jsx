@@ -57,7 +57,7 @@ export default function Painel() {
         <hr>
         <p style="font-size: 14px; color: #555;">
           ⏱️ 15 min de tolerância<br>
-          💰 Valor estimado a cada 3 horas: R$ ${(veiculoTipo == 1 ? '10,00' : '5,00')}<br>
+          💰 Valor estimado a cada 4 horas: R$ ${(veiculoTipo == 1 ? '10,00' : '5,00')}<br>
           📌 O pagamento deverá ser realizado na saída
         </p>
       </div>
@@ -106,11 +106,13 @@ export default function Painel() {
     }
     const valor = data.valor;
 
+    const idSaida = data.insertedId;
+
     // const creditsResponse = await fetch(`http://localhost:3000/api/client/${placaSaida}/credits`);
 
     setPlacaSaida(data.placa);
 
-    const creditsResponse = await fetch(`http://localhost:3000/api/client/${qrcode}/credits`, {credentials: 'include'});
+    const creditsResponse = await fetch(`http://localhost:3000/api/client/${qrcode}/credits`, { credentials: 'include' });
 
     const dataCredits = await creditsResponse.json();
 
@@ -119,7 +121,7 @@ export default function Painel() {
     const cpfCliente = dataCredits.cpf;
 
     if (creditos == 0) {
-      await Swal.fire({
+      const resultSaida = await Swal.fire({
         title: 'Saída de Veículo',
         html: `
     <p>Placa: <b>${placaSaida}</b></p>
@@ -169,7 +171,7 @@ export default function Painel() {
         }
       });
     } else {
-      await Swal.fire({
+      const resultSaida = await Swal.fire({
         title: 'Saída de Veículo',
         html: `
     <p>Placa: <b>${placaSaida}</b></p>
@@ -213,6 +215,14 @@ export default function Painel() {
 
           if (metodo === 'creditos') {
             if (creditos >= valor) {
+
+              fetch(`http://localhost:3000/api/client/reduceCredits/${cpfCliente}`, {
+                method: 'PUT',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ credits: valor })
+              });
+
               return { metodo: 'creditos', pago: valor, troco: 0, creditosUsados: valor };
             } else {
               fetch(`http://localhost:3000/api/client/reduceCredits/${cpfCliente}`, {
@@ -243,8 +253,21 @@ export default function Painel() {
           }
 
           // cartão/pix
-          return { metodo, pago: valor - creditos, troco: 0, creditosUsados: creditos };
+          return { metodo, pago: valor };
         }
+      });
+    }
+
+    if (resultSaida.isConfirmed) {
+      const { metodo, pago, troco, creditosUsados, restante } = resultSaida.value;
+
+      await fetch(`http://localhost:3000/api/plate/updateExit/${idSaida}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          metodoPagamento: metodo,
+          valorPago: pago
+        })
       });
     }
 
@@ -275,7 +298,7 @@ export default function Painel() {
         <div className="container-fluid pt-3">
           <div className="card">
             <div className="card-header">
-              <h5 className="card-title">Lançamento de Entradas </h5>
+              <h5 className="card-title">Painel Principal </h5>
             </div>
             <div className="card-body">
               <div className="container-fluid">
@@ -315,20 +338,20 @@ export default function Painel() {
                   <div className="col-md-6 pb-3">
                     <div className="card shadow-sm">
                       <div className="card-header">
-                        <h5 className="card-title">Visualização da Câmera <strong>Saída</strong> em Tempo Real</h5>
+                        <h5 className="card-title">Leitor QRcode</h5>
                       </div>
                       <div className="card-body d-flex justify-content-center align-items-center">
                         <div className="container-fluid">
                           <div className="row">
-                            <div className="col-md-12">
+                            <div className="col-md-12 text-center">
                               <LeitorQrcode onQrcodeDetectado={handleQrcodeDetectado} />
                             </div>
                           </div>
-                          <div className="row">
+                          <div className="row mt-3">
                             <div className="col-md-12 d-flex justify-content-center">
                               <form onSubmit={handleSubmitSaida}>
 
-                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="qr-code" value={qrcode} id="qr-code" className="form-control" onChange={e => setQrCode(e.target.value)} />
+                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="qr-code" value={qrcode} id="qr-code" className="form-control mb-3" onChange={e => setQrCode(e.target.value)} />
 
                                 <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
                               </form>

@@ -195,3 +195,31 @@ export const insertClientPlates = async (req, res) => {
         return res.status(500).json({ message: 'Erro interno no servidor' });
     }
 }
+
+export const reduceCredits = async (req, res) => {
+    if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    try {
+        const cpfCliente = req.params.cpf;
+
+        const { credits } = req.body;
+
+        if (!cpfCliente) {
+            return res.status(404).json({ message: 'Cliente não informado' });
+        }
+        if (!credits) {
+            return res.status(404).json({ message: 'Quantidade de créditos não informada' });
+        }
+
+        await pool.execute('UPDATE clientes SET creditos = creditos - ? WHERE cpf = ?', [
+            credits,
+            cpfCliente
+        ]);
+
+        return res.status(200).end();
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+}

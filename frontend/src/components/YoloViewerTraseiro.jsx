@@ -38,7 +38,7 @@ function YoloViewerTraseiro({ onPlacaDetectadaTraseira }) {
         return () => {
             wsSaida.close();
         };
-    }, [onPlacaDetectadaTraseira]);
+    }, []);
 
 
 

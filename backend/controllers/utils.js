@@ -14,9 +14,9 @@ export function getDataHoraAtual() {
 }
 
 export function calcularPrecoEstacionamento(entrada, saida, valorBloco, {
-    minutosPorBloco = 180,   // 3h
+    minutosPorBloco = 240,   // 4h
     carenciaMin = 15,         // minutos grátis 
-    minimo = 2,              // MINIMO 2 REAUZES
+    minimo = 1,              // MINIMO 2 REAUZES
     tetoDiario = null        // VALOR MAXIMO POR DIA. N QUERO
 } = {}) {
     const tEntrada = new Date(entrada).getTime();
