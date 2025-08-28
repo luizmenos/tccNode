@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 28/08/2025 às 21:54
+-- Tempo de geração: 28/08/2025 às 22:15
 -- Versão do servidor: 9.4.0
 -- Versão do PHP: 8.2.4
 
@@ -29,7 +29,7 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `categorias` (
   `id` int NOT NULL,
-  `nome` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
+  `nome` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `valor` int NOT NULL COMMENT 'Cents'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -49,8 +49,8 @@ INSERT INTO `categorias` (`id`, `nome`, `valor`) VALUES
 
 CREATE TABLE `clientes` (
   `id` int NOT NULL,
-  `cpf` varchar(11) NOT NULL,
-  `nome` varchar(100) NOT NULL,
+  `cpf` varchar(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `nome` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `creditos` int NOT NULL COMMENT 'Valor em centavios',
   `data_hora_criacao` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `data_hora_alteracao` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -66,11 +66,11 @@ CREATE TABLE `clientes` (
 
 CREATE TABLE `entradas` (
   `id` int NOT NULL,
-  `placa` varchar(7) COLLATE utf8mb4_general_ci NOT NULL,
+  `placa` varchar(7) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `categoria` int NOT NULL COMMENT '1 - Carro,\r\n2 - Moto',
-  `identificador` tinytext COLLATE utf8mb4_general_ci NOT NULL,
+  `identificador` tinytext CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `data_hora` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `ativo` enum('n','s') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 's',
+  `ativo` enum('n','s') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 's',
   `responsavel_entrada` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -115,16 +115,22 @@ CREATE TABLE `saidas` (
   `id_entrada` int NOT NULL,
   `horario_saida` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `valor_total` int NOT NULL,
-  `forma_pagamento` varchar(30) NOT NULL
+  `forma_pagamento` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `valor_pago` int NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
 -- Despejando dados para a tabela `saidas`
 --
 
-INSERT INTO `saidas` (`id`, `id_entrada`, `horario_saida`, `valor_total`, `forma_pagamento`) VALUES
-(4, 1, '2025-08-21 17:19:55', 394, ''),
-(9, 8, '2025-08-26 17:51:18', 8550, '');
+INSERT INTO `saidas` (`id`, `id_entrada`, `horario_saida`, `valor_total`, `forma_pagamento`, `valor_pago`) VALUES
+(4, 1, '2025-08-21 17:19:55', 394, '', 0),
+(10, 8, '2025-08-28 20:05:15', 18971, NULL, 0),
+(11, 8, '2025-08-28 20:06:21', 18975, NULL, 0),
+(12, 8, '2025-08-28 20:08:02', 18983, NULL, 0),
+(13, 8, '2025-08-28 20:08:53', 18983, NULL, 0),
+(14, 8, '2025-08-28 20:10:59', 18992, NULL, 0),
+(15, 8, '2025-08-28 20:15:00', 19012, NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -134,10 +140,10 @@ INSERT INTO `saidas` (`id`, `id_entrada`, `horario_saida`, `valor_total`, `forma
 
 CREATE TABLE `usuarios` (
   `id` int NOT NULL,
-  `usuario` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
-  `senha_hash` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
-  `tipo` enum('a','o','f') COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `ativo` enum('s','n') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 's',
+  `usuario` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `senha_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `tipo` enum('a','o','f') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `ativo` enum('s','n') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 's',
   `data_criado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `data_atualizado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -231,7 +237,7 @@ ALTER TABLE `placas`
 -- AUTO_INCREMENT de tabela `saidas`
 --
 ALTER TABLE `saidas`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT de tabela `usuarios`

@@ -263,6 +263,7 @@ export default function Painel() {
 
       await fetch(`http://localhost:3000/api/plate/updateExit/${idSaida}`, {
         method: "PUT",
+        credentials: 'include',
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           metodoPagamento: metodo,

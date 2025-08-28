@@ -92,7 +92,7 @@ export const getCreditsByPlate = async (req, res) => {
             ON
                 placas.placa = entradas.placa
             WHERE 
-                entradas.identificador = ?`,
+                entradas.identificador LIKE ?`,
             [
                 identificador
             ]
