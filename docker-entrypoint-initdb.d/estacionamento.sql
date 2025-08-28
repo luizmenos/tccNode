@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 21/08/2025 às 14:53
+-- Tempo de geração: 28/08/2025 às 21:54
 -- Versão do servidor: 9.4.0
 -- Versão do PHP: 8.2.4
 
@@ -79,7 +79,14 @@ CREATE TABLE `entradas` (
 --
 
 INSERT INTO `entradas` (`id`, `placa`, `categoria`, `identificador`, `data_hora`, `ativo`, `responsavel_entrada`) VALUES
-(1, 'ABC1D23', 1, '123456789', '2025-08-04 18:54:04', 's', 1);
+(1, 'ABC1D23', 1, '123456789', '2025-08-21 18:54:04', 'n', 1),
+(2, 'abc1d23', 1, '12d956c2-2577-4fb8-95ef-e5d035848ac3', '2025-08-22 19:41:06', 's', 1),
+(3, 'abc1d22', 1, 'b8d9e281-671f-499d-ab1e-9091a1c9c4bf', '2025-08-22 19:41:44', 's', 1),
+(4, 'abc1d24', 1, '7d1ee194-1dee-4834-85b6-cb29ab066acd', '2025-08-22 19:47:58', 's', 1),
+(5, 'abc1d25', 1, '7ed15ec9-f1fe-4d0a-83a0-aab22b124025', '2025-08-22 19:51:23', 's', 1),
+(6, 'abc1d23', 1, '3771dbb1-faf4-44dc-b141-c4326b4ca88a', '2025-08-25 18:21:00', 's', 1),
+(7, 'abc1d25', 1, 'c3161da9-3870-4e41-b249-dad782548a18', '2025-08-25 18:56:49', 's', 1),
+(8, 'abc1d24', 1, '8e5a97f8-ac63-459e-a047-67bf2e6b3713', '2025-08-25 18:57:30', 'n', 1);
 
 -- --------------------------------------------------------
 
@@ -90,6 +97,7 @@ INSERT INTO `entradas` (`id`, `placa`, `categoria`, `identificador`, `data_hora`
 CREATE TABLE `placas` (
   `id` int NOT NULL,
   `id_cliente` int NOT NULL,
+  `id_categoria` int NOT NULL,
   `placa` varchar(7) NOT NULL,
   `data_criado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `data_alterado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -106,8 +114,17 @@ CREATE TABLE `saidas` (
   `id` int NOT NULL,
   `id_entrada` int NOT NULL,
   `horario_saida` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `valor_total` int NOT NULL
+  `valor_total` int NOT NULL,
+  `forma_pagamento` varchar(30) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Despejando dados para a tabela `saidas`
+--
+
+INSERT INTO `saidas` (`id`, `id_entrada`, `horario_saida`, `valor_total`, `forma_pagamento`) VALUES
+(4, 1, '2025-08-21 17:19:55', 394, ''),
+(9, 8, '2025-08-26 17:51:18', 8550, '');
 
 -- --------------------------------------------------------
 
@@ -166,7 +183,8 @@ ALTER TABLE `entradas`
 ALTER TABLE `placas`
   ADD PRIMARY KEY (`id`),
   ADD KEY `id_cliente` (`id_cliente`),
-  ADD KEY `criado_por` (`criado_por`);
+  ADD KEY `criado_por` (`criado_por`),
+  ADD KEY `id_categoria` (`id_categoria`);
 
 --
 -- Índices de tabela `saidas`
@@ -201,7 +219,7 @@ ALTER TABLE `clientes`
 -- AUTO_INCREMENT de tabela `entradas`
 --
 ALTER TABLE `entradas`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT de tabela `placas`
@@ -213,7 +231,7 @@ ALTER TABLE `placas`
 -- AUTO_INCREMENT de tabela `saidas`
 --
 ALTER TABLE `saidas`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT de tabela `usuarios`
@@ -244,7 +262,8 @@ ALTER TABLE `entradas`
 --
 ALTER TABLE `placas`
   ADD CONSTRAINT `placas_ibfk_1` FOREIGN KEY (`id_cliente`) REFERENCES `clientes` (`id`),
-  ADD CONSTRAINT `placas_ibfk_2` FOREIGN KEY (`criado_por`) REFERENCES `usuarios` (`id`);
+  ADD CONSTRAINT `placas_ibfk_2` FOREIGN KEY (`criado_por`) REFERENCES `usuarios` (`id`),
+  ADD CONSTRAINT `placas_ibfk_3` FOREIGN KEY (`id_categoria`) REFERENCES `categorias` (`id`);
 
 --
 -- Restrições para tabelas `saidas`
