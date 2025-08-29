@@ -25,7 +25,7 @@ import 'datatables.net-select-bs5';
 import language from '../assets/js/pt-BR.mjs';
 import Swal from "sweetalert2";
 import ReactDOM from "react-dom/client";
-import FormularioEdicao from "../components/FormularioEdicao";
+import FormularioEdicao from "../components/FormularioEdicaoClientes";
 
 
 DataTablesCore.Buttons.jszip(jszip);
@@ -70,7 +70,7 @@ export default function Clientes() {
                 return res.json();
             })
             .then(data => {
-                console.log(data);
+                // console.log(data);
                 setQuantClientes(data.clientsCount.quantClientes);
                 setQuantCreditos(data.creditsAmount.quantCreditos);
                 setQuantPlacasVinculadas(data.platesCount.quantPlacas);
@@ -87,6 +87,134 @@ export default function Clientes() {
         { title: 'Opções', data: 'opcoes' }
     ];
 
+
+    useEffect(() => {
+
+        const handleEditarClick = (event) => {
+            const btn = event.target.closest('.btn-editar');
+            if (btn) {
+                const id = parseInt(btn.dataset.id);
+                editarCliente(id);
+            }
+        };
+
+        const tabela = document.getElementById('tabelaClientes');
+
+        tabela?.addEventListener('click', handleEditarClick);
+
+        return () => {
+            tabela?.removeEventListener('click', handleEditarClick);
+        };
+    }, []);
+
+
+    const editarCliente = (id) => {
+        const swalContainer = document.createElement('div');
+        const root = ReactDOM.createRoot(swalContainer);
+
+        let latestFormData = {};
+
+        fetch(`http://localhost:3000/api/client/${id}`, {
+            credentials: 'include'
+        })
+            .then(async res => {
+                if (res.status === 404) {
+                    Swal.fire('Erro', 'Cliente não encontrado.', 'error');
+                    return Promise.reject('Cliente não encontrado');
+                }
+                if (!res.ok) {
+                    const err = await res.json();
+                    return await Promise.reject(err);
+                }
+                return res.json();
+            })
+            .then(data => {
+                // console.log(data);
+                const nomeCliente = data.nome;
+                const creditosCliente = data.creditos;
+                const placasCliente = data.placas || [];
+
+                root.render(<FormularioEdicao
+                    dadosIniciais={{ nome: nomeCliente, quantCreditos: creditosCliente, placas: placasCliente }}
+                    onChange={(data) => { latestFormData = data; }}
+                />);
+
+
+                Swal.fire({
+                    title: `Editar Cliente ${id}`,
+                    html: swalContainer,
+                    showDenyButton: true,
+                    confirmButtonText: 'Salvar',
+                    denyButtonText: 'Cancelar',
+                    reverseButtons: true,
+                    preConfirm: () => {
+                        const { nome, creditos, placas } = latestFormData;
+
+                        if (!nome) {
+                            Swal.showValidationMessage('Por favor, insira o nome do cliente.');
+                            return false;
+                        }
+
+                        if (!creditos) {
+                            Swal.showValidationMessage('Por favor, insira a quantidade de créditos do cliente.');
+                            return false;
+                        }
+
+                        if (creditos * 100 < creditosCliente) {
+                            Swal.showValidationMessage(`A quantidade de créditos não pode ser reduzida. Deve ser maior ou igual a ${(creditosCliente / 100).toFixed(2)}`);
+                            return false;
+                        }
+
+                        if (!placas || placas.length === 0 || placas.some(p => !p.placa || !p.categoria)) {
+                            Swal.showValidationMessage('Preencha todas as placas e categorias.');
+                            return false;
+                        }
+
+                        return {
+                            nome: nome,
+                            creditos: creditos * 100,
+                            placas: placas
+                        };
+                    },
+
+                    didClose: () => {
+                        root.unmount();
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+
+                        fetch(`http://localhost:3000/api/client/${id}`, {
+                            method: 'PUT',
+                            credentials: 'include',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ nome: result.value.nome, creditos: result.value.creditos, placas: result.value.placas })
+                        })
+                            .then((response) => {
+                                if (response.status === 200) {
+                                    Swal.fire('', 'Cliente atualizado', 'success');
+                                    setTableData(prev =>
+                                        prev.map(client =>
+                                            client.id === id ? {
+                                                ...client, nome: result.value.nome, creditos: `R$ ${(result.value.creditos / 100).toFixed(2)}`
+                                            } : client
+                                        )
+                                    );
+
+
+                                } else {
+                                    
+                                }
+                            });
+                    }
+                });
+            })
+            .catch(err => {
+                const errorMessage = err.message || 'Não foi possível carregar os dados do cliente.';
+                Swal.fire('', errorMessage, 'error');
+            });
+    };
 
 
     return (

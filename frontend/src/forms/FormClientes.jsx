@@ -73,6 +73,8 @@ export default function FormClientes() {
     };
 
     const handleBlur = (valor) => {
+        valor = valor.toUpperCase();
+
         const regexAntiga = /^[A-Z]{3}[0-9]{4}$/;       // AAA1111
         const regexMercosul = /^[A-Z]{3}[0-9][A-Z][0-9]{2}$/; // AAA1A11
 
@@ -197,7 +199,7 @@ export default function FormClientes() {
                 );
             })
     }, []);
-    console.log(categories);
+    // console.log(categories);
     return (
 
         <main className="bg-light-subtle">
@@ -267,7 +269,7 @@ export default function FormClientes() {
                                                 <input
                                                     type="text"
                                                     value={item.placa}
-                                                    onChange={(e) => handlePlacaChange(index, e.target.value)}
+                                                    onChange={(e) => handlePlacaChange(index, e.target.value.toUpperCase())}
                                                     onBlur={() => handleBlur(item.placa)}
                                                     className="form-control"
                                                     placeholder="AAA1234 ou AAA1A11"

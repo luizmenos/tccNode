@@ -27,8 +27,8 @@ export const getAllUsers = async (req, res) => {
             ...row,
             tipo: row.tipo == 'o' ? 'Operador' : 'Financeiro',
             ativo: row.ativo == 's' ? 'Sim' : 'Não',
-            data_criado: new Date(row.data_criado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
-            data_atualizado: new Date(row.data_atualizado).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
+            data_criado: new Date(row.data_criado).toLocaleString('pt-BR'),
+            data_atualizado: new Date(row.data_atualizado).toLocaleString('pt-BR'),
         }));
 
         return res.status(200).json({

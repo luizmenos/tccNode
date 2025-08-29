@@ -120,8 +120,9 @@ export default function Painel() {
 
     const cpfCliente = dataCredits.cpf;
 
+    let resultSaida;
     if (creditos == 0) {
-      const resultSaida = await Swal.fire({
+      resultSaida = await Swal.fire({
         title: 'Saída de Veículo',
         html: `
     <p>Placa: <b>${placaSaida}</b></p>
@@ -171,7 +172,7 @@ export default function Painel() {
         }
       });
     } else {
-      const resultSaida = await Swal.fire({
+      resultSaida = await Swal.fire({
         title: 'Saída de Veículo',
         html: `
     <p>Placa: <b>${placaSaida}</b></p>
@@ -210,7 +211,7 @@ export default function Painel() {
             }
           });
         },
-        preConfirm: () => {
+        preConfirm: async () => {
           const metodo = Swal.getPopup().querySelector('#metodoPagamento2').value;
 
           if (metodo === 'creditos') {
@@ -231,15 +232,70 @@ export default function Painel() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ credits: creditos })
               });
+              const restante = valor - creditos
+
+              const resultOutro = await Swal.fire({
+                title: 'Pagamento do restante',
+                html: `
+        <p>Faltam: <b>R$ ${(restante / 100).toFixed(2)}</b></p>
+        <select id="metodoOutro" class="swal2-select">
+          <option hidden>Selecione</option>
+          <option value="dinheiro">Dinheiro</option>
+          <option value="cartao">Cartão</option>
+          <option value="pix">PIX</option>
+        </select>
+        <div id="dinheiroOutroDiv" style="margin-top:10px; display:none;">
+          <input type="number" id="valorPagoOutro" class="swal2-input" 
+            placeholder="Valor pago (R$)" step="0.01" min="${(restante / 100).toFixed(2)}">
+          <p id="trocoOutro"></p>
+        </div>
+      `,
+                didOpen: () => {
+                  const metodoOutro = Swal.getPopup().querySelector('#metodoOutro');
+                  const divOutro = Swal.getPopup().querySelector('#dinheiroOutroDiv');
+                  const valorPagoInput = Swal.getPopup().querySelector('#valorPagoOutro');
+                  const trocoEl = Swal.getPopup().querySelector('#trocoOutro');
+
+                  metodoOutro.addEventListener('change', (e) => {
+                    divOutro.style.display = e.target.value === 'dinheiro' ? 'block' : 'none';
+                  });
+
+                  valorPagoInput?.addEventListener('input', (e) => {
+                    const pago = Math.round(parseFloat(e.target.value) * 100);
+                    if (!isNaN(pago) && pago >= restante) {
+                      const troco = (pago - restante) / 100;
+                      trocoEl.textContent = `Troco: R$ ${troco.toFixed(2)}`;
+                    } else {
+                      trocoEl.textContent = '';
+                    }
+                  });
+                },
+
+                preConfirm: () => {
+                  const metodo = Swal.getPopup().querySelector('#metodoOutro').value;
+                  if (metodo === 'dinheiro') {
+                    const pago = Math.round(parseFloat(Swal.getPopup().querySelector('#valorPagoOutro').value) * 100);
+                    if (isNaN(pago) || pago < restante) {
+                      Swal.showValidationMessage('Valor pago insuficiente');
+                      return false;
+                    }
+                    return { metodo, pago, troco: pago - restante };
+                  }
+                  return { metodo, pago: restante, troco: 0 };
+                }
+              });
+
+              if (!resultOutro.isConfirmed) return false;
 
               return {
-                metodo: 'creditos+outro',
+                metodo: `creditos+${resultOutro.value.metodo}`,
                 pago: valor,
-                troco: 0,
+                troco: resultOutro.value.troco,
                 creditosUsados: creditos,
-                restante: valor - creditos
+                restante
               };
             }
+
           }
 
           if (metodo === 'dinheiro') {
