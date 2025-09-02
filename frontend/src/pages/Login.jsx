@@ -68,9 +68,9 @@ export default function Login() {
         <>
             <div className="wrapper loginWrapper">
                 <div className="left-side">
-                    <div className="logo">
+                    {/* <div className="logo">
                         <img src="img/uriquest-high-resolution-logo-white-transparent.png" className="img-fluid" />
-                    </div>
+                    </div> */}
 
                     <div className="text">
                         <h3 className="text-white h3">

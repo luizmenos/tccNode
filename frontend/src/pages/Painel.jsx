@@ -30,7 +30,11 @@ export default function Painel() {
       return false;
     }
 
-    const veiculoTipo = 'Carro';
+    if (!tipoVeiculo || tipoVeiculo === '') {
+      const veiculoTipo = 'Carro';
+    } else {
+      const veiculoTipo = tipoVeiculo
+    }
 
     const response = await fetch('http://localhost:3000/api/plate/', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa: placa, tipoVeiculo: veiculoTipo }) })
 
@@ -57,7 +61,7 @@ export default function Painel() {
         <hr>
         <p style="font-size: 14px; color: #555;">
           ⏱️ 15 min de tolerância<br>
-          💰 Valor estimado a cada 4 horas: R$ ${(veiculoTipo == 1 ? '10,00' : '5,00')}<br>
+          💰 Valor estimado a cada 4 horas: R$ ${(veiculoTipo == 'Carro' ? '10,00' : '5,00')}<br>
           📌 O pagamento deverá ser realizado na saída
         </p>
       </div>

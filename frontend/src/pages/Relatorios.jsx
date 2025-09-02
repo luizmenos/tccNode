@@ -1,5 +1,5 @@
 import Menu from "../components/Menu"
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 import Tab from 'react-bootstrap/Tab';
 import Tabs from 'react-bootstrap/Tabs';
@@ -10,9 +10,6 @@ import FiltroData from "../components/FiltroData";
 import Graficos from "../components/Graficos";
 import TabelaRelatorios from "../components/TabelaRelatorios";
 
-
-
-
 export default function Relatorios() {
 
     const agora = new Date();
@@ -22,11 +19,17 @@ export default function Relatorios() {
     const [currentTab, setCurrentTab] = useState("entradas");
     const [currentFilter, setCurrentFilter] = useState("diario");
     const [currentDateFilter, setCurrentDateFilter] = useState(localISOTime);
+
     const [tableData, setTableData] = useState([]);
-    const [chartData, setChartData] = useState({});
+
+    const [chartCategorias, setChartCategoria] = useState({});
+    const [chartSaidas, setChartSaidas] = useState({});
+    const [chartPorDia, setChartPorDia] = useState({});
+
+    const [columns, setColumns] = useState([]);
 
     console.log(currentDateFilter);
-    let columns;
+
 
     useEffect(() => {
         const periodo = currentDateFilter ? new Date(currentDateFilter) : new Date();
@@ -39,16 +42,16 @@ export default function Relatorios() {
         switch (filter) {
             default:
             case "diario":
-                periodoMax = periodo.getDate() + 1;
+                periodoMax = 1;
                 break;
             case "semanal":
-                periodoMax = periodo.getDate() + 7;
+                periodoMax = 7;
                 break;
             case "quinzenal":
-                periodoMax = periodo.getDate() + 15;
+                periodoMax = 15;
                 break;
             case "mensal":
-                periodoMax = periodo.getDate() + 30;
+                periodoMax = 30;
                 break;
         }
 
@@ -56,39 +59,42 @@ export default function Relatorios() {
         switch (tab) {
             default:
             case "entradas":
-                url = 'http://localhost:3000/api/report/entry?';
-                columns = [
+                url = 'http://localhost:3000/api/report/entry';
+                setColumns([
                     {
                         title: 'ID', data: 'id'
                     },
                     { title: 'Placa', data: 'placa' },
+                    { title: 'Tipo Veículo', data: 'categoria' },
                     { title: 'Data e Horário', data: 'data_hora' },
+                    { title: 'Realizou Saída', data: 'realizou_saida' },
                     { title: 'Responsável pela Entrada', data: 'responsavel_entrada' }
-                ];
+                ]);
                 break;
 
             case "saidas":
-                url = 'http://localhost:3000/api/report/exit?';
-                columns = [
+                url = 'http://localhost:3000/api/report/exit';
+                setColumns([
                     {
                         title: 'ID', data: 'id'
                     },
                     { title: 'Placa', data: 'placa' },
-                    { title: 'Data e Horário', data: 'data_hora' },
-                    { title: 'Responsável pela Entrada', data: 'responsavel_entrada' }
-                ];
+                    { title: 'Data e Horário', data: 'horario_saida' },
+                    { title: 'Valor', data: 'valor_total' },
+                    { title: 'Método de Pagamento', data: 'metodo_pagamento' }
+                ]);
                 break;
 
             case "clientes":
-                url = 'http://localhost:3000/api/report/client?';
-                columns = [
+                url = 'http://localhost:3000/api/report/client';
+                setColumns([
                     {
                         title: 'ID', data: 'id'
                     },
                     { title: 'Placa', data: 'placa' },
                     { title: 'Data e Horário', data: 'data_hora' },
                     { title: 'Responsável pela Entrada', data: 'responsavel_entrada' }
-                ];
+                ]);
                 break;
         }
 
@@ -102,23 +108,61 @@ export default function Relatorios() {
             );
             const data = await res.json();
 
+      
+
             const tableRows = data.reportRow.map((report) => ({
                 ...report,
             }));
             setTableData(tableRows);
 
-            const labels = data.reportRow.map((r) => r.data);
-            const values = data.reportRow.map((r) => r.total);
+            const categorias = {};
+            data.reportRow.forEach(r => {
+                categorias[r.categoria] = (categorias[r.categoria] || 0) + 1;
+            });
 
-            setChartData({
-                labels,
+            setChartCategoria({
+                labels: Object.keys(categorias),
                 datasets: [
                     {
-                        label: "Quantidade",
-                        data: values,
+                        label: "Clientes por Categoria",
+                        data: Object.values(categorias),
+                        backgroundColor: ["#36A2EB", "#FF6384", "#FFCE56", "#4BC0C0"],
+                    },
+                ],
+            });
+
+            const saidas = { Sim: 0, Não: 0 };
+            data.reportRow.forEach(r => {
+                saidas[r.realizou_saida] = (saidas[r.realizou_saida] || 0) + 1;
+            });
+
+            setChartSaidas({
+                labels: Object.keys(saidas),
+                datasets: [
+                    {
+                        label: "Clientes Saíram vs Não Saíram",
+                        data: Object.values(saidas),
+                        backgroundColor: ["#28a745", "#dc3545"],
+                    },
+                ],
+            });
+
+            const porDia = {};
+            data.reportRow.forEach(r => {
+                const dia = new Date(r.data_hora).toLocaleDateString("pt-BR"); // só a data
+                porDia[dia] = (porDia[dia] || 0) + 1;
+            });
+
+            setChartPorDia({
+                labels: Object.keys(porDia),
+                datasets: [
+                    {
+                        label: "Clientes por Dia",
+                        data: Object.values(porDia),
                         borderColor: "rgba(75, 192, 192, 1)",
                         backgroundColor: "rgba(75, 192, 192, 0.2)",
                         tension: 0.3,
+                        fill: true
                     },
                 ],
             });
@@ -158,7 +202,7 @@ export default function Relatorios() {
                                                 <hr></hr>
 
                                                 <TabelaRelatorios tableData={tableData} columns={columns} />
-                                                <Graficos chartData={chartData} />
+                                                <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} />
                                             </Tab>
                                             <Tab eventKey="saidas" title="Saídas">
                                                 <FiltroBotoes setCurrentFilter={setCurrentFilter} />
@@ -169,7 +213,7 @@ export default function Relatorios() {
                                                 />
                                                 <hr></hr>
                                                 <TabelaRelatorios tableData={tableData} columns={columns} />
-                                                <Graficos chartData={chartData} />
+                                                {/* <Graficos chartData={chartData} /> */}
                                             </Tab>
                                             <Tab eventKey="clientes" title="Clientes">
                                                 <FiltroBotoes setCurrentFilter={setCurrentFilter} />
@@ -181,7 +225,7 @@ export default function Relatorios() {
                                                 <hr></hr>
 
                                                 <TabelaRelatorios tableData={tableData} columns={columns} />
-                                                <Graficos chartData={chartData} />
+                                                {/* <Graficos chartData={chartData} /> */}
                                             </Tab>
                                         </Tabs>
 
