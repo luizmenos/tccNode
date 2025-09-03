@@ -39,6 +39,9 @@ services:
   python-service:
     build: ./python
     container_name: meu-servico-python
+    devices:
+      - "/dev/video0:/dev/video0"
+      - "/dev/video1:/dev/video1"
     restart: always
     ports:
       - "8000:8000"

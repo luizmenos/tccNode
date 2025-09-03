@@ -292,7 +292,7 @@ async def qrcode_ws(websocket: WebSocket):
     dados_usuario = None
     cap = None
 
-    USE_CAMERA = False
+    USE_CAMERA = True
 
     try:
         auth_message_str = await websocket.receive_text()
@@ -320,19 +320,26 @@ async def qrcode_ws(websocket: WebSocket):
         detector = cv2.QRCodeDetector()
         
         if USE_CAMERA: 
-            cap =  cv2.VideoCapture(0)
+            cap =  cv2.VideoCapture(1, cv2.CAP_DSHOW)
             while True: 
                 ret, frame = cap.read()
-
+                if not ret or frame is None:
+                    print("⚠️ Falha ao capturar frame, tentando de novo...")
+                    await asyncio.sleep(0.1)
+                    continue
                 data, bbox, _ = detector.detectAndDecode(frame)
                 
                 _, buffer = cv2.imencode('.jpg', frame)
                 jpg_base64 = base64.b64encode(buffer).decode('utf-8')
                 
-                await websocket.send_json({
+                try:
+                    await websocket.send_json({
                         'img': jpg_base64,
                         'qrcode': data
                     })
+                except Exception as e:
+                    print(f"⚠️ Cliente desconectou ou erro no envio: {e}")
+                    break
                 await asyncio.sleep(0.3) 
         else: 
             frame = cv2.imread("images/test/teste-ticket-8e5a97f8-ac63-459e-a047-67bf2e6b3713.png")
@@ -356,5 +363,5 @@ async def qrcode_ws(websocket: WebSocket):
         print(f"Ocorreu um erro inesperado: {e}")
         await websocket.close(code=1011, reason="Erro interno do servidor")
     finally:
-        if cap:
+        if cap and cap.isOpened():
             cap.release()

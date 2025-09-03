@@ -25,7 +25,7 @@ function LeitorQrcode({ onQrcodeDetectado }) {
                 if (data.img) {
                     setImgData("data:image/jpeg;base64," + data.img);
                     console.log("Qrcode detectado:", data.qrcode);
-                    if (data.qrcode != null) {
+                    if (data.qrcode != null && data.qrcode != '') {
                         onQrcodeDetectado(data.qrcode);
                         wsQRcode.close();
                     }
