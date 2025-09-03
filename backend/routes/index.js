@@ -4,6 +4,7 @@ import userRoutes from "./userRoutes.js";
 import plateRoutes from "./plateRoutes.js";
 import clientRoutes from "./clientRoutes.js";
 import categoryRoutes from "./categoryRoutes.js";
+import reportRoutes from "./reportRoutes.js";
 
 const router = Router();
 
@@ -12,5 +13,6 @@ router.use("/user", userRoutes);
 router.use("/plate", plateRoutes);
 router.use("/client", clientRoutes);
 router.use("/category", categoryRoutes);
+router.use("/report", reportRoutes);
 
 export default router;

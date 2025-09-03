@@ -1,5 +1,6 @@
 import { getDataHoraAtual, calcularPrecoEstacionamento } from "./utils.js";
 import pool from "../db.js";
+import { v7 as uuidv7 } from 'uuid';
 
 export const insertEntry = async (req, res) => {
 
@@ -29,7 +30,7 @@ export const insertEntry = async (req, res) => {
             return res.status(400).json({ message: 'A placa informada ainda possui uma entrada ativa' });
         }
 
-        const identificadorPlaca = crypto.randomUUID();
+        const identificadorPlaca = uuidv7();
 
         const horarioAgora = getDataHoraAtual();
 
