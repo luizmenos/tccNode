@@ -11,13 +11,30 @@ const Graficos = ({ firstChart, secondChart, thirdChart }) => {
     return (firstChart.labels && secondChart.labels && thirdChart.labels && (
         <div className="row my-3">
             <div className="col-md-4">
-                <Bar data={firstChart} ref={firstRef} />
+                <div style={{ width: "100%", height: "300px" }}>
+                    <Bar options={{ maintainAspectRatio: false }} data={firstChart} ref={firstRef} />
+                </div>
             </div>
             <div className="col-md-4">
-                <Pie data={secondChart} ref={secondRef} />
+                <div style={{ width: "100%", height: "300px" }}>
+                    <Pie options={{ maintainAspectRatio: false }} data={secondChart} ref={secondRef} />
+                </div>
             </div>
             <div className="col-md-4">
-                <Line data={thirdChart} ref={thirdRef} />
+                <div style={{ width: "100%", height: "300px" }}>
+                    <Line options={{
+                        maintainAspectRatio: false, scales: {
+                            y: {
+                                ticks: {
+                                    stepSize: 1,
+                                    callback: function (value) {
+                                        return Number.isInteger(value) ? value : null; 
+                                    },
+                                },
+                            },
+                        },
+                    }} data={thirdChart} ref={thirdRef} />
+                </div>
             </div>
         </div>
     ));

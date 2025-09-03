@@ -20,38 +20,70 @@ export default function Relatorios() {
     const [currentFilter, setCurrentFilter] = useState("diario");
     const [currentDateFilter, setCurrentDateFilter] = useState(localISOTime);
 
-    const [tableData, setTableData] = useState([]);
+    const [tableDataEntradas, setTableDataEntradas] = useState([]);
+    const [columnsEntradas, setColumnsEntradas] = useState([
+        { title: 'ID', data: 'id' },
+        { title: 'Placa', data: 'placa' },
+        { title: 'Tipo Veículo', data: 'categoria' },
+        { title: 'Data e Horário', data: 'data_hora' },
+        { title: 'Realizou Saída', data: 'realizou_saida' },
+        { title: 'Responsável pela Entrada', data: 'responsavel_entrada' }
+    ]);
+
+    const [tableDataSaidas, setTableDataSaidas] = useState([]);
+    const [columnsSaidas, setColumnsSaidas] = useState([
+        { title: 'ID', data: 'id' },
+        { title: 'Placa', data: 'placa' },
+        { title: 'Data e Horário', data: 'horario_saida' },
+        { title: 'Valor', data: 'valor_total' },
+        { title: 'Método de Pagamento', data: 'metodo_pagamento' }
+    ]);
+
+    /**
+     * 
+     * CLIENTES AINDA PRECISA DE AJUSTES 
+     * 
+     */
+
+    const [tableDataClientes, setTableDataClientes] = useState([]);
+    const [columnsClientes, setColumnsClientes] = useState([
+        { title: 'ID', data: 'id' },
+        { title: 'Placa', data: 'placa' },
+        { title: 'Data e Horário', data: 'data_hora' },
+        { title: 'Responsável pela Entrada', data: 'responsavel_entrada' }
+    ]);
 
     const [chartCategorias, setChartCategoria] = useState({});
     const [chartSaidas, setChartSaidas] = useState({});
     const [chartPorDia, setChartPorDia] = useState({});
 
-    const [columns, setColumns] = useState([]);
+    const [periodo, setPeriodo] = useState(new Date());
+    const [periodoMax, setPeriodoMax] = useState(1);
 
     console.log(currentDateFilter);
 
 
     useEffect(() => {
-        const periodo = currentDateFilter ? new Date(currentDateFilter) : new Date();
+        setPeriodo(currentDateFilter ? new Date(currentDateFilter) : new Date());
         fetchData(currentTab, currentFilter, periodo);
     }, [currentTab, currentFilter, currentDateFilter]);
 
     const fetchData = async (tab, filter, periodo = new Date()) => {
-        let periodoMax;
+
 
         switch (filter) {
             default:
             case "diario":
-                periodoMax = 1;
+                setPeriodoMax(1);
                 break;
             case "semanal":
-                periodoMax = 7;
+                setPeriodoMax(7);
                 break;
             case "quinzenal":
-                periodoMax = 15;
+                setPeriodoMax(15);
                 break;
             case "mensal":
-                periodoMax = 30;
+                setPeriodoMax(30);
                 break;
         }
 
@@ -60,41 +92,17 @@ export default function Relatorios() {
             default:
             case "entradas":
                 url = 'http://localhost:3000/api/report/entry';
-                setColumns([
-                    {
-                        title: 'ID', data: 'id'
-                    },
-                    { title: 'Placa', data: 'placa' },
-                    { title: 'Tipo Veículo', data: 'categoria' },
-                    { title: 'Data e Horário', data: 'data_hora' },
-                    { title: 'Realizou Saída', data: 'realizou_saida' },
-                    { title: 'Responsável pela Entrada', data: 'responsavel_entrada' }
-                ]);
+
                 break;
 
             case "saidas":
                 url = 'http://localhost:3000/api/report/exit';
-                setColumns([
-                    {
-                        title: 'ID', data: 'id'
-                    },
-                    { title: 'Placa', data: 'placa' },
-                    { title: 'Data e Horário', data: 'horario_saida' },
-                    { title: 'Valor', data: 'valor_total' },
-                    { title: 'Método de Pagamento', data: 'metodo_pagamento' }
-                ]);
+
                 break;
 
             case "clientes":
                 url = 'http://localhost:3000/api/report/client';
-                setColumns([
-                    {
-                        title: 'ID', data: 'id'
-                    },
-                    { title: 'Placa', data: 'placa' },
-                    { title: 'Data e Horário', data: 'data_hora' },
-                    { title: 'Responsável pela Entrada', data: 'responsavel_entrada' }
-                ]);
+
                 break;
         }
 
@@ -106,14 +114,28 @@ export default function Relatorios() {
                 })}`,
                 { credentials: "include" }
             );
+
             const data = await res.json();
 
-      
 
             const tableRows = data.reportRow.map((report) => ({
                 ...report,
             }));
-            setTableData(tableRows);
+
+            switch (tab) {
+                default:
+                case "entradas":
+                    setTableDataEntradas(tableRows);
+                    break;
+                case "saidas":
+                    setTableDataSaidas(tableRows);
+                    break;
+                case "clientes":
+                    setTableDataClientes(tableRows);
+                    break;
+
+            }
+
 
             const categorias = {};
             data.reportRow.forEach(r => {
@@ -132,17 +154,24 @@ export default function Relatorios() {
             });
 
             const saidas = { Sim: 0, Não: 0 };
+
             data.reportRow.forEach(r => {
                 saidas[r.realizou_saida] = (saidas[r.realizou_saida] || 0) + 1;
             });
 
+            // Mapeamento de labels
+            const labelsMap = {
+                "Não": "Cliente realizou saída",
+                "Sim": "Cliente permanece no estacionamento"
+            };
+
             setChartSaidas({
-                labels: Object.keys(saidas),
+                labels: Object.keys(saidas).map(k => labelsMap[k]),
                 datasets: [
                     {
-                        label: "Clientes Saíram vs Não Saíram",
+                        label: "Movimentação de Clientes",
                         data: Object.values(saidas),
-                        backgroundColor: ["#28a745", "#dc3545"],
+                        backgroundColor: ["#dc3545", "#28a745"],
                     },
                 ],
             });
@@ -172,7 +201,6 @@ export default function Relatorios() {
 
     };
 
-
     return (
         <main className="bg-light-subtle">
             <Menu />
@@ -193,7 +221,7 @@ export default function Relatorios() {
                                             className="mb-3"
                                         >
                                             <Tab eventKey="entradas" title="Entradas">
-                                                <FiltroBotoes setCurrentFilter={setCurrentFilter} />
+                                                <FiltroBotoes currentFilter={currentFilter} setCurrentFilter={setCurrentFilter} />
                                                 <FiltroData
                                                     currentDateFilter={currentDateFilter}
                                                     setCurrentDateFilter={setCurrentDateFilter}
@@ -201,22 +229,22 @@ export default function Relatorios() {
                                                 />
                                                 <hr></hr>
 
-                                                <TabelaRelatorios tableData={tableData} columns={columns} />
+                                                <TabelaRelatorios tableData={tableDataEntradas} columns={columnsEntradas} />
                                                 <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} />
                                             </Tab>
                                             <Tab eventKey="saidas" title="Saídas">
-                                                <FiltroBotoes setCurrentFilter={setCurrentFilter} />
+                                                <FiltroBotoes currentFilter={currentFilter} setCurrentFilter={setCurrentFilter} />
                                                 <FiltroData
                                                     currentDateFilter={currentDateFilter}
                                                     setCurrentDateFilter={setCurrentDateFilter}
                                                     agora={localISOTime}
                                                 />
                                                 <hr></hr>
-                                                <TabelaRelatorios tableData={tableData} columns={columns} />
+                                                <TabelaRelatorios tableData={tableDataSaidas} columns={columnsSaidas} />
                                                 {/* <Graficos chartData={chartData} /> */}
                                             </Tab>
                                             <Tab eventKey="clientes" title="Clientes">
-                                                <FiltroBotoes setCurrentFilter={setCurrentFilter} />
+                                                <FiltroBotoes currentFilter={currentFilter} setCurrentFilter={setCurrentFilter} />
                                                 <FiltroData
                                                     currentDateFilter={currentDateFilter}
                                                     setCurrentDateFilter={setCurrentDateFilter}
@@ -224,7 +252,7 @@ export default function Relatorios() {
                                                 />
                                                 <hr></hr>
 
-                                                <TabelaRelatorios tableData={tableData} columns={columns} />
+                                                {/* <TabelaRelatorios tableData={tableData} columns={columns} /> */}
                                                 {/* <Graficos chartData={chartData} /> */}
                                             </Tab>
                                         </Tabs>
