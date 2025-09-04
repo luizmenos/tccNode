@@ -10,7 +10,7 @@ app.use(cors({
     credentials: true
 }));
 
-app.use(json());
+app.use(json({ limit: "10mb" }));
 
 app.use(session({
     secret: 'segredinho123',

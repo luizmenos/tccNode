@@ -28,3 +28,6 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+yolo11x.pt
+teste_deteccao_*
+backend/entradas/

@@ -2,7 +2,7 @@ import Swal from "sweetalert2";
 import Menu from "../components/Menu"
 import YoloViewer from "../components/YoloViewer"
 import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import html2canvas from "html2canvas";
 import LeitorQrcode from "../components/LeitorQrcode";
 
@@ -17,6 +17,17 @@ export default function Painel() {
   const [yoloAtivo, setYoloAtivo] = useState(true);
   const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
 
+  const [autoSubmit, setAutoSubmit] = useState(false);
+
+  useEffect(() => {
+    if (autoSubmit && formEntradaRef.current) {
+      formEntradaRef.current.requestSubmit();
+      setAutoSubmit(false);
+    }
+  }, [autoSubmit]);
+
+  const formEntradaRef = useRef(null);
+
   function validarPlaca(placa) {
     const regex = /^[A-Za-z]{3}[0-9]{4}$|^[A-Za-z]{3}[0-9][A-Za-z][0-9]{2}$/;
 
@@ -30,11 +41,10 @@ export default function Painel() {
       return false;
     }
 
-    if (!tipoVeiculo || tipoVeiculo === '') {
-      const veiculoTipo = 'Carro';
-    } else {
-      const veiculoTipo = tipoVeiculo
-    }
+    const veiculoTipo = !tipoVeiculo || tipoVeiculo === ''
+      ? 'Carro'
+      : tipoVeiculo;
+
 
     const response = await fetch('http://localhost:3000/api/plate/', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa: placa, tipoVeiculo: veiculoTipo }) })
 
@@ -95,6 +105,11 @@ export default function Painel() {
     setTipoVeiculo("");
   };
 
+  const handleAutoSubmit = () => {
+    if (formEntradaRef.current) {
+      formEntradaRef.current.submit();
+    }
+  };
 
   const handleSubmitSaida = async (e) => {
     e.preventDefault();
@@ -378,17 +393,19 @@ export default function Painel() {
                                   handlePlacaDetectada(placa);
                                   setTipoVeiculo(tipo);
                                 }}
+                                shouldSubmit={setAutoSubmit}
+
                               />
                               }
                             </div>
                           </div>
                           <div className="row">
                             <div className="col-md-12 d-flex justify-content-center">
-                              <form onSubmit={handleSubmit}>
+                              <form onSubmit={handleSubmit} ref={formEntradaRef}>
                                 <div className="plate-field">
                                   <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
                                 </div>
-                                <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR ENTRADA</button>
+                                <button className="btn btn-outline-dark w-100 fs-3" id="btnEntrada" type="submit">CONFIRMAR ENTRADA</button>
                               </form>
                             </div>
                           </div>

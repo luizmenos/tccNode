@@ -1,6 +1,8 @@
 import { getDataHoraAtual, calcularPrecoEstacionamento } from "./utils.js";
 import pool from "../db.js";
 import { v7 as uuidv7 } from 'uuid';
+import fs from "fs";
+import path from "path";
 
 export const insertEntry = async (req, res) => {
 
@@ -168,5 +170,32 @@ export const updateExit = async (req, res) => {
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+}
+
+export const saveImage = async (req, res) => {
+
+    if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    try {
+        const { filename, imageBase64 } = req.body;
+        if (!filename || !imageBase64) {
+            return res.status(400).json({ message: "Dados inválidos" });
+        }
+
+        const dir = path.join(process.cwd(), "entradas");
+
+        if (!fs.existsSync(dir)) {
+            fs.mkdirSync(dir, { recursive: true });
+        }
+
+        const filePath = path.join(dir, filename);
+
+        fs.writeFileSync(filePath, Buffer.from(imageBase64, "base64"));
+
+        res.status(200).end();
+    } catch (err) {
+        console.error("Erro ao salvar imagem:", err);
+        res.status(500).json({ message: "Falha ao salvar imagem" });
     }
 }

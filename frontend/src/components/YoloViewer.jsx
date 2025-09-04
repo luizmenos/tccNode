@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 
-function YoloViewer({ onPlacaDetectada }) {
+function YoloViewer({ onPlacaDetectada, shouldSubmit }) {
     const [imgData, setImgData] = useState("");
     const { tokenEntrada, loading } = useAuth();
+
+    const leituras = useRef([]);
 
     useEffect(() => {
 
@@ -18,22 +20,58 @@ function YoloViewer({ onPlacaDetectada }) {
                 token: tokenEntrada
             }));
         };
-
         ws.onmessage = (event) => {
             try {
                 const data = JSON.parse(event.data);
+
                 if (data.img) {
                     setImgData("data:image/jpeg;base64," + data.img);
-                    console.log("Placa detectada:", data.placa, "Confiança:", data.confianca, 'Veículo:', data.tipo_veiculo);
-                    if (data.placa != null && data.confianca >= 0.9) {
-                        onPlacaDetectada(data.placa, data.tipo_veiculo);
-                        ws.close();
+
+                    console.log("Placa Detectada: ", data.placa, "Confiança: ", data.confianca, "Tipo: ", data.tipo_veiculo)
+                    if (data.placa && data.tipo_veiculo) {
+
+                        leituras.current.push(data);
+                        if (leituras.current.length > 20) leituras.current.shift();
+
+                        if (data.confianca >= 0.95) {
+                            const filename = `placa_${data.placa}_${data.tipo_veiculo}_${data.confianca}_${Date.now()}.png`;
+
+                            fetch("http://localhost:3000/api/plate/image", {
+                                method: "POST",
+                                credentials: 'include',
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ filename, imageBase64: data.img })
+                            });
+
+                            onPlacaDetectada(data.placa, data.tipo_veiculo);
+                            shouldSubmit(true);
+                            ws.close();
+
+                        } else if (leituras.current.length === 20) {
+                            const melhor = leituras.current.reduce((max, l) =>
+                                l.confianca > max.confianca ? l : max
+                            );
+
+                            const melhorFilename = `placa_${melhor.placa}_${melhor.tipo_veiculo}_${melhor.confianca}_${Date.now()}.png`;
+
+                            fetch("http://localhost:3000/api/plate/image", {
+                                method: "POST",
+                                credentials: 'include',
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ filename: melhorFilename, imageBase64: melhor.img })
+                            });
+                            
+                            onPlacaDetectada(melhor.placa, melhor.tipo_veiculo);
+                            shouldSubmit(true);
+                            ws.close();
+                        }
                     }
                 }
-            } catch (error) {
-                console.error("Erro ao processar dados do WebSocket:", error);
+            } catch (err) {
+                console.error("Erro ao processar:", err);
             }
         };
+
 
 
         ws.onclose = (event) => {
@@ -43,10 +81,11 @@ function YoloViewer({ onPlacaDetectada }) {
 
         return () => {
             ws.close();
+            leituras.current = [];
         };
 
 
-    }, []);
+    }, [loading, tokenEntrada]);
 
     if (loading) return <p>Verificando permissões...</p>;
     if (!tokenEntrada) return <p>Você não tem permissão para acessar este recurso.</p>;
