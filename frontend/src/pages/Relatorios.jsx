@@ -57,33 +57,32 @@ export default function Relatorios() {
     const [chartSaidas, setChartSaidas] = useState({});
     const [chartPorDia, setChartPorDia] = useState({});
 
-    const [periodo, setPeriodo] = useState(new Date());
-    const [periodoMax, setPeriodoMax] = useState(1);
 
     console.log(currentDateFilter);
 
 
     useEffect(() => {
-        setPeriodo(currentDateFilter ? new Date(currentDateFilter) : new Date());
+        const periodo = currentDateFilter ? new Date(currentDateFilter) : new Date();
         fetchData(currentTab, currentFilter, periodo);
     }, [currentTab, currentFilter, currentDateFilter]);
 
     const fetchData = async (tab, filter, periodo = new Date()) => {
 
+        let periodoMax;
 
         switch (filter) {
             default:
             case "diario":
-                setPeriodoMax(1);
+                periodoMax = 1;
                 break;
             case "semanal":
-                setPeriodoMax(7);
+                periodoMax = 7;
                 break;
             case "quinzenal":
-                setPeriodoMax(15);
+                periodoMax = 15;
                 break;
             case "mensal":
-                setPeriodoMax(30);
+                periodoMax = 30;
                 break;
         }
 
@@ -109,7 +108,7 @@ export default function Relatorios() {
         try {
             const res = await fetch(
                 `${url}?${new URLSearchParams({
-                    periodo: periodo.toISOString(),
+                    periodo: periodo,
                     periodoMax: periodoMax,
                 })}`,
                 { credentials: "include" }

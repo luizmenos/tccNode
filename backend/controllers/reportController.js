@@ -1,4 +1,5 @@
 import pool from "../db.js";
+import { formatarData } from "./utils.js";
 
 export const getEntryReport = async (req, res) => {
     if (!req.session.usuario) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
@@ -45,7 +46,7 @@ export const getEntryReport = async (req, res) => {
             placa: row.placa,
             categoria: row.nome,
             realizou_saida: row.ativo == 's' ? 'Sim' : 'Não',
-            data_hora: new Date(row.data_hora).toLocaleString('pt-BR'),
+            data_hora: formatarData(row.data_hora),
             responsavel_entrada: row.usuario,
         }));
 

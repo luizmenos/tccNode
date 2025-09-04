@@ -1,9 +1,8 @@
-import { getDataHoraAtual, calcularPrecoEstacionamento } from "./utils.js";
+import { getDataHoraAtual, calcularPrecoEstacionamento, formatarData } from "./utils.js";
 import pool from "../db.js";
 import { v7 as uuidv7 } from 'uuid';
 import fs from "fs";
 import path from "path";
-import { v7 as uuidv7 } from 'uuid';
 
 export const insertEntry = async (req, res) => {
 
@@ -98,10 +97,11 @@ export const insertExit = async (req, res) => {
             return res.status(404).json({ message: 'O veículo informado não possui entrada no sistema.' });
         }
 
-        const entrada = rowEntrada[0].data_hora;
-        const saida = new Date();
-        const valorCategoria = rowEntrada[0].valor;
+        const entrada = formatarData(rowEntrada[0].data_hora);
+        const saida = getDataHoraAtual();
+        const valorCategoria = rowEntrada[0].valor / 100;
         const placa = rowEntrada[0].placa;
+
 
         const preco = calcularPrecoEstacionamento(
             entrada,
@@ -159,7 +159,7 @@ export const updateExit = async (req, res) => {
     }
 
     try {
-        await pool.execute('UPDATE saidas SET metodo_pagamento = ?, valor_pago = ? WHERE id = ?',
+        await pool.execute('UPDATE saidas SET forma_pagamento = ?, valor_pago = ? WHERE id = ?',
             [
                 metodoPagamento,
                 valorPago,

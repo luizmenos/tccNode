@@ -127,9 +127,7 @@ export default function Painel() {
 
     const idSaida = data.insertedId;
 
-    // const creditsResponse = await fetch(`http://localhost:3000/api/client/${placaSaida}/credits`);
-
-    setPlacaSaida(data.placa);
+    const placa = data.placa;
 
     const creditsResponse = await fetch(`http://localhost:3000/api/client/${qrcode}/credits`, { credentials: 'include' });
 
@@ -140,11 +138,28 @@ export default function Painel() {
     const cpfCliente = dataCredits.cpf;
 
     let resultSaida;
+
+    if (valor == 0) {
+      await fetch(`http://localhost:3000/api/plate/updateExit/${idSaida}`, {
+        method: "PUT",
+        credentials: 'include',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          metodoPagamento: 'Grátis',
+          valorPago: '0'
+        })
+      });
+
+      Swal.fire('Saída de Veículo', 'Dentro do Período de Tolerância (15 min), abrir cancela...', 'success');
+      setQrCode("");
+      return;
+    }
+
     if (creditos == 0) {
       resultSaida = await Swal.fire({
         title: 'Saída de Veículo',
         html: `
-    <p>Placa: <b>${placaSaida}</b></p>
+    <p>Placa: <b>${placa}</b></p>
     <p>Valor: <b>R$ ${(valor / 100).toFixed(2)}</b></p>
     <select id="metodoPagamento" class="swal2-select">
       <option hidden>Selecione</option>
@@ -194,7 +209,7 @@ export default function Painel() {
       resultSaida = await Swal.fire({
         title: 'Saída de Veículo',
         html: `
-    <p>Placa: <b>${placaSaida}</b></p>
+    <p>Placa: <b>${placa}</b></p>
     <p>Valor: <b>R$ ${(valor / 100).toFixed(2)}</b></p>
     <p>Créditos disponíveis: <b>R$ ${(creditos / 100).toFixed(2)}</b></p>
     <select id="metodoPagamento2" class="swal2-select">
@@ -348,6 +363,7 @@ export default function Painel() {
     }
 
     setYoloAtivoSaida(true);
+    setQrCode("");
     setPlacaSaida("");
   };
 

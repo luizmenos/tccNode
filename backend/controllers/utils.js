@@ -13,10 +13,17 @@ export function getDataHoraAtual() {
     }).replace(",", "");
 }
 
+export function formatarData(data) {
+    const pad = (n) => String(n).padStart(2, "0");
+
+    return `${pad(data.getUTCDate())}/${pad(data.getUTCMonth() + 1)}/${data.getUTCFullYear()} ` +
+        `${pad(data.getUTCHours())}:${pad(data.getUTCMinutes())}:${pad(data.getUTCSeconds())}`;
+}
+
 export function calcularPrecoEstacionamento(entrada, saida, valorBloco, {
     minutosPorBloco = 240,   // 4h
     carenciaMin = 15,         // minutos grátis 
-    minimo = 1,              // MINIMO 2 REAUZES
+    minimo = 1,              // MINIMO 1 REAUZES
     tetoDiario = null        // VALOR MAXIMO POR DIA. N QUERO
 } = {}) {
     const tEntrada = new Date(entrada).getTime();
@@ -24,7 +31,13 @@ export function calcularPrecoEstacionamento(entrada, saida, valorBloco, {
 
     if (isNaN(tEntrada) || isNaN(tSaida) || tSaida <= tEntrada) return 0;
 
-    const diffMin = Math.max(0, Math.round((tSaida - tEntrada) / 60000) - carenciaMin);
+    const totalMin = Math.round((tSaida - tEntrada) / 60000);
+    if (totalMin <= carenciaMin) {
+        return 0;
+    }
+
+    const diffMin = totalMin - carenciaMin;
+
     let preco = (valorBloco / minutosPorBloco) * diffMin;
 
     // aplica mínimo e teto diário
@@ -34,5 +47,5 @@ export function calcularPrecoEstacionamento(entrada, saida, valorBloco, {
         preco = Math.min(preco, tetoDiario * dias);
     }
 
-    return preco;
+    return Math.round(preco * 100);
 }
