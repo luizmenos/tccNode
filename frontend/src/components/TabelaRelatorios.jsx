@@ -1,5 +1,6 @@
 import jszip from 'jszip';
-import pdfmake from 'pdfmake';
+import pdfMake from "pdfmake/build/pdfmake";
+import pdfFonts from "pdfmake/build/vfs_fonts";
 import DataTable from 'datatables.net-react';
 
 // --- Core and Styling ---
@@ -22,7 +23,9 @@ import 'datatables.net-select-bs5';
 import language from '../assets/js/pt-BR.mjs';
 
 DataTablesCore.Buttons.jszip(jszip);
-DataTablesCore.Buttons.pdfMake(pdfmake);
+DataTablesCore.Buttons.pdfMake(pdfMake);
+
+pdfMake.addVirtualFileSystem(pdfFonts);
 
 DataTable.use(DataTablesCore);
 
@@ -64,19 +67,19 @@ const TabelaRelatorios = ({ tableData, columns }) => {
                             extend: "copyHtml5",
                             text: '<i class="bi bi-clipboard"></i> Copiar',
                             className: "btn btn-outline-secondary btn-sm",
-                            exportOptions: { columns: [0, 1] },
+                            
                         },
                         {
                             extend: "excelHtml5",
                             text: '<i class="bi bi-file-earmark-excel"></i> Excel',
                             className: "btn btn-outline-success btn-sm",
-                            exportOptions: { columns: [0, 1] },
+
                         },
                         {
                             extend: "pdfHtml5",
                             text: '<i class="bi bi-file-earmark-pdf"></i> PDF',
                             className: "btn btn-outline-danger btn-sm",
-                            exportOptions: { columns: [0, 1] },
+
                             orientation: "landscape",
                             pageSize: "A4",
                         },
@@ -84,7 +87,7 @@ const TabelaRelatorios = ({ tableData, columns }) => {
                             extend: "csvHtml5",
                             text: '<i class="bi bi-filetype-csv"></i> CSV',
                             className: "btn btn-outline-primary btn-sm",
-                            exportOptions: { columns: [0, 1] },
+
                         },
                     ],
                 }

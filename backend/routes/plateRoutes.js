@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { insertEntry, insertExit, saveImage, updateExit } from "../controllers/plateController.js";
+import { insertEntry, insertExit, saveImage, saveImageExit, updateExit } from "../controllers/plateController.js";
 
 
 const router = Router();
@@ -15,6 +15,7 @@ const router = Router();
 router.post("/", insertEntry);
 router.post("/exit", insertExit);
 router.post("/image", saveImage);
+router.post("/image-exit", saveImageExit);
 
 /**
  * 
