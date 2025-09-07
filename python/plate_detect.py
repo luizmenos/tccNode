@@ -20,7 +20,8 @@ ocr = PaddleOCR(use_angle_cls=True, lang='en')
 load_dotenv()
 
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
-webcam_yolo = YOLO('yolo11x.pt')  
+webcam_yolo = YOLO('yolo11m.pt')  
+# webcam_yolo.to('cuda') NÃO TENHO O TORCH COM CUDA
 url = 'http://192.168.34.38:8080/shot.jpg'
 placas_detectadas = deque(maxlen=3)
 
@@ -69,29 +70,15 @@ def verificar_token(token: str, secret_key: str):
     except JWTError as e:
         raise InvalidToken(f"Token inválido: {e}")
 
-# def verificar_token_ws(token: str):
-#     try:
-#         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-#         usuario = payload.get("sub")
-#         if usuario != 'usuario_entrada':
-#             raise Exception("Usuário inválido")
-#     except JWTError:
-#         raise Exception("Token inválido")
-    
-# def verificar_token_ws_traseiro(token: str):
-#     try:
-#         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-#         usuario = payload.get("sub")
-#         if usuario != 'usuario_saida':
-#             raise Exception("Usuário inválido")
-#     except JWTError:
-#         raise Exception("Token inválido")
+
 
 def extrair_placa_ocr(imagem):
     melhor_texto = ''
     maior_conf = 0.0
 
     resultado = ocr.ocr(imagem)
+
+    # print (resultado)
 
     if isinstance(resultado, dict):
         textos = resultado.get('rec_texts', [])
@@ -102,6 +89,13 @@ def extrair_placa_ocr(imagem):
             for box, (texto, score) in linha:
                 textos.append(texto)
                 scores.append(score)
+        # for linha in resultado:
+        #     for item in linha:
+        #         box = item[0]          
+        #         texto = item[1]        
+        #         score = item[2]        
+        #         textos.append(texto)
+        #         scores.append(score)
     else:
         textos, scores = [], []
 
@@ -143,13 +137,13 @@ async def websocket_endpoint(websocket: WebSocket):
             await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
             return
         
-        cap =  cv2.VideoCapture(0)
+        cap =  cv2.VideoCapture(1)
         while True:
             # img_resp = urllib.request.urlopen(url)
             # img_np = np.array(bytearray(img_resp.read()), dtype=np.uint8)
             # frame = cv2.imdecode(img_np, -1)
-            # frame = cv2.resize(frame, (640, 480))
             ret, frame = cap.read()
+            frame = cv2.resize(frame, (640, 480))
 
             resultados_veiculo = webcam_yolo(frame)
             classes = resultados_veiculo[0].boxes.cls.cpu().numpy() if resultados_veiculo[0].boxes is not None else []
@@ -294,83 +288,83 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 
-# @app.websocket("/ws/qrcode")
-# async def qrcode_ws(websocket: WebSocket):
-#     await websocket.accept()
-#     authenticated = False
-#     dados_usuario = None
-#     cap = None
+@app.websocket("/ws/qrcode")
+async def qrcode_ws(websocket: WebSocket):
+    await websocket.accept()
+    authenticated = False
+    dados_usuario = None
+    cap = None
 
-#     USE_CAMERA = True
+    USE_CAMERA = True
 
-#     try:
-#         auth_message_str = await websocket.receive_text()
+    try:
+        auth_message_str = await websocket.receive_text()
         
-#         try:
-#             auth_data = json.loads(auth_message_str)
+        try:
+            auth_data = json.loads(auth_message_str)
       
-#             if auth_data.get("type") == "auth" and "token" in auth_data:
-#                 token = auth_data["token"]
-#                 dados_usuario = verificar_token(token, SECRET_KEY_SAIDA) 
+            if auth_data.get("type") == "auth" and "token" in auth_data:
+                token = auth_data["token"]
+                dados_usuario = verificar_token(token, SECRET_KEY_SAIDA) 
                 
-#                 authenticated = True
-#                 print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
+                authenticated = True
+                print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
                 
-#                 await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
+                await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
                 
-#             else:
-#                 raise InvalidToken("Formato da mensagem de autenticação inválido.")
+            else:
+                raise InvalidToken("Formato da mensagem de autenticação inválido.")
 
-#         except (json.JSONDecodeError, TokenError) as e:
-#             print(f"Falha na autenticação: {e}")
-#             await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
-#             return
+        except (json.JSONDecodeError, TokenError) as e:
+            print(f"Falha na autenticação: {e}")
+            await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
+            return
         
-#         detector = cv2.QRCodeDetector()
+        detector = cv2.QRCodeDetector()
         
-#         if USE_CAMERA: 
-#             cap =  cv2.VideoCapture(1)
-#             while True: 
-#                 ret, frame = cap.read()
-#                 if not ret or frame is None:
-#                     print("⚠️ Falha ao capturar frame, tentando de novo...")
-#                     await asyncio.sleep(0.1)
-#                     continue
-#                 data, bbox, _ = detector.detectAndDecode(frame)
+        if USE_CAMERA: 
+            cap =  cv2.VideoCapture(0)
+            while True: 
+                ret, frame = cap.read()
+                if not ret or frame is None:
+                    print("⚠️ Falha ao capturar frame, tentando de novo...")
+                    await asyncio.sleep(0.1)
+                    continue
+                data, bbox, _ = detector.detectAndDecode(frame)
                 
-#                 _, buffer = cv2.imencode('.jpg', frame)
-#                 jpg_base64 = base64.b64encode(buffer).decode('utf-8')
+                _, buffer = cv2.imencode('.jpg', frame)
+                jpg_base64 = base64.b64encode(buffer).decode('utf-8')
                 
-#                 try:
-#                     await websocket.send_json({
-#                         'img': jpg_base64,
-#                         'qrcode': data
-#                     })
-#                 except Exception as e:
-#                     print(f"⚠️ Cliente desconectou ou erro no envio: {e}")
-#                     break
-#                 await asyncio.sleep(0.3) 
-#         else: 
-#             frame = cv2.imread("images/test/teste-ticket-8e5a97f8-ac63-459e-a047-67bf2e6b3713.png")
-#             while True:
-#                 data, bbox, _ = detector.detectAndDecode(frame)
+                try:
+                    await websocket.send_json({
+                        'img': jpg_base64,
+                        'qrcode': data
+                    })
+                except Exception as e:
+                    print(f"⚠️ Cliente desconectou ou erro no envio: {e}")
+                    break
+                await asyncio.sleep(0.3) 
+        else: 
+            frame = cv2.imread("images/test/teste-ticket-8e5a97f8-ac63-459e-a047-67bf2e6b3713.png")
+            while True:
+                data, bbox, _ = detector.detectAndDecode(frame)
                 
-#                 _, buffer = cv2.imencode('.jpg', frame)
-#                 jpg_base64 = base64.b64encode(buffer).decode('utf-8')
+                _, buffer = cv2.imencode('.jpg', frame)
+                jpg_base64 = base64.b64encode(buffer).decode('utf-8')
                 
-#                 await websocket.send_json({
-#                         'img': jpg_base64,
-#                         'qrcode': data
-#                     })
-#                 await asyncio.sleep(0.3) 
-#     except WebSocketDisconnect:
-#         if authenticated:
-#             print(f"Cliente {dados_usuario.get('usuario')} desconectado.")
-#         else:
-#             print("Cliente não autenticado desconectado.")
-#     except Exception as e:
-#         print(f"Ocorreu um erro inesperado: {e}")
-#         await websocket.close(code=1011, reason="Erro interno do servidor")
-#     finally:
-#         if cap and cap.isOpened():
-#             cap.release()
+                await websocket.send_json({
+                        'img': jpg_base64,
+                        'qrcode': data
+                    })
+                await asyncio.sleep(0.3) 
+    except WebSocketDisconnect:
+        if authenticated:
+            print(f"Cliente {dados_usuario.get('usuario')} desconectado.")
+        else:
+            print("Cliente não autenticado desconectado.")
+    except Exception as e:
+        print(f"Ocorreu um erro inesperado: {e}")
+        await websocket.close(code=1011, reason="Erro interno do servidor")
+    finally:
+        if cap and cap.isOpened():
+            cap.release()
