@@ -11,15 +11,16 @@ export default function Painel() {
   const [placa, setPlaca] = useState('');
   const [placaSaida, setPlacaSaida] = useState('');
 
-  const [qrcode, setQrCode] = useState('');
-
   const [tipoVeiculo, setTipoVeiculo] = useState('');
 
   const [yoloAtivo, setYoloAtivo] = useState(true);
   const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
 
+  const [qrcode, setQrCode] = useState('');
+
   const [capturarPlaca, setCapturarPlaca] = useState(false);
   const [placaCapturada, setPlacaCapturada] = useState('');
+  const cameraPlacaRef = useRef(null);
 
   const [autoSubmit, setAutoSubmit] = useState(false);
 
@@ -116,8 +117,7 @@ export default function Painel() {
   };
 
   const handleSubmitSaida = async (e) => {
-    e.preventDefault();
-
+    e?.preventDefault();
 
     const response = await fetch('http://localhost:3000/api/plate/exit', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ /*placa: placaSaida */ identificadorPlaca: qrcode }) })
 
@@ -144,6 +144,12 @@ export default function Painel() {
 
     let resultSaida;
 
+    let imgBase64 = null;
+    if (cameraPlacaRef.current) {
+      imgBase64 = cameraPlacaRef.current.captureImage();
+    }
+
+
     if (valor == 0) {
       await fetch(`http://localhost:3000/api/plate/updateExit/${idSaida}`, {
         method: "PUT",
@@ -156,6 +162,20 @@ export default function Painel() {
       });
 
       Swal.fire('Saída de Veículo', 'Dentro do Período de Tolerância (15 min), abrir cancela...', 'success');
+
+      if (imgBase64) {
+        const filename = `placa_${placa}_${Date.now()}.png`;
+        await fetch("http://localhost:3000/api/plate/imageExit", {
+          method: "POST",
+          credentials: 'include',
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename,
+            imageBase64: imgBase64
+          })
+        });
+      }
+
       setQrCode("");
       return;
     }
@@ -318,9 +338,9 @@ export default function Painel() {
                       Swal.showValidationMessage('Valor pago insuficiente');
                       return false;
                     }
-                    return { metodo, pago, troco: pago - restante };
+                    return { metodo, pago, troco: pago - restante, creditosUsados: null, restante: null, image: imgBase64 };
                   }
-                  return { metodo, pago: restante, troco: 0 };
+                  return { metodo, pago: restante, troco: 0, creditosUsados: null, restante: null, image: imgBase64 };
                 }
               });
 
@@ -331,7 +351,8 @@ export default function Painel() {
                 pago: valor,
                 troco: resultOutro.value.troco,
                 creditosUsados: creditos,
-                restante
+                restante,
+                image: imgBase64
               };
             }
 
@@ -344,17 +365,19 @@ export default function Painel() {
               Swal.showValidationMessage('Valor pago insuficiente');
               return false;
             }
-            return { metodo, pago, troco: pago - restante, creditosUsados: creditos };
+            return { metodo, pago, troco: pago - restante, creditosUsados: creditos, restante: null, image: imgBase64 };
           }
 
           // cartão/pix
-          return { metodo, pago: valor };
+          return { metodo, pago: valor, troco: null, creditosUsados: null, restante: null, image: imgBase64 };
         }
       });
     }
 
     if (resultSaida.isConfirmed) {
-      const { metodo, pago, troco, creditosUsados, restante } = resultSaida.value;
+      const { metodo, pago, troco, creditosUsados, restante, image } = resultSaida.value;
+
+      console.log(image);
 
       await fetch(`http://localhost:3000/api/plate/updateExit/${idSaida}`, {
         method: "PUT",
@@ -366,15 +389,17 @@ export default function Painel() {
         })
       });
 
-      if (placaCapturada) {
-        const filename = `placa_${placa}_${Date.now()}.png`;
+      const imgEnviar = imgBase64 || image;
 
-        await fetch("http://localhost:3000/api/plate/image-exit", {
+      if (imgEnviar) {
+        const filename = `placa_${placa}_${Date.now()}.png`;
+        await fetch("http://localhost:3000/api/plate/imageExit", {
           method: "POST",
+          credentials: 'include',
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             filename,
-            imageBase64: placaCapturada
+            imageBase64: imgEnviar
           })
         });
       }
@@ -493,8 +518,7 @@ export default function Painel() {
                       </div>
                       <div className="card-body d-flex justify-content-center">
                         <CameraPlaca
-                          dispararCaptura={capturarPlaca}
-                          shouldSaveImage={setPlacaCapturada}
+                          ref={cameraPlacaRef}
                         />
 
                       </div>

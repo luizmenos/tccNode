@@ -31,4 +31,5 @@ Thumbs.db
 yolo11x.pt
 teste_deteccao_*
 backend/entradas/
+backend/saidas/
 *.patch

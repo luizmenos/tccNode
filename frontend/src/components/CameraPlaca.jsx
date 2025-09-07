@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useImperativeHandle, forwardRef } from "react";
 import { useAuth } from "../context/AuthProvider";
 
-function CameraPlaca({ dispararCaptura, shouldSaveImage }) {
+const CameraPlaca = forwardRef(({ dispararCapturaProp }, ref) => {
     const { tokenSaida, loading } = useAuth();
 
     const videoRef = useRef(null);
@@ -23,26 +23,24 @@ function CameraPlaca({ dispararCaptura, shouldSaveImage }) {
         initCamera();
     }, [loading, tokenSaida]);
 
-    useEffect(() => {
-        if (dispararCaptura) {
-            handleCapture();
+    useImperativeHandle(ref, () => ({
+        captureImage: () => {
+            const video = videoRef.current;
+            const canvas = canvasRef.current;
+            if (!video || !canvas) {
+                console.warn("Vídeo ou canvas não disponível para captura.");
+                return null;
+            }
+
+            const ctx = canvas.getContext("2d");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const dataUrl = canvas.toDataURL("image/png");
+            return dataUrl;
         }
-    }, [dispararCaptura]);
-
-    const handleCapture = () => {
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        if (!video || !canvas) return;
-
-        const ctx = canvas.getContext("2d");
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        const dataUrl = canvas.toDataURL("image/png");
-
-        shouldSaveImage(dataUrl);
-    };
+    }));
 
     return (
         <div>
@@ -50,6 +48,6 @@ function CameraPlaca({ dispararCaptura, shouldSaveImage }) {
             <canvas ref={canvasRef} style={{ display: "none" }} />
         </div>
     );
-}
+});
 
 export default CameraPlaca;

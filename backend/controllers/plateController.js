@@ -211,6 +211,8 @@ export const saveImageExit = async (req, res) => {
             return res.status(400).json({ message: "Dados inválidos" });
         }
 
+        const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');
+
         const dir = path.join(process.cwd(), "saidas");
 
         if (!fs.existsSync(dir)) {
@@ -219,7 +221,7 @@ export const saveImageExit = async (req, res) => {
 
         const filePath = path.join(dir, filename);
 
-        fs.writeFileSync(filePath, Buffer.from(imageBase64, "base64"));
+        fs.writeFileSync(filePath, Buffer.from(base64Data, "base64"));
 
         res.status(200).end();
     } catch (err) {

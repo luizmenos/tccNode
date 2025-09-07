@@ -15,7 +15,7 @@ const router = Router();
 router.post("/", insertEntry);
 router.post("/exit", insertExit);
 router.post("/image", saveImage);
-router.post("/image-exit", saveImageExit);
+router.post("/imageExit", saveImageExit);
 
 /**
  * 
