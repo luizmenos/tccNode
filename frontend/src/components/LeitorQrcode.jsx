@@ -38,7 +38,7 @@ function LeitorQrcode({ onQrcodeDetectado }) {
         return () => {
             wsQRcode.close();
         };
-    }, []);
+    }, [loading, tokenSaida]);
 
 
     if (loading) return <p>Verificando permissões...</p>;

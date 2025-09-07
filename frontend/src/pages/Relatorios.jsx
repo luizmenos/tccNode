@@ -14,11 +14,12 @@ export default function Relatorios() {
 
     const agora = new Date();
     const tzOffset = agora.getTimezoneOffset() * 60000;
-    const localISOTime = new Date(agora - tzOffset).toISOString().slice(0, 16);
+    const localISOTime = new Date(agora - tzOffset).toISOString().slice(0, 10);
 
     const [currentTab, setCurrentTab] = useState("entradas");
     const [currentFilter, setCurrentFilter] = useState("diario");
     const [currentDateFilter, setCurrentDateFilter] = useState(localISOTime);
+    const [currentPeriodoDiaFilter, setCurrentPeriodoDiaFilter] = useState(null);
 
     const [tableDataEntradas, setTableDataEntradas] = useState([]);
     const [columnsEntradas, setColumnsEntradas] = useState([
@@ -57,33 +58,32 @@ export default function Relatorios() {
     const [chartSaidas, setChartSaidas] = useState({});
     const [chartPorDia, setChartPorDia] = useState({});
 
-    const [periodo, setPeriodo] = useState(new Date());
-    const [periodoMax, setPeriodoMax] = useState(1);
 
     console.log(currentDateFilter);
 
 
     useEffect(() => {
-        setPeriodo(currentDateFilter ? new Date(currentDateFilter) : new Date());
-        fetchData(currentTab, currentFilter, periodo);
-    }, [currentTab, currentFilter, currentDateFilter]);
+        const periodo = currentDateFilter ? new Date(currentDateFilter) : new Date();
+        fetchData(currentTab, currentFilter, periodo, currentPeriodoDiaFilter);
+    }, [currentTab, currentFilter, currentDateFilter, currentPeriodoDiaFilter]);
 
-    const fetchData = async (tab, filter, periodo = new Date()) => {
+    const fetchData = async (tab, filter, periodo = new Date(), periodoDiaFilter = null) => {
 
+        let periodoMax;
 
         switch (filter) {
             default:
             case "diario":
-                setPeriodoMax(1);
+                periodoMax = 1;
                 break;
             case "semanal":
-                setPeriodoMax(7);
+                periodoMax = 7;
                 break;
             case "quinzenal":
-                setPeriodoMax(15);
+                periodoMax = 15;
                 break;
             case "mensal":
-                setPeriodoMax(30);
+                periodoMax = 30;
                 break;
         }
 
@@ -107,11 +107,17 @@ export default function Relatorios() {
         }
 
         try {
+            const params = new URLSearchParams({
+                periodo: periodo.toISOString(),
+                periodoMax: periodoMax,
+            });
+
+            if (periodoDiaFilter) {
+                params.append('periodoDia', periodoDiaFilter);
+            }
+
             const res = await fetch(
-                `${url}?${new URLSearchParams({
-                    periodo: periodo.toISOString(),
-                    periodoMax: periodoMax,
-                })}`,
+                `${url}?${params.toString()}`,
                 { credentials: "include" }
             );
 
@@ -159,7 +165,6 @@ export default function Relatorios() {
                 saidas[r.realizou_saida] = (saidas[r.realizou_saida] || 0) + 1;
             });
 
-            // Mapeamento de labels
             const labelsMap = {
                 "Não": "Cliente realizou saída",
                 "Sim": "Cliente permanece no estacionamento"
@@ -178,7 +183,7 @@ export default function Relatorios() {
 
             const porDia = {};
             data.reportRow.forEach(r => {
-                const dia = new Date(r.data_hora).toLocaleDateString("pt-BR"); // só a data
+                const dia = new Date(r.data_hora).toLocaleDateString("pt-BR");
                 porDia[dia] = (porDia[dia] || 0) + 1;
             });
 
@@ -201,6 +206,20 @@ export default function Relatorios() {
 
     };
 
+    const periodFilters = [
+        { value: "diario", label: "Diário" },
+        { value: "semanal", label: "Semanal" },
+        { value: "quinzenal", label: "Quinzenal" },
+        { value: "mensal", label: "Mensal" }
+    ];
+
+    const dayPeriodFilters = [
+        { value: null, label: "Todos" },
+        { value: "manha", label: "Manhã" },
+        { value: "tarde", label: "Tarde" },
+        { value: "noite", label: "Noite" }
+    ];
+
     return (
         <main className="bg-light-subtle">
             <Menu />
@@ -221,19 +240,52 @@ export default function Relatorios() {
                                             className="mb-3"
                                         >
                                             <Tab eventKey="entradas" title="Entradas">
-                                                <FiltroBotoes currentFilter={currentFilter} setCurrentFilter={setCurrentFilter} />
-                                                <FiltroData
-                                                    currentDateFilter={currentDateFilter}
-                                                    setCurrentDateFilter={setCurrentDateFilter}
-                                                    agora={localISOTime}
-                                                />
-                                                <hr></hr>
+                                                <div className="row">
+                                                    <div className="col-md-4">
+                                                        <h5 className="mt-3">Data:</h5>
+                                                        <FiltroData
+                                                            currentDateFilter={currentDateFilter}
+                                                            setCurrentDateFilter={setCurrentDateFilter}
+                                                            agora={localISOTime}
+                                                        />
+                                                    </div>
+                                                    <div className="col-md-4">
+                                                        <h5 className="mt-3">Filtrar por Período:</h5>
+                                                        <FiltroBotoes
+                                                            filters={periodFilters}
+                                                            currentActiveFilter={currentFilter}
+                                                            onFilterChange={setCurrentFilter}
+                                                        />
+                                                    </div>
+                                                    <div className="col-md-4">
+                                                        <h5 className="mt-3">Filtrar por Período do Dia:</h5>
+                                                        <FiltroBotoes
+                                                            filters={dayPeriodFilters}
+                                                            currentActiveFilter={currentPeriodoDiaFilter}
+                                                            onFilterChange={setCurrentPeriodoDiaFilter}
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <hr className="my-4" />
 
                                                 <TabelaRelatorios tableData={tableDataEntradas} columns={columnsEntradas} />
                                                 <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} />
                                             </Tab>
                                             <Tab eventKey="saidas" title="Saídas">
-                                                <FiltroBotoes currentFilter={currentFilter} setCurrentFilter={setCurrentFilter} />
+                                                <h5 className="mt-3">Filtrar por Período:</h5>
+                                                <FiltroBotoes
+                                                    filters={periodFilters}
+                                                    currentActiveFilter={currentFilter}
+                                                    onFilterChange={setCurrentFilter}
+                                                />
+                                                <h5 className="mt-3">Filtrar por Período do Dia:</h5>
+                                                <FiltroBotoes
+                                                    filters={dayPeriodFilters}
+                                                    currentActiveFilter={currentPeriodoDiaFilter}
+                                                    onFilterChange={setCurrentPeriodoDiaFilter}
+                                                />
+                                                <hr />
                                                 <FiltroData
                                                     currentDateFilter={currentDateFilter}
                                                     setCurrentDateFilter={setCurrentDateFilter}
@@ -241,10 +293,22 @@ export default function Relatorios() {
                                                 />
                                                 <hr></hr>
                                                 <TabelaRelatorios tableData={tableDataSaidas} columns={columnsSaidas} />
-                                                {/* <Graficos chartData={chartData} /> */}
+                                                {/* <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} /> */}
                                             </Tab>
                                             <Tab eventKey="clientes" title="Clientes">
-                                                <FiltroBotoes currentFilter={currentFilter} setCurrentFilter={setCurrentFilter} />
+                                                <h5 className="mt-3">Filtrar por Período:</h5>
+                                                <FiltroBotoes
+                                                    filters={periodFilters}
+                                                    currentActiveFilter={currentFilter}
+                                                    onFilterChange={setCurrentFilter}
+                                                />
+                                                <h5 className="mt-3">Filtrar por Período do Dia:</h5>
+                                                <FiltroBotoes
+                                                    filters={dayPeriodFilters}
+                                                    currentActiveFilter={currentPeriodoDiaFilter}
+                                                    onFilterChange={setCurrentPeriodoDiaFilter}
+                                                />
+                                                <hr />
                                                 <FiltroData
                                                     currentDateFilter={currentDateFilter}
                                                     setCurrentDateFilter={setCurrentDateFilter}
@@ -252,8 +316,8 @@ export default function Relatorios() {
                                                 />
                                                 <hr></hr>
 
-                                                {/* <TabelaRelatorios tableData={tableData} columns={columns} /> */}
-                                                {/* <Graficos chartData={chartData} /> */}
+                                                {/* <TabelaRelatorios tableData={tableDataClientes} columns={columnsClientes} /> */}
+                                                {/* <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} /> */}
                                             </Tab>
                                         </Tabs>
 

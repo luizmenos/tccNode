@@ -5,6 +5,7 @@ import YoloViewerTraseiro from "../components/YoloViewerTraseiro";
 import { useState, useRef, useEffect } from "react";
 import html2canvas from "html2canvas";
 import LeitorQrcode from "../components/LeitorQrcode";
+import CameraPlaca from "../components/CameraPlaca";
 
 export default function Painel() {
   const [placa, setPlaca] = useState('');
@@ -16,6 +17,9 @@ export default function Painel() {
 
   const [yoloAtivo, setYoloAtivo] = useState(true);
   const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
+
+  const [capturarPlaca, setCapturarPlaca] = useState(false);
+  const [placaCapturada, setPlacaCapturada] = useState('');
 
   const [autoSubmit, setAutoSubmit] = useState(false);
 
@@ -123,13 +127,12 @@ export default function Painel() {
       Swal.fire('', data.message || 'Ocorreu um erro desconhecido', 'warning');
       throw new Error(data.message || 'Ocorreu um erro desconhecido');
     }
+
     const valor = data.valor;
 
     const idSaida = data.insertedId;
 
-    // const creditsResponse = await fetch(`http://localhost:3000/api/client/${placaSaida}/credits`);
-
-    setPlacaSaida(data.placa);
+    const placa = data.placa;
 
     const creditsResponse = await fetch(`http://localhost:3000/api/client/${qrcode}/credits`, { credentials: 'include' });
 
@@ -140,11 +143,28 @@ export default function Painel() {
     const cpfCliente = dataCredits.cpf;
 
     let resultSaida;
+
+    if (valor == 0) {
+      await fetch(`http://localhost:3000/api/plate/updateExit/${idSaida}`, {
+        method: "PUT",
+        credentials: 'include',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          metodoPagamento: 'Grátis',
+          valorPago: '0'
+        })
+      });
+
+      Swal.fire('Saída de Veículo', 'Dentro do Período de Tolerância (15 min), abrir cancela...', 'success');
+      setQrCode("");
+      return;
+    }
+
     if (creditos == 0) {
       resultSaida = await Swal.fire({
         title: 'Saída de Veículo',
         html: `
-    <p>Placa: <b>${placaSaida}</b></p>
+    <p>Placa: <b>${placa}</b></p>
     <p>Valor: <b>R$ ${(valor / 100).toFixed(2)}</b></p>
     <select id="metodoPagamento" class="swal2-select">
       <option hidden>Selecione</option>
@@ -194,7 +214,7 @@ export default function Painel() {
       resultSaida = await Swal.fire({
         title: 'Saída de Veículo',
         html: `
-    <p>Placa: <b>${placaSaida}</b></p>
+    <p>Placa: <b>${placa}</b></p>
     <p>Valor: <b>R$ ${(valor / 100).toFixed(2)}</b></p>
     <p>Créditos disponíveis: <b>R$ ${(creditos / 100).toFixed(2)}</b></p>
     <select id="metodoPagamento2" class="swal2-select">
@@ -345,9 +365,23 @@ export default function Painel() {
           valorPago: pago
         })
       });
+
+      if (placaCapturada) {
+        const filename = `placa_${placa}_${Date.now()}.png`;
+
+        await fetch("http://localhost:3000/api/plate/image-exit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename,
+            imageBase64: placaCapturada
+          })
+        });
+      }
     }
 
     setYoloAtivoSaida(true);
+    setQrCode("");
     setPlacaSaida("");
   };
 
@@ -357,8 +391,8 @@ export default function Painel() {
   };
 
   const handleQrcodeDetectado = (qrcodeDetectado) => {
+    setCapturarPlaca(true);
     setQrCode(qrcodeDetectado);
-
   };
 
   const handlePlacaDetectadaSaida = (placaDetectada) => {
@@ -414,7 +448,7 @@ export default function Painel() {
                     </div>
                   </div>
                   <div className="col-md-6 pb-3">
-                    <div className="card shadow-sm">
+                    <div className="card shadow-sm mb-3">
                       <div className="card-header">
                         <h5 className="card-title">Leitor QRcode</h5>
                       </div>
@@ -428,14 +462,41 @@ export default function Painel() {
                           <div className="row mt-3">
                             <div className="col-md-12 d-flex justify-content-center">
                               <form onSubmit={handleSubmitSaida}>
-
-                                <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="qr-code" value={qrcode} id="qr-code" className="form-control mb-3" onChange={e => setQrCode(e.target.value)} />
-
-                                <button className="btn btn-outline-dark w-100 fs-3" type="submit">CONFIRMAR SAÍDA</button>
+                                <input
+                                  autoComplete="off"
+                                  autoCorrect="off"
+                                  autoCapitalize="off"
+                                  spellCheck="false"
+                                  type="text"
+                                  name="qr-code"
+                                  value={qrcode}
+                                  id="qr-code"
+                                  className="form-control mb-3"
+                                  onChange={(e) => setQrCode(e.target.value)}
+                                />
+                                <button
+                                  className="btn btn-outline-dark w-100 fs-3"
+                                  type="submit"
+                                >
+                                  CONFIRMAR SAÍDA
+                                </button>
                               </form>
                             </div>
                           </div>
                         </div>
+                      </div>
+                    </div>
+
+                    <div className="card shadow-sm">
+                      <div className="card-header">
+                        <h5 className="card-title">Câmera Placa</h5>
+                      </div>
+                      <div className="card-body d-flex justify-content-center">
+                        <CameraPlaca
+                          dispararCaptura={capturarPlaca}
+                          shouldSaveImage={setPlacaCapturada}
+                        />
+
                       </div>
                     </div>
                   </div>
