@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
                     }
                 } else {
                     setUser(null);
-                    navigate('/');
+                    if (location.pathname !== '/vagas') navigate('/');
                 }
             } catch (error) {
                 console.error("Falha na verificação de autenticação:", error);

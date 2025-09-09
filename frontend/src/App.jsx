@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 
 import Login from "./pages/Login";
+import PrevisaoVagas from "./pages/PrevisaoVagas";
+
 import Clientes from "./pages/Clientes.jsx";
 import Painel from "./pages/Painel";
 import Usuarios from "./pages/Usuarios";
@@ -22,6 +24,8 @@ export default function App() {
         <Routes>
           {/* rota pública */}
           <Route path="/" element={<PublicPage />} />
+
+          <Route path="/vagas" element={<PrevisaoVagas />} />
 
           {/* rotas privadas */}
           <Route element={<PrivateLayout />}>
