@@ -1,8 +1,50 @@
 import { Canvas, useLoader } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { TextureLoader, CylinderGeometry, Mesh, BoxGeometry, MeshStandardMaterial } from "three";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CSG } from 'three-csg-ts';
+
+
+async function CheckVagas() {
+    const response = await fetch('http://localhost:3000/api/public/vacancy/');
+
+    const data = await response.json();
+
+    console.log(data);
+
+    return ({
+        ocupadas: data.ocupadas
+    });
+}
+
+
+function usePrevisao(intervaloSegundos = 5, minutosPrevisao = 15) {
+    const [dados, setDados] = useState(null);
+
+    useEffect(() => {
+        let mounted = true;
+
+        async function load() {
+            try {
+                const res = await fetch(`http://localhost:3000/api/public/forecast?min=${minutosPrevisao}`);
+                const data = await res.json();
+                if (mounted) setDados(data);
+            } catch (err) {
+                console.error("Erro ao buscar previsão:", err);
+            }
+        }
+
+        load(); // primeira chamada imediata
+        const interval = setInterval(load, intervaloSegundos * 1000);
+
+        return () => {
+            mounted = false;
+            clearInterval(interval);
+        };
+    }, [intervaloSegundos, minutosPrevisao]);
+
+    return dados;
+}
 
 function Vaga({ ocupada, position }) {
     return (
@@ -61,6 +103,7 @@ function Estrada() {
 }
 
 
+
 function ParedeComJanela({ pos = [0, 0, 0], rotY = 0 }) {
     const texture = useLoader(TextureLoader, "src/assets/images/textures/wall.jpg");
 
@@ -82,7 +125,7 @@ function ParedeComPorta({ pos = [0, 0, 0], rotY = 0 }) {
     const meshCSG = useMemo(() => {
         const parede = new Mesh(new BoxGeometry(6, 5, 0.5));
         const porta = new Mesh(new BoxGeometry(1.5, 3, 0.6));
-        porta.position.set(0, -1, 0); 
+        porta.position.set(0, -1, 0);
         porta.updateMatrix();
 
         const result = CSG.subtract(parede, porta);
@@ -146,10 +189,34 @@ function Guarita() {
 }
 
 export default function PrevisaoVagas() {
-    const vagas = useMemo(() => Array.from({ length: 150 }, (_, i) => ({
-        id: i + 1,
-        ocupada: Math.random() > 0.7,
-    })), []);
+
+    const [quantVagasOcupadas, setQuantVagasOcupadas] = useState(0);
+    const TOTAL = 150;
+
+    useEffect(() => {
+        let mounted = true;
+        async function load() {
+            try {
+                const res = await CheckVagas();
+                if (!mounted) return;
+                setQuantVagasOcupadas(Number(res?.ocupadas ?? 0));
+            } catch (err) {
+                console.error("Erro ao buscar vagas:", err);
+                if (mounted) setQuantVagasOcupadas(0);
+            }
+        }
+        load();
+        const interval = setInterval(load, 5000);
+        return () => { mounted = false; clearInterval(interval); };
+    }, []);
+
+    const vagas = useMemo(() => {
+        const count = quantVagasOcupadas ?? 0;
+        return Array.from({ length: TOTAL }, (_, i) => ({
+            id: i + 1,
+            ocupada: i < count,
+        }))
+    }, [quantVagasOcupadas]);
 
     const colunas = 15;
     const larguraEstacionamento = colunas * 3;
@@ -159,32 +226,69 @@ export default function PrevisaoVagas() {
     const vagasOcupadas = vagas.filter(vaga => vaga.ocupada).length;
     const vagasDisponiveis = vagas.length - vagasOcupadas;
 
+    if (quantVagasOcupadas === null) return <div>Carregando vagas...</div>;
+
+    const previsao = usePrevisao(5, 15);
+
+
     return (
-        <div style={{ position: "relative", width: "100vw", height: "100vh" }}>
-            <div style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                padding: "10px",
-                backgroundColor: "rgba(0,0,0,0.7)",
-                color: "white",
-                textAlign: "center",
-                zIndex: 10,
-                display: "flex",
-                justifyContent: "space-around",
-                alignItems: "center"
-            }}>
-                <h1>Estacionamento</h1>
-                <div>
-                    <p>Total de Vagas: {vagas.length}</p>
-                    <p>Vagas Ocupadas: <span style={{ color: "red", fontWeight: "bold" }}>{vagasOcupadas}</span></p>
-                    <p>Vagas Disponíveis: <span style={{ color: "green", fontWeight: "bold" }}>{vagasDisponiveis}</span></p>
+        <div className="position-relative vw-100 vh-100">
+            <div
+                className="position-absolute bottom-0 left-0 p-3 text-light text-center container-fluid"
+                style={{
+                    backgroundColor: "rgba(0,0,0,0.85)",
+                    zIndex: 10
+                }}
+            >
+                <div className="row align-items-center">
+
+                    <div className="col-md-4 mb-3 mb-md-0 text-md-start text-center">
+                        <img
+                            className="img-fluid mb-2"
+                            style={{
+                                maxWidth: "150px",
+                                filter: "brightness(0) grayscale(100%) invert(1)"
+                            }}
+                            src="src/assets/images/LogoVertical.png"
+                        />
+                        <h1 className="h4">Estacionamento</h1>
+                    </div>
+
+                    <div className="col-md-8">
+                        <div className="row text-center">
+                            <div className="col-4">
+                                <h6>Total de Vagas</h6>
+                                <span className="fw-bold">{vagas.length}</span>
+                            </div>
+                            <div className="col-4">
+                                <h6>Ocupadas</h6>
+                                <span className="fw-bold text-danger">{vagasOcupadas}</span>
+                            </div>
+                            <div className="col-4">
+                                <h6>Disponíveis</h6>
+                                <span className="fw-bold text-success">{vagasDisponiveis}</span>
+                            </div>
+                        </div>
+
+                        {previsao && (
+                            <div className="row text-center mt-3">
+                                <div className="col-4">
+                                    <h6>Tempo Médio Permanência</h6>
+                                    <span className="fw-bold">{Math.round(previsao.tempoMedio)} min</span>
+                                </div>
+                                <div className="col-4"></div>
+                                <div className="col-4">
+                                    <h6>Prev. {previsao.em} min</h6>
+                                    <span className="fw-bold text-success">{previsao.disponiveisPrevistos}</span>
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 
             <Canvas
-                camera={{ position: [0, 80, 80], fov: 50 }}
+                camera={{ position: [larguraEstacionamento / 2, 100, -60], fov: 50 }}
                 style={{ width: "100%", height: "100%", display: "block" }}
             >
                 <color attach="background" args={["#fff"]} />
@@ -269,7 +373,7 @@ export default function PrevisaoVagas() {
                 </mesh>
 
                 {/* Controles de câmera */}
-                <OrbitControls />
+                <OrbitControls target={[larguraEstacionamento / 2, 0, 0]} enablePan={false} />
             </Canvas>
         </div>
     );
