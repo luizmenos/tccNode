@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from "react";
 import html2canvas from "html2canvas";
 import LeitorQrcode from "../components/LeitorQrcode";
 import CameraPlaca from "../components/CameraPlaca";
+import EntradasRecentes from "../components/EntradasRecentes";
 
 export default function Painel() {
   const [placa, setPlaca] = useState('');
@@ -23,6 +24,8 @@ export default function Painel() {
   const cameraPlacaRef = useRef(null);
 
   const [autoSubmit, setAutoSubmit] = useState(false);
+
+  const [tableData, setTableData] = useState([]);
 
   useEffect(() => {
     if (autoSubmit && formEntradaRef.current) {
@@ -108,6 +111,7 @@ export default function Painel() {
     setYoloAtivo(true);
     setPlaca("");
     setTipoVeiculo("");
+    fetchData();
   };
 
   const handleAutoSubmit = () => {
@@ -187,7 +191,7 @@ export default function Painel() {
     <p>Placa: <b>${placa}</b></p>
     <p>Valor: <b>R$ ${(valor / 100).toFixed(2)}</b></p>
     <select id="metodoPagamento" class="swal2-select">
-      <option hidden>Selecione</option>
+      <option value="" hidden>Selecione</option>
       <option value="dinheiro">Dinheiro</option>
       <option value="cartao">Cartão</option>
       <option value="pix">PIX</option>
@@ -219,6 +223,12 @@ export default function Painel() {
         },
         preConfirm: () => {
           const metodo = Swal.getPopup().querySelector('#metodoPagamento').value;
+
+          if (metodo === '') {
+            Swal.showValidationMessage('Método de pagamento inválido');
+            return false;
+          }
+
           if (metodo === 'dinheiro') {
             const pago = Math.round(parseFloat(Swal.getPopup().querySelector('#valorPago').value) * 100);
             if (isNaN(pago) || pago < valor) {
@@ -238,7 +248,7 @@ export default function Painel() {
     <p>Valor: <b>R$ ${(valor / 100).toFixed(2)}</b></p>
     <p>Créditos disponíveis: <b>R$ ${(creditos / 100).toFixed(2)}</b></p>
     <select id="metodoPagamento2" class="swal2-select">
-      <option hidden>Selecione</option>
+      <option value="" hidden>Selecione</option>
       <option value="creditos">Créditos</option>
       <option value="dinheiro">Dinheiro</option>
       <option value="cartao">Cartão</option>
@@ -273,6 +283,11 @@ export default function Painel() {
         preConfirm: async () => {
           const metodo = Swal.getPopup().querySelector('#metodoPagamento2').value;
 
+          if (metodo === '') {
+            Swal.showValidationMessage('Método de pagamento inválido');
+            return false;
+          }
+
           if (metodo === 'creditos') {
             if (creditos >= valor) {
 
@@ -298,7 +313,7 @@ export default function Painel() {
                 html: `
         <p>Faltam: <b>R$ ${(restante / 100).toFixed(2)}</b></p>
         <select id="metodoOutro" class="swal2-select">
-          <option hidden>Selecione</option>
+          <option value="" hidden>Selecione</option>
           <option value="dinheiro">Dinheiro</option>
           <option value="cartao">Cartão</option>
           <option value="pix">PIX</option>
@@ -332,6 +347,12 @@ export default function Painel() {
 
                 preConfirm: () => {
                   const metodo = Swal.getPopup().querySelector('#metodoOutro').value;
+
+                  if (metodo === '') {
+                    Swal.showValidationMessage('Método de pagamento inválido');
+                    return false;
+                  }
+
                   if (metodo === 'dinheiro') {
                     const pago = Math.round(parseFloat(Swal.getPopup().querySelector('#valorPagoOutro').value) * 100);
                     if (isNaN(pago) || pago < restante) {
@@ -377,8 +398,6 @@ export default function Painel() {
     if (resultSaida.isConfirmed) {
       const { metodo, pago, troco, creditosUsados, restante, image } = resultSaida.value;
 
-      console.log(image);
-
       await fetch(`http://localhost:3000/api/plate/updateExit/${idSaida}`, {
         method: "PUT",
         credentials: 'include',
@@ -403,7 +422,11 @@ export default function Painel() {
           })
         });
       }
+
+      Swal.fire('', 'Saída Registrada', 'success');
     }
+
+
 
     setYoloAtivoSaida(true);
     setQrCode("");
@@ -425,6 +448,28 @@ export default function Painel() {
     setYoloAtivoSaida(false);
   };
 
+
+  async function fetchData() {
+    const url = "http://localhost:3000/api/plate/getEntries";
+
+    const res = await fetch(
+      `${url}`,
+      { credentials: "include" }
+    );
+
+    const data = await res.json();
+
+
+    const tableRows = data.entryRow.map((entry) => ({
+      ...entry,
+    }));
+
+    setTableData(tableRows);
+  }
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   return (
     <main className="bg-light-subtle">
@@ -552,6 +597,9 @@ export default function Painel() {
                     </div>
                   </div>
                   */ }
+                </div>
+                <div className="row mt-3">
+                  <EntradasRecentes tableData={tableData} />
                 </div>
               </div>
 

@@ -59,7 +59,16 @@ export default function Relatorios() {
     const [chartPorDia, setChartPorDia] = useState({});
 
 
-    console.log(currentDateFilter);
+    /**
+     * 
+     * CHARTS SAÍDAS 
+     * 
+     */
+
+    const [chartValores, setChartValores] = useState({});
+    const [chartValorTotal, setChartValorTotal] = useState({});
+    const [chartQuantidade, setChartQuantidade] = useState({});
+
 
 
     useEffect(() => {
@@ -132,74 +141,122 @@ export default function Relatorios() {
                 default:
                 case "entradas":
                     setTableDataEntradas(tableRows);
+
+                    const categorias = {};
+                    data.reportRow.forEach(r => {
+                        categorias[r.categoria] = (categorias[r.categoria] || 0) + 1;
+                    });
+
+                    setChartCategoria({
+                        labels: Object.keys(categorias),
+                        datasets: [
+                            {
+                                label: "Veículos por Categoria",
+                                data: Object.values(categorias),
+                                backgroundColor: ["#36A2EB", "#FF6384"],
+                            },
+                        ],
+                    });
+
+                    const saidas = { Sim: 0, Não: 0 };
+
+                    data.reportRow.forEach(r => {
+                        saidas[r.realizou_saida] = (saidas[r.realizou_saida] || 0) + 1;
+                    });
+
+                    const labelsMap = {
+                        "Não": "Veículo realizou saída",
+                        "Sim": "Veículo permanece no estacionamento"
+                    };
+
+                    setChartSaidas({
+                        labels: Object.keys(saidas).map(k => labelsMap[k]),
+                        datasets: [
+                            {
+                                label: "Movimentação de Veículos",
+                                data: Object.values(saidas),
+                                backgroundColor: ["#dc3545", "#28a745"],
+                            },
+                        ],
+                    });
+
+                    const porDia = {};
+                    data.reportRow.forEach(r => {
+                        const dia = r.data_hora.slice(0, 11);
+                        porDia[dia] = (porDia[dia] || 0) + 1;
+                    });
+
+                    setChartPorDia({
+                        labels: Object.keys(porDia),
+                        datasets: [
+                            {
+                                label: "Veículos por Dia",
+                                data: Object.values(porDia),
+                                borderColor: "rgba(75, 192, 192, 1)",
+                                backgroundColor: "rgba(75, 192, 192, 0.2)",
+                                tension: 0.3,
+                                fill: true
+                            },
+                        ],
+                    });
+
                     break;
                 case "saidas":
                     setTableDataSaidas(tableRows);
+
+                    const porDiaSaida = {};
+                    data.reportRow.forEach(r => {
+
+                        const dia = r.horario_saida.slice(0, 11);
+                        const valor = parseFloat(r.valor_total.replace("R$ ", "").replace(",", "."));
+                        porDiaSaida[dia] = (porDiaSaida[dia] || 0) + valor;
+                    });
+
+                    setChartValores({
+                        labels: Object.keys(porDiaSaida),
+                        datasets: [
+                            {
+                                label: "Valor arrecadado por dia (R$)",
+                                data: Object.values(porDiaSaida),
+                                borderColor: "rgba(75, 192, 192, 1)",
+                                backgroundColor: "rgba(75, 192, 192, 0.2)",
+                                tension: 0.3,
+                                fill: true,
+                            },
+                        ],
+                    });
+
+                    const totalPeriodo = data.reportRow.reduce((acc, r) => {
+                        const valor = parseFloat(r.valor_total.replace("R$ ", "").replace(",", "."));
+                        return acc + valor;
+                    }, 0);
+
+                    setChartValorTotal(totalPeriodo);
+
+                    const formas = {};
+
+                    data.reportRow.forEach(r => {
+                        const fp = r.metodo_pagamento || "Outros";
+                        formas[fp] = (formas[fp] || 0) + 1;
+                    });
+
+                    setChartQuantidade({
+                        labels: Object.keys(formas),
+                        datasets: [
+                            {
+                                label: "Formas de pagamento",
+                                data: Object.values(formas),
+                                backgroundColor: ["#77dd77", "#FF6384", "#FFCE56", "#4BC0C0"],
+                            },
+                        ],
+                    });
+
                     break;
                 case "clientes":
                     setTableDataClientes(tableRows);
                     break;
 
             }
-
-
-            const categorias = {};
-            data.reportRow.forEach(r => {
-                categorias[r.categoria] = (categorias[r.categoria] || 0) + 1;
-            });
-
-            setChartCategoria({
-                labels: Object.keys(categorias),
-                datasets: [
-                    {
-                        label: "Clientes por Categoria",
-                        data: Object.values(categorias),
-                        backgroundColor: ["#36A2EB", "#FF6384", "#FFCE56", "#4BC0C0"],
-                    },
-                ],
-            });
-
-            const saidas = { Sim: 0, Não: 0 };
-
-            data.reportRow.forEach(r => {
-                saidas[r.realizou_saida] = (saidas[r.realizou_saida] || 0) + 1;
-            });
-
-            const labelsMap = {
-                "Não": "Cliente realizou saída",
-                "Sim": "Cliente permanece no estacionamento"
-            };
-
-            setChartSaidas({
-                labels: Object.keys(saidas).map(k => labelsMap[k]),
-                datasets: [
-                    {
-                        label: "Movimentação de Clientes",
-                        data: Object.values(saidas),
-                        backgroundColor: ["#dc3545", "#28a745"],
-                    },
-                ],
-            });
-
-            const porDia = {};
-            data.reportRow.forEach(r => {
-                const dia = new Date(r.data_hora).toLocaleDateString("pt-BR");
-                porDia[dia] = (porDia[dia] || 0) + 1;
-            });
-
-            setChartPorDia({
-                labels: Object.keys(porDia),
-                datasets: [
-                    {
-                        label: "Clientes por Dia",
-                        data: Object.values(porDia),
-                        borderColor: "rgba(75, 192, 192, 1)",
-                        backgroundColor: "rgba(75, 192, 192, 0.2)",
-                        tension: 0.3,
-                        fill: true
-                    },
-                ],
-            });
         } catch (err) {
             console.error("Erro ao buscar dados:", err);
         }
@@ -273,48 +330,66 @@ export default function Relatorios() {
                                                 <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} />
                                             </Tab>
                                             <Tab eventKey="saidas" title="Saídas">
-                                                <h5 className="mt-3">Filtrar por Período:</h5>
-                                                <FiltroBotoes
-                                                    filters={periodFilters}
-                                                    currentActiveFilter={currentFilter}
-                                                    onFilterChange={setCurrentFilter}
-                                                />
-                                                <h5 className="mt-3">Filtrar por Período do Dia:</h5>
-                                                <FiltroBotoes
-                                                    filters={dayPeriodFilters}
-                                                    currentActiveFilter={currentPeriodoDiaFilter}
-                                                    onFilterChange={setCurrentPeriodoDiaFilter}
-                                                />
-                                                <hr />
-                                                <FiltroData
-                                                    currentDateFilter={currentDateFilter}
-                                                    setCurrentDateFilter={setCurrentDateFilter}
-                                                    agora={localISOTime}
-                                                />
-                                                <hr></hr>
+                                                <div className="row">
+                                                    <div className="col-md-4">
+                                                        <h5 className="mt-3">Data:</h5>
+                                                        <FiltroData
+                                                            currentDateFilter={currentDateFilter}
+                                                            setCurrentDateFilter={setCurrentDateFilter}
+                                                            agora={localISOTime}
+                                                        />
+                                                    </div>
+                                                    <div className="col-md-4">
+                                                        <h5 className="mt-3">Filtrar por Período:</h5>
+                                                        <FiltroBotoes
+                                                            filters={periodFilters}
+                                                            currentActiveFilter={currentFilter}
+                                                            onFilterChange={setCurrentFilter}
+                                                        />
+                                                    </div>
+                                                    <div className="col-md-4">
+                                                        <h5 className="mt-3">Filtrar por Período do Dia:</h5>
+                                                        <FiltroBotoes
+                                                            filters={dayPeriodFilters}
+                                                            currentActiveFilter={currentPeriodoDiaFilter}
+                                                            onFilterChange={setCurrentPeriodoDiaFilter}
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <hr className="my-4" />
                                                 <TabelaRelatorios tableData={tableDataSaidas} columns={columnsSaidas} />
-                                                {/* <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} /> */}
+                                                <Graficos firstChart={chartValores} secondChart={chartQuantidade} valorTotalSaida={chartValorTotal} />
                                             </Tab>
                                             <Tab eventKey="clientes" title="Clientes">
-                                                <h5 className="mt-3">Filtrar por Período:</h5>
-                                                <FiltroBotoes
-                                                    filters={periodFilters}
-                                                    currentActiveFilter={currentFilter}
-                                                    onFilterChange={setCurrentFilter}
-                                                />
-                                                <h5 className="mt-3">Filtrar por Período do Dia:</h5>
-                                                <FiltroBotoes
-                                                    filters={dayPeriodFilters}
-                                                    currentActiveFilter={currentPeriodoDiaFilter}
-                                                    onFilterChange={setCurrentPeriodoDiaFilter}
-                                                />
-                                                <hr />
-                                                <FiltroData
-                                                    currentDateFilter={currentDateFilter}
-                                                    setCurrentDateFilter={setCurrentDateFilter}
-                                                    agora={localISOTime}
-                                                />
-                                                <hr></hr>
+                                                <div className="row">
+                                                    <div className="col-md-4">
+                                                        <h5 className="mt-3">Data:</h5>
+                                                        <FiltroData
+                                                            currentDateFilter={currentDateFilter}
+                                                            setCurrentDateFilter={setCurrentDateFilter}
+                                                            agora={localISOTime}
+                                                        />
+                                                    </div>
+                                                    <div className="col-md-4">
+                                                        <h5 className="mt-3">Filtrar por Período:</h5>
+                                                        <FiltroBotoes
+                                                            filters={periodFilters}
+                                                            currentActiveFilter={currentFilter}
+                                                            onFilterChange={setCurrentFilter}
+                                                        />
+                                                    </div>
+                                                    <div className="col-md-4">
+                                                        <h5 className="mt-3">Filtrar por Período do Dia:</h5>
+                                                        <FiltroBotoes
+                                                            filters={dayPeriodFilters}
+                                                            currentActiveFilter={currentPeriodoDiaFilter}
+                                                            onFilterChange={setCurrentPeriodoDiaFilter}
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <hr className="my-4" />
 
                                                 {/* <TabelaRelatorios tableData={tableDataClientes} columns={columnsClientes} /> */}
                                                 {/* <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} /> */}

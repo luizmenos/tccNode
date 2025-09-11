@@ -20,25 +20,36 @@ export function formatarData(data) {
         `${pad(data.getUTCHours())}:${pad(data.getUTCMinutes())}:${pad(data.getUTCSeconds())}`;
 }
 
-export function calcularPrecoEstacionamento(entrada, saida, valorBloco, {
-    minutosPorBloco = 240,   // 4h
-    carenciaMin = 15,         // minutos grátis 
-    minimo = 1,              // MINIMO 1 REAUZES
-    tetoDiario = null        // VALOR MAXIMO POR DIA. N QUERO
-} = {}) {
+export function calcularPrecoEstacionamento(
+    entrada,
+    saida,
+    valorBloco,
+    {
+        minutosPorBloco = 240,   // 4h
+        carenciaMin = 15,        // minutos grátis
+        minimo = 1,              // mínimo em reais
+        tetoDiario = null        // valor máximo por dia
+    } = {}
+) {
     const tEntrada = new Date(entrada).getTime();
     const tSaida = new Date(saida).getTime();
 
     if (isNaN(tEntrada) || isNaN(tSaida) || tSaida <= tEntrada) return 0;
 
     const totalMin = Math.round((tSaida - tEntrada) / 60000);
-    if (totalMin <= carenciaMin) {
-        return 0;
-    }
+    if (totalMin <= carenciaMin) return 0;
 
     const diffMin = totalMin - carenciaMin;
 
-    let preco = (valorBloco / minutosPorBloco) * diffMin;
+    // blocos cheios
+    const blocosCompletos = Math.floor(diffMin / minutosPorBloco);
+    // sobra do último bloco
+    const resto = diffMin % minutosPorBloco;
+
+    // cada bloco cheio cobra o valor máximo
+    let preco = blocosCompletos * valorBloco;
+    // no último bloco cobra proporcional até o teto
+    preco += Math.min((valorBloco / minutosPorBloco) * resto, valorBloco);
 
     // aplica mínimo e teto diário
     if (minimo) preco = Math.max(preco, minimo);

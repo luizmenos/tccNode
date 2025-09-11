@@ -3,6 +3,7 @@ import pool from "../db.js";
 import { v7 as uuidv7 } from 'uuid';
 import fs from "fs";
 import path from "path";
+import format from 'date-format';
 
 export const insertEntry = async (req, res) => {
 
@@ -227,6 +228,36 @@ export const saveImageExit = async (req, res) => {
     } catch (err) {
         console.error("Erro ao salvar imagem:", err);
         res.status(500).json({ message: "Falha ao salvar imagem" });
+    }
+}
+
+export const getRecentEntries = async (req, res) => {
+
+    if (!['o', 'a'].includes(req.session.tipo)) return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+
+    try {
+        const [rows] = await pool.execute(
+            'SELECT entradas.id, placa, categorias.nome, data_hora FROM entradas JOIN categorias ON entradas.categoria = categorias.id WHERE DATE(data_hora) = DATE(NOW())'
+        );
+
+        if (rows.length === 0) {
+            return res.status(404).json({ message: 'Entradas não encontradas' });
+        }
+
+        console.log(rows);
+
+        const formattedRows = rows.map(row => ({
+            ...row,
+            data_ptbr: format.asString('dd/MM/yyyy hh:mm:ss', new Date(row.data_hora.getTime() + 3 * 60 * 60 * 1000)) // MEU DEUS COMO EU ODEIO UTC 
+        }));
+
+        return res.status(200).json({
+            entryRow: formattedRows
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Erro interno no servidor' });
     }
 }
 
