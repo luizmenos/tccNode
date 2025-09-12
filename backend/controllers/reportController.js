@@ -145,6 +145,3 @@ export const getExitReport = async (req, res) => {
     }
 }
 
-export const getClientReport = async (req, res) => {
-    return;
-}

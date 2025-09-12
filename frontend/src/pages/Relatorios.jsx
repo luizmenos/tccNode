@@ -21,6 +21,12 @@ export default function Relatorios() {
     const [currentDateFilter, setCurrentDateFilter] = useState(localISOTime);
     const [currentPeriodoDiaFilter, setCurrentPeriodoDiaFilter] = useState(null);
 
+    /**
+      * 
+      * ENTRADAS
+      * 
+      */
+
     const [tableDataEntradas, setTableDataEntradas] = useState([]);
     const [columnsEntradas, setColumnsEntradas] = useState([
         { title: 'ID', data: 'id' },
@@ -31,6 +37,16 @@ export default function Relatorios() {
         { title: 'Responsável pela Entrada', data: 'responsavel_entrada' }
     ]);
 
+    const [chartCategorias, setChartCategoria] = useState({});
+    const [chartSaidas, setChartSaidas] = useState({});
+    const [chartPorDia, setChartPorDia] = useState({});
+
+    /**
+      * 
+      * SAÍDAS
+      * 
+      */
+
     const [tableDataSaidas, setTableDataSaidas] = useState([]);
     const [columnsSaidas, setColumnsSaidas] = useState([
         { title: 'ID', data: 'id' },
@@ -40,36 +56,28 @@ export default function Relatorios() {
         { title: 'Método de Pagamento', data: 'metodo_pagamento' }
     ]);
 
-    /**
-     * 
-     * CLIENTES AINDA PRECISA DE AJUSTES 
-     * 
-     */
-
-    const [tableDataClientes, setTableDataClientes] = useState([]);
-    const [columnsClientes, setColumnsClientes] = useState([
-        { title: 'ID', data: 'id' },
-        { title: 'Placa', data: 'placa' },
-        { title: 'Data e Horário', data: 'data_hora' },
-        { title: 'Responsável pela Entrada', data: 'responsavel_entrada' }
-    ]);
-
-    const [chartCategorias, setChartCategoria] = useState({});
-    const [chartSaidas, setChartSaidas] = useState({});
-    const [chartPorDia, setChartPorDia] = useState({});
-
-
-    /**
-     * 
-     * CHARTS SAÍDAS 
-     * 
-     */
-
     const [chartValores, setChartValores] = useState({});
     const [chartValorTotal, setChartValorTotal] = useState({});
     const [chartQuantidade, setChartQuantidade] = useState({});
 
+    /**
+     * 
+     * CLIENTES
+     * 
+     */
 
+    // const [tableDataClientes, setTableDataClientes] = useState([]);
+    // const [columnsClientes, setColumnsClientes] = useState([
+    //     { title: 'ID', data: 'id' },
+    //     { title: 'Nome', data: 'nome' },
+    //     { title: 'Créditos', data: 'creditos_totais' },
+    //     { title: 'Veículos Vinculados', data: 'placas_vinculadas' },
+    //     { title: 'Cliente Desde', data: 'data_hora_criado' }
+    // ]);
+
+    // const [totalCreditos, setTotalCreditos] = useState('');
+    // const [totalClientes, setTotalClientes] = useState(0);
+    // const [totalPlacas, setTotalPlacas] = useState(0);
 
     useEffect(() => {
         const periodo = currentDateFilter ? new Date(currentDateFilter) : new Date();
@@ -109,10 +117,10 @@ export default function Relatorios() {
 
                 break;
 
-            case "clientes":
-                url = 'http://localhost:3000/api/report/client';
+            // case "clientes":
+            //     url = 'http://localhost:3000/api/report/client';
 
-                break;
+            //     break;
         }
 
         try {
@@ -246,15 +254,23 @@ export default function Relatorios() {
                             {
                                 label: "Formas de pagamento",
                                 data: Object.values(formas),
-                                backgroundColor: ["#77dd77", "#FF6384", "#FFCE56", "#4BC0C0"],
+                                backgroundColor: [
+                                    "#77dd77",
+                                    "#FF6384",
+                                    "#FFCE56",
+                                    "#4BC0C0",
+                                    "#9966FF",
+                                    "#FF9F40",
+                                    "#36A2EB"
+                                ]
                             },
                         ],
                     });
 
                     break;
-                case "clientes":
-                    setTableDataClientes(tableRows);
-                    break;
+                // case "clientes":
+                //     setTableDataClientes(tableRows);
+                //     break;
 
             }
         } catch (err) {
@@ -361,7 +377,7 @@ export default function Relatorios() {
                                                 <TabelaRelatorios tableData={tableDataSaidas} columns={columnsSaidas} />
                                                 <Graficos firstChart={chartValores} secondChart={chartQuantidade} valorTotalSaida={chartValorTotal} />
                                             </Tab>
-                                            <Tab eventKey="clientes" title="Clientes">
+                                            {/* <Tab eventKey="clientes" title="Clientes">
                                                 <div className="row">
                                                     <div className="col-md-4">
                                                         <h5 className="mt-3">Data:</h5>
@@ -391,9 +407,9 @@ export default function Relatorios() {
 
                                                 <hr className="my-4" />
 
-                                                {/* <TabelaRelatorios tableData={tableDataClientes} columns={columnsClientes} /> */}
-                                                {/* <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} /> */}
-                                            </Tab>
+                                                <TabelaRelatorios tableData={tableDataClientes} columns={columnsClientes} />
+                                                <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} />
+                                            </Tab> */}
                                         </Tabs>
 
 
