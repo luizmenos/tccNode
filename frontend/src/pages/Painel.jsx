@@ -201,6 +201,8 @@ export default function Painel() {
       <p id="troco"></p>
     </div>
   `,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
         didOpen: () => {
           const metodoPagamento = Swal.getPopup().querySelector('#metodoPagamento');
           const dinheiroDiv = Swal.getPopup().querySelector('#dinheiroDiv');
@@ -259,6 +261,8 @@ export default function Painel() {
       <p id="troco2"></p>
     </div>
   `,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
         didOpen: () => {
           const metodoPagamento = Swal.getPopup().querySelector('#metodoPagamento2');
           const dinheiroDiv = Swal.getPopup().querySelector('#dinheiroDiv2');
@@ -324,6 +328,8 @@ export default function Painel() {
           <p id="trocoOutro"></p>
         </div>
       `,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
                 didOpen: () => {
                   const metodoOutro = Swal.getPopup().querySelector('#metodoOutro');
                   const divOutro = Swal.getPopup().querySelector('#dinheiroOutroDiv');
@@ -425,8 +431,6 @@ export default function Painel() {
 
       Swal.fire('', 'Saída Registrada', 'success');
     }
-
-
 
     setYoloAtivoSaida(true);
     setQrCode("");

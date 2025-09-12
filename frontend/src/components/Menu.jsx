@@ -43,7 +43,7 @@ function Menu() {
                                 : 'nav-link link-dark'
                         } aria-current="page">
                             <i className="bi bi-house-door fs-6 me-2"></i>
-                            <span>Home</span>
+                            <span>Painel</span>
                         </Link>
                     </li>
                     <li className="nav-item">
@@ -58,7 +58,7 @@ function Menu() {
                             </span>
                         </Link>
                     </li>
-                    <li className="nav-item">
+                    {/* <li className="nav-item">
 
                         <Link to="#" className={
                             location.pathname === '/seiLa' || location.pathname === '/app/seiLa'
@@ -70,7 +70,7 @@ function Menu() {
                                 Orders
                             </span>
                         </Link>
-                    </li>
+                    </li> */}
                     {
                         ['a', 'f'].includes(user.tipo) && (
                             <li className="nav-item">

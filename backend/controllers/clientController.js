@@ -1,4 +1,5 @@
 import pool from "../db.js";
+import { formatarData } from "./utils.js";
 
 
 export const getAllClients = async (req, res) => {
@@ -16,7 +17,7 @@ export const getAllClients = async (req, res) => {
         const formattedRows = rows.map(row => ({
             ...row,
             creditos: 'R$ ' + (row.creditos / 100).toFixed(2).replace('.', ','),
-            data_atualizado: new Date(row.data_hora_alteracao).toLocaleString('pt-BR'),
+            data_atualizado: formatarData(row.data_hora_alteracao),
         }));
 
         return res.status(200).json({

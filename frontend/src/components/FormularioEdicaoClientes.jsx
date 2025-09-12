@@ -145,11 +145,11 @@ const FormularioEdicao = ({ dadosIniciais, onChange }) => {
 
                                 <select
                                     className="form-select"
-                                    value={item.categoria}
+                                    value={item.id_categoria}
                                     onChange={(e) => handleCategoriaChange(index, e.target.value)}
                                     required
                                 >
-                                    <option hidden>Selecione categoria</option>
+                                    <option value='' hidden>Selecione categoria</option>
                                     {categories.map((cat) => (
                                         <option key={cat.id} value={cat.id}>
                                             {cat.nome.charAt(0).toUpperCase() + cat.nome.slice(1)}
@@ -177,8 +177,8 @@ const FormularioEdicao = ({ dadosIniciais, onChange }) => {
                         </button>
                     </div>
                 </div>
-            </form>
-        </div>
+            </form >
+        </div >
     );
 };
 

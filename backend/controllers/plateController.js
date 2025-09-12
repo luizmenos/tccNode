@@ -98,11 +98,11 @@ export const insertExit = async (req, res) => {
             return res.status(404).json({ message: 'O veículo informado não possui entrada no sistema.' });
         }
 
-        const entrada = formatarData(rowEntrada[0].data_hora);
-        const saida = getDataHoraAtual();
+        const entrada = rowEntrada[0].data_hora;
+        const saida = new Date();
+        saida.setHours(saida.getHours() - 3);
         const valorCategoria = rowEntrada[0].valor / 100;
         const placa = rowEntrada[0].placa;
-
 
         const preco = calcularPrecoEstacionamento(
             entrada,

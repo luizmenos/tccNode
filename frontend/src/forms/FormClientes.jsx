@@ -60,11 +60,6 @@ export default function FormClientes() {
 
 
 
-    const handlePlacaChange = (index, value) => {
-        const novasPlacas = [...formData.placas];
-        novasPlacas[index] = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-        setFormData({ ...formData, placas: novasPlacas });
-    };
 
     const handleCategoriaChange = (index, value) => {
         const novasPlacas = [...formData.placas];
@@ -72,13 +67,24 @@ export default function FormClientes() {
         setFormData({ ...formData, placas: novasPlacas });
     };
 
-    const handleBlur = (valor) => {
-        valor = valor.toUpperCase();
+    const handlePlacaChange = (index, value) => {
+        const novasPlacas = [...formData.placas];
+        novasPlacas[index] = {
+            ...novasPlacas[index],
+            placa: value.toUpperCase().replace(/[^A-Z0-9]/g, ""),
+        };
+        setFormData({ ...formData, placas: novasPlacas });
+    };
 
-        const regexAntiga = /^[A-Z]{3}[0-9]{4}$/;       // AAA1111
+    const handleBlur = (valor) => {
+        if (!valor) return;
+
+        const placa = valor.toUpperCase();
+
+        const regexAntiga = /^[A-Z]{3}[0-9]{4}$/;          // AAA1111
         const regexMercosul = /^[A-Z]{3}[0-9][A-Z][0-9]{2}$/; // AAA1A11
 
-        if (!regexAntiga.test(valor) && !regexMercosul.test(valor)) {
+        if (!regexAntiga.test(placa) && !regexMercosul.test(placa)) {
             Swal.fire({
                 icon: 'warning',
                 html: "Placa inválida<br> Deve seguir os padrões: <br> <strong>AAA1234</strong> ou <strong>AAA1A11</strong>"
@@ -126,6 +132,26 @@ export default function FormClientes() {
         if (formData.placas.length == 0) {
             Swal.fire("", "É necessário vincular pelo menos 1 placa ao cliente", "warning");
             return;
+        } else {
+
+            const regexAntiga = /^[A-Z]{3}[0-9]{4}$/;
+            const regexMercosul = /^[A-Z]{3}[0-9][A-Z][0-9]{2}$/;
+            for (const element of formData.placas) {
+                if (!regexAntiga.test(element.placa.toUpperCase()) && !regexMercosul.test(element.placa.toUpperCase())) {
+                    Swal.fire({
+                        icon: 'warning',
+                        html: "Placa inválida<br> Deve seguir os padrões: <br> <strong>AAA1234</strong> ou <strong>AAA1A11</strong>"
+                    });
+                    return;
+                }
+                if (element.categoria === '') {
+                    Swal.fire({
+                        icon: 'warning',
+                        html: "Categoria de Veículo inválida"
+                    });
+                    return;
+                }
+            }
         }
 
 
@@ -158,7 +184,7 @@ export default function FormClientes() {
                     if (responsePlates.ok) {
                         Swal.fire("Sucesso", "Registro inserido com sucesso", "success").then(
                             () => {
-                                navigate("/app/clientes");
+                                navigate("../app/clientes");
                             }
                         );
                     } else {
@@ -181,7 +207,7 @@ export default function FormClientes() {
 
 
     const retornar = () => {
-        navigate('app/clientes');
+        navigate('../app/clientes');
     }
 
 

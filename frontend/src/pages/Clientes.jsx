@@ -201,10 +201,26 @@ export default function Clientes() {
                                             } : client
                                         )
                                     );
+                                    fetch(`http://localhost:3000/api/client/stats`, {
+                                        credentials: 'include'
+                                    })
+                                        .then(async res => {
 
+                                            if (!res.ok) {
+                                                const err = await res.json();
+                                                return await Promise.reject(err);
+                                            }
+                                            return res.json();
+                                        })
+                                        .then(data => {
+                                            // console.log(data);
+                                            setQuantClientes(data.clientsCount.quantClientes);
+                                            setQuantCreditos(data.creditsAmount.quantCreditos);
+                                            setQuantPlacasVinculadas(data.platesCount.quantPlacas);
+                                        });
 
                                 } else {
-                                    
+
                                 }
                             });
                     }
@@ -299,7 +315,7 @@ export default function Clientes() {
                                     </div>
                                     <div className="row mb-3">
                                         <div className="col-md-12 text-end">
-                                            <Link to="/app/adicionarClientes" className="btn btn-primary"><i className="bi bi-person-add"></i> Adicionar Usuários</Link>
+                                            <Link to="/app/adicionarClientes" className="btn btn-primary"><i className="bi bi-person-add"></i> Adicionar Clientes</Link>
                                         </div>
                                     </div>
                                     <div className="row">

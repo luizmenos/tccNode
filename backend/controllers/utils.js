@@ -28,7 +28,7 @@ export function calcularPrecoEstacionamento(
         minutosPorBloco = 240,   // 4h
         carenciaMin = 15,        // minutos grátis
         minimo = 1,              // mínimo em reais
-        tetoDiario = null        // valor máximo por dia
+        tetoDiario = 50        // valor máximo por dia
     } = {}
 ) {
     const tEntrada = new Date(entrada).getTime();
@@ -41,15 +41,15 @@ export function calcularPrecoEstacionamento(
 
     const diffMin = totalMin - carenciaMin;
 
-    // blocos cheios
     const blocosCompletos = Math.floor(diffMin / minutosPorBloco);
-    // sobra do último bloco
+
     const resto = diffMin % minutosPorBloco;
 
-    // cada bloco cheio cobra o valor máximo
     let preco = blocosCompletos * valorBloco;
-    // no último bloco cobra proporcional até o teto
+
     preco += Math.min((valorBloco / minutosPorBloco) * resto, valorBloco);
+
+  
 
     // aplica mínimo e teto diário
     if (minimo) preco = Math.max(preco, minimo);
