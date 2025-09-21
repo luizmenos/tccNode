@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 28/08/2025 às 22:15
+-- Tempo de geração: 21/09/2025 às 14:32
 -- Versão do servidor: 9.4.0
 -- Versão do PHP: 8.2.4
 
@@ -49,7 +49,7 @@ INSERT INTO `categorias` (`id`, `nome`, `valor`) VALUES
 
 CREATE TABLE `clientes` (
   `id` int NOT NULL,
-  `cpf` varchar(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `cpf` varchar(15) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `nome` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `creditos` int NOT NULL COMMENT 'Valor em centavios',
   `data_hora_criacao` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -57,6 +57,14 @@ CREATE TABLE `clientes` (
   `responsavel_criacao` int NOT NULL,
   `responsavel_ultima_alteracao` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Despejando dados para a tabela `clientes`
+--
+
+INSERT INTO `clientes` (`id`, `cpf`, `nome`, `creditos`, `data_hora_criacao`, `data_hora_alteracao`, `responsavel_criacao`, `responsavel_ultima_alteracao`) VALUES
+(1, '580.675.350-60', 'Luiz Cliente', 0, '2025-09-12 11:04:17', '2025-09-12 13:20:45', 1, 1),
+(4, '664.706.830-96', 'luiz cliente 2', 5000, '2025-09-12 11:53:34', '2025-09-12 11:53:34', 1, 1);
 
 -- --------------------------------------------------------
 
@@ -79,14 +87,15 @@ CREATE TABLE `entradas` (
 --
 
 INSERT INTO `entradas` (`id`, `placa`, `categoria`, `identificador`, `data_hora`, `ativo`, `responsavel_entrada`) VALUES
-(1, 'ABC1D23', 1, '123456789', '2025-08-21 18:54:04', 'n', 1),
-(2, 'abc1d23', 1, '12d956c2-2577-4fb8-95ef-e5d035848ac3', '2025-08-22 19:41:06', 's', 1),
-(3, 'abc1d22', 1, 'b8d9e281-671f-499d-ab1e-9091a1c9c4bf', '2025-08-22 19:41:44', 's', 1),
-(4, 'abc1d24', 1, '7d1ee194-1dee-4834-85b6-cb29ab066acd', '2025-08-22 19:47:58', 's', 1),
-(5, 'abc1d25', 1, '7ed15ec9-f1fe-4d0a-83a0-aab22b124025', '2025-08-22 19:51:23', 's', 1),
-(6, 'abc1d23', 1, '3771dbb1-faf4-44dc-b141-c4326b4ca88a', '2025-08-25 18:21:00', 's', 1),
-(7, 'abc1d25', 1, 'c3161da9-3870-4e41-b249-dad782548a18', '2025-08-25 18:56:49', 's', 1),
-(8, 'abc1d24', 1, '8e5a97f8-ac63-459e-a047-67bf2e6b3713', '2025-08-25 18:57:30', 'n', 1);
+(17, 'abc1d23', 1, '01993510-5a4f-7452-bfcd-3ee1108a905f', '2025-09-10 19:18:08', 'n', 1),
+(18, 'abc0d39', 1, '01993510-7ec4-74f2-a29a-c8ff2266e3bb', '2025-09-10 19:18:17', 'n', 1),
+(19, 'poo0d88', 1, '01993510-a72a-7697-8ac2-eeaae75a621b', '2025-09-10 19:18:27', 'n', 1),
+(20, 'cal0t32', 1, '01993510-c62e-7552-b0ac-86d7b96e31cc', '2025-09-10 19:18:35', 'n', 1),
+(21, 'abc3d77', 1, '0199388b-128f-77b8-8181-b9e0fe73ae53', '2025-09-11 11:31:02', 'n', 1),
+(22, 'aci0p12', 1, '0199390c-5bb8-7378-a829-21ddce375ecd', '2025-09-11 13:52:15', 'n', 1),
+(23, 'abi3o89', 1, '0199391b-b8cf-72ca-8667-c5048f91926c', '2025-09-11 14:09:02', 'n', 1),
+(24, 'aoi9o32', 1, '0199391c-7643-74bf-834e-4850941dc4e2', '2025-09-11 14:09:50', 'n', 1),
+(25, 'opa0q31', 1, '01993922-684f-726a-bd96-56932fc79521', '2025-09-11 14:16:20', 'n', 1);
 
 -- --------------------------------------------------------
 
@@ -103,6 +112,15 @@ CREATE TABLE `placas` (
   `data_alterado` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `criado_por` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Despejando dados para a tabela `placas`
+--
+
+INSERT INTO `placas` (`id`, `id_cliente`, `id_categoria`, `placa`, `data_criado`, `data_alterado`, `criado_por`) VALUES
+(1, 1, 1, 'ABC1D23', '2025-09-12 11:06:14', '2025-09-12 11:06:14', 1),
+(2, 1, 1, 'OPA0Q31', '2025-09-12 11:06:14', '2025-09-12 11:06:14', 1),
+(5, 4, 1, 'AAA1234', '2025-09-12 11:53:34', '2025-09-12 11:53:34', 1);
 
 -- --------------------------------------------------------
 
@@ -124,13 +142,15 @@ CREATE TABLE `saidas` (
 --
 
 INSERT INTO `saidas` (`id`, `id_entrada`, `horario_saida`, `valor_total`, `forma_pagamento`, `valor_pago`) VALUES
-(4, 1, '2025-08-21 17:19:55', 394, '', 0),
-(10, 8, '2025-08-28 20:05:15', 18971, NULL, 0),
-(11, 8, '2025-08-28 20:06:21', 18975, NULL, 0),
-(12, 8, '2025-08-28 20:08:02', 18983, NULL, 0),
-(13, 8, '2025-08-28 20:08:53', 18983, NULL, 0),
-(14, 8, '2025-08-28 20:10:59', 18992, NULL, 0),
-(15, 8, '2025-08-28 20:15:00', 19012, NULL, 0);
+(24, 17, '2025-09-10 19:29:45', 0, 'Grátis', 0),
+(25, 19, '2025-09-10 19:52:15', 100, 'dinheiro', 100),
+(26, 18, '2025-09-11 11:30:22', 183988, 'pix', 183988),
+(27, 20, '2025-09-11 14:44:33', 184796, NULL, 0),
+(28, 21, '2025-09-11 14:47:55', 8, NULL, 0),
+(29, 22, '2025-09-11 14:51:20', 183, 'cartao', 183),
+(30, 23, '2025-09-11 14:52:38', 121, 'pix', 121),
+(35, 24, '2025-09-11 17:45:55', 838, 'cartao', 838),
+(40, 25, '2025-09-12 13:20:42', 5000, 'creditos+dinheiro', 5000);
 
 -- --------------------------------------------------------
 
@@ -219,25 +239,25 @@ ALTER TABLE `categorias`
 -- AUTO_INCREMENT de tabela `clientes`
 --
 ALTER TABLE `clientes`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de tabela `entradas`
 --
 ALTER TABLE `entradas`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT de tabela `placas`
 --
 ALTER TABLE `placas`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT de tabela `saidas`
 --
 ALTER TABLE `saidas`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
 -- AUTO_INCREMENT de tabela `usuarios`

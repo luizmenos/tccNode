@@ -12,7 +12,25 @@ const CameraPlaca = forwardRef(({ dispararCapturaProp }, ref) => {
 
         async function initCamera() {
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+
+                const devices = await navigator.mediaDevices.enumerateDevices();
+
+                const cameras = devices.filter(device => device.kind === "videoinput");
+
+                console.log("Câmeras disponíveis:", cameras);
+
+                const selectedCamera = cameras.find(c => c.label.includes("Virtual"));
+
+                if (!selectedCamera) {
+                    console.warn("Câmera  não encontrada, usando a padrão");
+                }
+
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: selectedCamera
+                        ? { deviceId: { exact: selectedCamera.deviceId } }
+                        : true
+                });
+
                 if (videoRef.current) {
                     videoRef.current.srcObject = stream;
                 }
@@ -20,8 +38,10 @@ const CameraPlaca = forwardRef(({ dispararCapturaProp }, ref) => {
                 console.error("Erro ao acessar a câmera:", err);
             }
         }
+
         initCamera();
     }, [loading, tokenSaida]);
+
 
     useImperativeHandle(ref, () => ({
         captureImage: () => {

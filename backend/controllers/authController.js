@@ -102,7 +102,7 @@ export const login = async (req, res) => {
 
 
             req.session.save(() => {
-                res.status(200).json({ statSwal: 'success', message: 'Login bem-sucedido', token: crypto.randomUUID() });;
+                res.status(200).json({ tipoUsuario: user.tipo, message: 'Login bem-sucedido', token: crypto.randomUUID() });;
             });
         });
 

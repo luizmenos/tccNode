@@ -7,11 +7,18 @@ function Menu() {
     const { user, isAuthenticated, loading } = useAuth();
 
     useEffect(() => {
-
         if (!loading && !isAuthenticated) {
             navigate('/');
         }
     }, [loading, isAuthenticated, navigate]);
+
+    useEffect(() => {
+        if (!loading && isAuthenticated) {
+            if (user?.tipo === 'f' && location.pathname === '/app/painel') {
+                navigate('/app/clientes', { replace: true });
+            }
+        }
+    }, [loading, isAuthenticated, user, location.pathname, navigate]);
 
 
     if (loading || !isAuthenticated) {
@@ -36,16 +43,18 @@ function Menu() {
                 </Link>
                 <hr />
                 <ul className="nav nav-pills flex-column mb-auto">
-                    <li className="nav-item">
-                        <Link to="/app/painel" className={
-                            location.pathname === '/painel' || location.pathname === '/app/painel'
-                                ? 'nav-link active'
-                                : 'nav-link link-dark'
-                        } aria-current="page">
-                            <i className="bi bi-house-door fs-6 me-2"></i>
-                            <span>Painel</span>
-                        </Link>
-                    </li>
+                    {user?.tipo !== 'f' && (
+                        <li className="nav-item">
+                            <Link to="/app/painel" className={
+                                location.pathname === '/painel' || location.pathname === '/app/painel'
+                                    ? 'nav-link active'
+                                    : 'nav-link link-dark'
+                            } aria-current="page">
+                                <i className="bi bi-house-door fs-6 me-2"></i>
+                                <span>Painel</span>
+                            </Link>
+                        </li>
+                    )}
                     <li className="nav-item">
                         <Link to="/app/relatorios" className={
                             location.pathname === '/relatorios' || location.pathname === '/app/relatorios'

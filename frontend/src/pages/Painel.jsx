@@ -24,6 +24,9 @@ export default function Painel() {
   const cameraPlacaRef = useRef(null);
 
   const [autoSubmit, setAutoSubmit] = useState(false);
+  const [autoSubmitSaida, setAutoSubmitSaida] = useState(false);
+
+  const formSaidaRef = useRef(null);
 
   const [tableData, setTableData] = useState([]);
 
@@ -33,6 +36,13 @@ export default function Painel() {
       setAutoSubmit(false);
     }
   }, [autoSubmit]);
+
+  useEffect(() => {
+    if (autoSubmitSaida && formSaidaRef.current) {
+      formSaidaRef.current.requestSubmit();
+      setAutoSubmitSaida(false);
+    }
+  }, [autoSubmitSaida]);
 
   const formEntradaRef = useRef(null);
 
@@ -114,11 +124,6 @@ export default function Painel() {
     fetchData();
   };
 
-  const handleAutoSubmit = () => {
-    if (formEntradaRef.current) {
-      formEntradaRef.current.submit();
-    }
-  };
 
   const handleSubmitSaida = async (e) => {
     e?.preventDefault();
@@ -530,12 +535,12 @@ export default function Painel() {
                         <div className="container-fluid">
                           <div className="row">
                             <div className="col-md-12 text-center">
-                              <LeitorQrcode onQrcodeDetectado={handleQrcodeDetectado} />
+                              <LeitorQrcode onQrcodeDetectado={handleQrcodeDetectado} shouldSubmit={setAutoSubmitSaida} />
                             </div>
                           </div>
                           <div className="row mt-3">
                             <div className="col-md-12 d-flex justify-content-center">
-                              <form onSubmit={handleSubmitSaida}>
+                              <form onSubmit={handleSubmitSaida} ref={formSaidaRef}>
                                 <input
                                   autoComplete="off"
                                   autoCorrect="off"

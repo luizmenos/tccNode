@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 
-function LeitorQrcode({ onQrcodeDetectado }) {
+function LeitorQrcode({ onQrcodeDetectado, shouldSubmit }) {
     const [imgData, setImgData] = useState("");
     const { tokenSaida, loading } = useAuth();
 
@@ -27,6 +27,7 @@ function LeitorQrcode({ onQrcodeDetectado }) {
                     console.log("Qrcode detectado:", data.qrcode);
                     if (data.qrcode != null && data.qrcode != '') {
                         onQrcodeDetectado(data.qrcode);
+                        shouldSubmit(true);
                         wsQRcode.close();
                     }
                 }
@@ -38,7 +39,7 @@ function LeitorQrcode({ onQrcodeDetectado }) {
         return () => {
             wsQRcode.close();
         };
-    }, [loading, tokenSaida]);
+    }, [loading, tokenSaida, onQrcodeDetectado, shouldSubmit]);
 
 
     if (loading) return <p>Verificando permissões...</p>;
@@ -47,7 +48,7 @@ function LeitorQrcode({ onQrcodeDetectado }) {
     return (
         <>
             {imgData != '' && (
-                <img src={imgData} alt="Detecção" className="img-fluid" style={{ maxHeight: '250px'}}/>
+                <img src={imgData} alt="Detecção" className="img-fluid" style={{ maxHeight: '250px' }} />
             )}
         </>
     );

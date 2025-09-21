@@ -29,7 +29,7 @@ export default function App() {
 
           {/* rotas privadas */}
           <Route element={<PrivateLayout />}>
-            <Route path="/app/painel" element={<Painel />} />
+            <Route path="/app/painel" element={<PainelRedirect />} />
 
             <Route path="/app/usuarios" element={<Usuarios />} />
             <Route path="/app/adicionarUsuarios" element={<FormUsuarios />} />
@@ -66,4 +66,14 @@ function PrivateLayout() {
   if (!isAuthenticated) return <Navigate to="/" />;
 
   return <Outlet />;
+}
+
+function PainelRedirect() {
+  const { user } = useAuth();
+
+  if (user?.tipo === "f") {
+    return <Navigate to="/app/clientes" replace />;
+  }
+
+  return <Painel />;
 }

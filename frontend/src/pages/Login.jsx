@@ -49,7 +49,7 @@ export default function Login() {
             }
 
             // setToken(data)
-            navigate('./app/painel');
+            navigate('/app/painel');
 
         } catch (error) {
             Swal.fire('', `${error.message}`, `warning`);
