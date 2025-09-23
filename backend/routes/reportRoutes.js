@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getEntryReport, getExitReport } from "../controllers/reportController.js";
+import { getEntryReport, getExitReport, getTransactionReport } from "../controllers/reportController.js";
 
 const router = Router();
 
@@ -13,7 +13,7 @@ const router = Router();
 
 router.get("/entry", getEntryReport);
 router.get("/exit", getExitReport);
-// router.get("/client", getClientReport);
+router.get("/transaction", getTransactionReport);
 
 
 export default router;

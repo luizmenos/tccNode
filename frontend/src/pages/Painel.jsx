@@ -150,6 +150,7 @@ export default function Painel() {
     const creditos = dataCredits.creditos || 0;
 
     const cpfCliente = dataCredits.cpf;
+    const idCliente = dataCredits.id;
 
     let resultSaida;
 
@@ -307,6 +308,13 @@ export default function Painel() {
                 body: JSON.stringify({ credits: valor })
               });
 
+              fetch(`http://localhost:3000/api/transaction/`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idCliente: idCliente, valor: valor, tipo: 'd' })
+              });
+
               return { metodo: 'creditos', pago: valor, troco: 0, creditosUsados: valor };
             } else {
               fetch(`http://localhost:3000/api/client/reduceCredits/${cpfCliente}`, {
@@ -315,6 +323,14 @@ export default function Painel() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ credits: creditos })
               });
+
+              fetch(`http://localhost:3000/api/transaction/`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idCliente: idCliente, valor: creditos, tipo: 'd' })
+              });
+
               const restante = valor - creditos
 
               const resultOutro = await Swal.fire({
@@ -608,7 +624,9 @@ export default function Painel() {
                   */ }
                 </div>
                 <div className="row mt-3">
-                  <EntradasRecentes tableData={tableData} />
+                  <div className="col-md-12">
+                    <EntradasRecentes tableData={tableData} />
+                  </div>
                 </div>
               </div>
 

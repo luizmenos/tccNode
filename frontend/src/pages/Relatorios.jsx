@@ -62,22 +62,22 @@ export default function Relatorios() {
 
     /**
      * 
-     * CLIENTES
+     * TRANSAÇÕES
      * 
      */
 
-    // const [tableDataClientes, setTableDataClientes] = useState([]);
-    // const [columnsClientes, setColumnsClientes] = useState([
-    //     { title: 'ID', data: 'id' },
-    //     { title: 'Nome', data: 'nome' },
-    //     { title: 'Créditos', data: 'creditos_totais' },
-    //     { title: 'Veículos Vinculados', data: 'placas_vinculadas' },
-    //     { title: 'Cliente Desde', data: 'data_hora_criado' }
-    // ]);
+    const [tableDataTransacoes, setTableDataTransacoes] = useState([]);
+    const columnsTransacoes = [
+        { title: 'ID', data: 'id' },
+        { title: 'Cliente', data: 'cliente' },
+        { title: 'Data', data: 'data_transacao' },
+        { title: 'Operação', data: 'tipo_transacao' },
+        { title: 'Valor', data: 'valor_transacao' },
+    ];
 
-    // const [totalCreditos, setTotalCreditos] = useState('');
-    // const [totalClientes, setTotalClientes] = useState(0);
-    // const [totalPlacas, setTotalPlacas] = useState(0);
+    const [chartTransacaoPorDia, setChartTransacaoPorDia] = useState({});
+    const [chartValorAcrescimos, setChartValorAcrescimos] = useState({});
+    const [chartValorDecrescimos, setChartValorDecrescimos] = useState({});
 
     useEffect(() => {
         const periodo = currentDateFilter ? new Date(currentDateFilter) : new Date();
@@ -109,18 +109,15 @@ export default function Relatorios() {
             default:
             case "entradas":
                 url = 'http://localhost:3000/api/report/entry';
-
                 break;
 
             case "saidas":
                 url = 'http://localhost:3000/api/report/exit';
-
                 break;
 
-            // case "clientes":
-            //     url = 'http://localhost:3000/api/report/client';
-
-            //     break;
+            case "transacoes":
+                url = 'http://localhost:3000/api/report/transaction';
+                break;
         }
 
         try {
@@ -141,10 +138,23 @@ export default function Relatorios() {
             const data = await res.json();
 
 
-            const tableRows = data.reportRow.map((report) => ({
-                ...report,
-            }));
+            const tableRows = data.reportRow.map((report) => {
+                const rawValor = report?.valor_transacao ?? report?.valor_total ?? "0";
 
+                const numeric = parseFloat(
+                    rawValor.replace("R$", "").replace(/\s/g, "").replace(",", ".")
+                );
+
+                return {
+                    ...report,
+                    valor_total: isNaN(numeric)
+                        ? "R$ 0,00"
+                        : `R$ ${numeric.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+                    valor_transacao: isNaN(numeric)
+                        ? "R$ 0,00"
+                        : `R$ ${numeric.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
+                };
+            });
             switch (tab) {
                 default:
                 case "entradas":
@@ -220,13 +230,13 @@ export default function Relatorios() {
                         porDiaSaida[dia] = (porDiaSaida[dia] || 0) + valor;
                     });
 
-                    setChartValores({
+                    setChartTransacaoPorDia({
                         labels: Object.keys(porDiaSaida),
                         datasets: [
                             {
-                                label: "Valor arrecadado por dia (R$)",
+                                label: "Valor movimentado por dia (R$)",
                                 data: Object.values(porDiaSaida),
-                                borderColor: "rgba(75, 192, 192, 1)",
+                                borderColor: "rgb(75, 192, 95)",
                                 backgroundColor: "rgba(75, 192, 192, 0.2)",
                                 tension: 0.3,
                                 fill: true,
@@ -268,9 +278,48 @@ export default function Relatorios() {
                     });
 
                     break;
-                // case "clientes":
-                //     setTableDataClientes(tableRows);
-                //     break;
+                case "transacoes":
+                    setTableDataTransacoes(tableRows);
+
+                    const porDiaTransacao = {};
+                    data.reportRow.forEach(r => {
+                        const dia = r.data_transacao.slice(0, 11);
+                        const valor = parseFloat(r.valor_transacao.replace("R$ ", "").replace(",", "."));
+                        porDiaTransacao[dia] = (porDiaTransacao[dia] || 0) + valor;
+                    });
+
+                    setChartValores({
+                        labels: Object.keys(porDiaTransacao),
+                        datasets: [
+                            {
+                                label: "Valor arrecadado por dia (R$)",
+                                data: Object.values(porDiaTransacao),
+                                borderColor: "rgba(75, 192, 192, 1)",
+                                backgroundColor: "rgba(75, 192, 192, 0.2)",
+                                tension: 0.3,
+                                fill: true,
+                            },
+                        ],
+                    });
+
+                    const totalPeriodoAcrescimos = data.reportRow.reduce((acc, r) => {
+           
+                        if (r.tipo_transacao_compare == 'd') return acc;
+                        const valor = parseFloat(r.valor_transacao.replace("R$ ", "").replace(",", "."));
+                        return acc + valor;
+                    }, 0);
+
+                    setChartValorAcrescimos(totalPeriodoAcrescimos);
+
+
+                    const totalPeriodoDecrescimos = data.reportRow.reduce((acc, r) => {
+                        if (r.tipo_transacao_compare == 'a') return acc;
+                        const valor = parseFloat(r.valor_transacao.replace("R$ ", "").replace(",", "."));
+                        return acc + valor;
+                    }, 0);
+
+                    setChartValorDecrescimos(totalPeriodoDecrescimos);
+                    break;
 
             }
         } catch (err) {
@@ -377,7 +426,7 @@ export default function Relatorios() {
                                                 <TabelaRelatorios tableData={tableDataSaidas} columns={columnsSaidas} />
                                                 <Graficos firstChart={chartValores} secondChart={chartQuantidade} valorTotalSaida={chartValorTotal} />
                                             </Tab>
-                                            {/* <Tab eventKey="clientes" title="Clientes">
+                                            <Tab eventKey="transacoes" title="Transações">
                                                 <div className="row">
                                                     <div className="col-md-4">
                                                         <h5 className="mt-3">Data:</h5>
@@ -407,9 +456,9 @@ export default function Relatorios() {
 
                                                 <hr className="my-4" />
 
-                                                <TabelaRelatorios tableData={tableDataClientes} columns={columnsClientes} />
-                                                <Graficos firstChart={chartCategorias} secondChart={chartSaidas} thirdChart={chartPorDia} />
-                                            </Tab> */}
+                                                <TabelaRelatorios tableData={tableDataTransacoes} columns={columnsTransacoes} />
+                                                <Graficos firstChart={chartTransacaoPorDia} valorTotalAcrescimos={chartValorAcrescimos} valorTotalDecrescimos={chartValorDecrescimos} />
+                                            </Tab>
                                         </Tabs>
 
 

@@ -82,7 +82,8 @@ export const getCreditsByPlate = async (req, res) => {
         const [rows] = await pool.execute(
             `SELECT 
                 creditos, 
-                cpf 
+                cpf,
+                clientes.id
             FROM 
                 clientes 
             INNER JOIN 
@@ -106,10 +107,12 @@ export const getCreditsByPlate = async (req, res) => {
 
         const quantCreditos = rows[0].creditos;
         const cpfCliente = rows[0].cpf;
+        const idCliente = rows[0].id;
 
         return res.status(200).json({
             creditos: quantCreditos,
-            cpf: cpfCliente
+            cpf: cpfCliente,
+            id: idCliente 
         });
 
 
@@ -328,13 +331,13 @@ export const updateClient = async (req, res) => {
                 // Insert
                 await pool.execute(
                     "INSERT INTO placas (id_cliente, placa, id_categoria, criado_por) VALUES (?, ?, ?, ?)",
-                    [idCliente, placa.placa, placa.categoria, req.session.user_id]
+                    [idCliente, placa.placa, placa.id_categoria, req.session.user_id]
                 );
             } else {
                 // Update
                 await pool.execute(
                     "UPDATE placas SET placa = ?, id_categoria = ? WHERE id = ? AND id_cliente = ?",
-                    [placa.placa, placa.categoria, placa.id, idCliente]
+                    [placa.placa, placa.id_categoria, placa.id, idCliente]
                 );
             }
         }

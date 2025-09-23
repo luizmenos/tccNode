@@ -69,14 +69,14 @@ export const login = async (req, res) => {
         );
 
         if (rows.length === 0) {
-            return res.status(401).json({ statSwal: 'error', erro: 'Usuário inexistente' });
+            return res.status(401).json({ statSwal: 'error', erro: 'Usuário e/ou Senha incorretos' });
         }
 
         const user = rows[0];
         const match = await verify(user.senha_hash, senha);
 
         if (!match) {
-            return res.status(401).json({ statSwal: 'error', erro: 'Senha incorreta' });
+            return res.status(401).json({ statSwal: 'error', erro: 'Usuário e/ou Senha incorretos' });
         }
 
         req.session.regenerate((err) => {

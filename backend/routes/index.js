@@ -6,6 +6,7 @@ import clientRoutes from "./clientRoutes.js";
 import categoryRoutes from "./categoryRoutes.js";
 import reportRoutes from "./reportRoutes.js";
 import publicRoutes from "./publicRoutes.js";
+import transactionRoutes from "./transactionRoutes.js";
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use("/client", clientRoutes);
 router.use("/category", categoryRoutes);
 router.use("/report", reportRoutes);
 router.use("/public", publicRoutes);
+router.use("/transaction", transactionRoutes);
 
 export default router;

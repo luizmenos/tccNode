@@ -164,8 +164,8 @@ export default function Clientes() {
                             Swal.showValidationMessage(`A quantidade de créditos não pode ser reduzida. Deve ser maior ou igual a ${(creditosCliente / 100).toFixed(2)}`);
                             return false;
                         }
-
-                        if (!placas || placas.length === 0 || placas.some(p => !p.placa || !p.categoria)) {
+                        console.log(placas );
+                        if (!placas || placas.length === 0 || placas.some(p => !p.placa || !p.id_categoria)) {
                             Swal.showValidationMessage('Preencha todas as placas e categorias.');
                             return false;
                         }
@@ -182,7 +182,14 @@ export default function Clientes() {
                     }
                 }).then((result) => {
                     if (result.isConfirmed) {
-
+                        if (result.value.creditos > creditosCliente) {
+                            fetch(`http://localhost:3000/api/transaction/`, {
+                                method: 'POST',
+                                credentials: 'include',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ idCliente: id, valor: result.value.creditos - creditosCliente, tipo: 'a' })
+                            });
+                        }
                         fetch(`http://localhost:3000/api/client/${id}`, {
                             method: 'PUT',
                             credentials: 'include',
