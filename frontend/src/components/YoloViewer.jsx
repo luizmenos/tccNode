@@ -62,7 +62,7 @@ function YoloViewer({ onPlacaDetectada, shouldSubmit }) {
                             });
                             
                             onPlacaDetectada(melhor.placa, melhor.tipo_veiculo);
-                            shouldSubmit(true);
+                            // shouldSubmit(true); // FAZIA ENVIO AUTOMÁTICO DO FORMULÁRIO
                             ws.close();
                         }
                     }

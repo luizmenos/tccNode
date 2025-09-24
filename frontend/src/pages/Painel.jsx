@@ -7,15 +7,21 @@ import html2canvas from "html2canvas";
 import LeitorQrcode from "../components/LeitorQrcode";
 import CameraPlaca from "../components/CameraPlaca";
 import EntradasRecentes from "../components/EntradasRecentes";
+import QRCode from "react-qr-code";
+import { createRoot } from "react-dom/client";
+
 
 export default function Painel() {
   const [placa, setPlaca] = useState('');
-  const [placaSaida, setPlacaSaida] = useState('');
+  // const [placaSaida, setPlacaSaida] = useState('');
+
+  const [countdown, setCountdown] = useState(null);
+  const timerRef = useRef(null);
 
   const [tipoVeiculo, setTipoVeiculo] = useState('');
 
   const [yoloAtivo, setYoloAtivo] = useState(true);
-  const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
+  // const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
 
   const [qrcode, setQrCode] = useState('');
 
@@ -36,6 +42,13 @@ export default function Painel() {
       setAutoSubmit(false);
     }
   }, [autoSubmit]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, []);
+
 
   useEffect(() => {
     if (autoSubmitSaida && formSaidaRef.current) {
@@ -73,7 +86,7 @@ export default function Painel() {
       throw new Error(data.message || 'Ocorreu um erro desconhecido');
     }
 
-    const qrCodeUrl = `https://quickchart.io/qr?text=${data.uuid}`;
+    let qrRoot = null;
 
     Swal.fire({
       title: '🎟️ Ticket Estacionamento',
@@ -83,7 +96,8 @@ export default function Painel() {
         <p><b>Tipo:</b> ${veiculoTipo}</p>
         <p><b>Entrada:</b> ${data.horario}</p>
         <div style="text-align: center; margin: 15px 0;">
-          <img id = "qrcode" src="${qrCodeUrl}" alt="QR Code" />
+       
+          <div style="display:flex; justify-content:center;" class="my-2" id="qrcode"></div>
           <p style="font-size: 12px; color: gray;">Identificador: ${data.uuid}</p>
         </div>
         <hr>
@@ -103,16 +117,28 @@ export default function Painel() {
         const popup = Swal.getPopup();
         const ticket = popup.querySelector("#ticket");
 
-        // espera a imagem carregar antes de capturar
+
         const qr = ticket.querySelector("#qrcode");
-        qr.onload = () => {
+
+        if (qr) {
+          qrRoot = createRoot(qr);
+          qrRoot.render(<QRCode value={data.uuid} size={128} />);
+        }
+        setTimeout(() => {
           html2canvas(ticket, { useCORS: true }).then(canvas => {
             const link = document.createElement("a");
             link.download = `${data.uuid}.png`;
             link.href = canvas.toDataURL();
             link.click();
           });
-        };
+        }, 500);
+
+      },
+      willClose: () => {
+        if (qrRoot) {
+          qrRoot.unmount();
+          qrRoot = null;
+        }
       }
     });
 
@@ -122,6 +148,8 @@ export default function Painel() {
     setPlaca("");
     setTipoVeiculo("");
     fetchData();
+    setAutoSubmit(false);
+    setCountdown(null);
   };
 
 
@@ -453,14 +481,24 @@ export default function Painel() {
       Swal.fire('', 'Saída Registrada', 'success');
     }
 
-    setYoloAtivoSaida(true);
+    // setYoloAtivoSaida(true);
     setQrCode("");
-    setPlacaSaida("");
+    // setPlacaSaida("");
   };
 
   const handlePlacaDetectada = (placaDetectada) => {
     setPlaca(placaDetectada);
-    setYoloAtivo(false);
+    setCountdown(15);
+    timerRef.current = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev === 1) {
+          clearInterval(timerRef.current);
+          setAutoSubmit(true);
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    // setYoloAtivo(false);
   };
 
   const handleQrcodeDetectado = (qrcodeDetectado) => {
@@ -468,10 +506,10 @@ export default function Painel() {
     setQrCode(qrcodeDetectado);
   };
 
-  const handlePlacaDetectadaSaida = (placaDetectada) => {
-    setPlacaSaida(placaDetectada);
-    setYoloAtivoSaida(false);
-  };
+  // const handlePlacaDetectadaSaida = (placaDetectada) => {
+  //   setPlacaSaida(placaDetectada);
+  //   setYoloAtivoSaida(false);
+  // };
 
 
   async function fetchData() {
@@ -534,7 +572,28 @@ export default function Painel() {
                                 <div className="plate-field">
                                   <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
                                 </div>
-                                <button className="btn btn-outline-dark w-100 fs-3" id="btnEntrada" type="submit">CONFIRMAR ENTRADA</button>
+                                <button
+                                  className="btn btn-dark w-100 fs-3 position-relative overflow-hidden"
+                                  id="btnEntrada"
+                                  type="submit"
+                                >
+                                  {countdown && (
+                                    <span
+                                      className="position-absolute top-0 start-0 h-100 bg-secondary"
+                                      style={{
+                                        width: `${(countdown / 15) * 100}%`,
+                                        opacity: 0.4,
+                                        transition: "width 1s linear",
+                                      }}
+                                    />
+                                  )}
+                                  <span className="position-relative">
+                                    {countdown
+                                      ? `CONFIRMAR ENTRADA (${countdown})`
+                                      : "CONFIRMAR ENTRADA"}
+                                  </span>
+                                </button>
+
                               </form>
                             </div>
                           </div>
@@ -569,12 +628,12 @@ export default function Painel() {
                                   className="form-control mb-3"
                                   onChange={(e) => setQrCode(e.target.value)}
                                 />
-                                <button
+                                {/* <button
                                   className="btn btn-outline-dark w-100 fs-3"
                                   type="submit"
                                 >
                                   CONFIRMAR SAÍDA
-                                </button>
+                                </button> */}
                               </form>
                             </div>
                           </div>

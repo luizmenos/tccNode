@@ -230,14 +230,14 @@ export default function Relatorios() {
                         porDiaSaida[dia] = (porDiaSaida[dia] || 0) + valor;
                     });
 
-                    setChartTransacaoPorDia({
+                    setChartValores({
                         labels: Object.keys(porDiaSaida),
                         datasets: [
                             {
-                                label: "Valor movimentado por dia (R$)",
+                                label: "Valor arrecadado por dia (R$)",
                                 data: Object.values(porDiaSaida),
-                                borderColor: "rgb(75, 192, 95)",
-                                backgroundColor: "rgba(75, 192, 192, 0.2)",
+                                borderColor: "rgba(75, 192, 192, 1)",
+                                backgroundColor: "rgba(75, 192, 192, 0.5)",
                                 tension: 0.3,
                                 fill: true,
                             },
@@ -288,14 +288,15 @@ export default function Relatorios() {
                         porDiaTransacao[dia] = (porDiaTransacao[dia] || 0) + valor;
                     });
 
-                    setChartValores({
+                    setChartTransacaoPorDia({
                         labels: Object.keys(porDiaTransacao),
                         datasets: [
                             {
-                                label: "Valor arrecadado por dia (R$)",
+                                
+                                label: "Valor movimentado por dia (R$)",
                                 data: Object.values(porDiaTransacao),
-                                borderColor: "rgba(75, 192, 192, 1)",
-                                backgroundColor: "rgba(75, 192, 192, 0.2)",
+                                borderColor: "rgb(75, 192, 95)",
+                                backgroundColor: "rgba(75, 192, 110, 0.5)",
                                 tension: 0.3,
                                 fill: true,
                             },
@@ -303,7 +304,7 @@ export default function Relatorios() {
                     });
 
                     const totalPeriodoAcrescimos = data.reportRow.reduce((acc, r) => {
-           
+
                         if (r.tipo_transacao_compare == 'd') return acc;
                         const valor = parseFloat(r.valor_transacao.replace("R$ ", "").replace(",", "."));
                         return acc + valor;
@@ -319,6 +320,11 @@ export default function Relatorios() {
                     }, 0);
 
                     setChartValorDecrescimos(totalPeriodoDecrescimos);
+
+
+                    console.log(chartTransacaoPorDia);
+                    console.log(chartValorAcrescimos);
+                    console.log(chartValorDecrescimos);
                     break;
 
             }
