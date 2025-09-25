@@ -534,6 +534,12 @@ export default function Painel() {
     fetchData();
   }, []);
 
+  const handleChangePlaca = (valor) => {
+    setPlaca(valor);
+    setAutoSubmit(false);
+    setCountdown(null);
+  }
+
   return (
     <main className="bg-light-subtle">
       <Menu />
@@ -570,7 +576,7 @@ export default function Painel() {
                             <div className="col-md-12 d-flex justify-content-center">
                               <form onSubmit={handleSubmit} ref={formEntradaRef}>
                                 <div className="plate-field">
-                                  <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => setPlaca(e.target.value)} />
+                                  <input autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck="false" type="text" name="placa" value={placa} id="plate-input" maxLength="7" placeholder="PLACA" onChange={e => handleChangePlaca(e.target.value)} />
                                 </div>
                                 <button
                                   className="btn btn-dark w-100 fs-3 position-relative overflow-hidden"
