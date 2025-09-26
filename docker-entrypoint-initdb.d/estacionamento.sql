@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Tempo de geração: 21/09/2025 às 14:32
+-- Tempo de geração: 26/09/2025 às 16:47
 -- Versão do servidor: 9.4.0
 -- Versão do PHP: 8.2.4
 
@@ -63,7 +63,7 @@ CREATE TABLE `clientes` (
 --
 
 INSERT INTO `clientes` (`id`, `cpf`, `nome`, `creditos`, `data_hora_criacao`, `data_hora_alteracao`, `responsavel_criacao`, `responsavel_ultima_alteracao`) VALUES
-(1, '580.675.350-60', 'Luiz Cliente', 0, '2025-09-12 11:04:17', '2025-09-12 13:20:45', 1, 1),
+(1, '580.675.350-60', 'Luiz Cliente', 600, '2025-09-12 11:04:17', '2025-09-23 17:31:35', 1, 1),
 (4, '664.706.830-96', 'luiz cliente 2', 5000, '2025-09-12 11:53:34', '2025-09-12 11:53:34', 1, 1);
 
 -- --------------------------------------------------------
@@ -95,7 +95,12 @@ INSERT INTO `entradas` (`id`, `placa`, `categoria`, `identificador`, `data_hora`
 (22, 'aci0p12', 1, '0199390c-5bb8-7378-a829-21ddce375ecd', '2025-09-11 13:52:15', 'n', 1),
 (23, 'abi3o89', 1, '0199391b-b8cf-72ca-8667-c5048f91926c', '2025-09-11 14:09:02', 'n', 1),
 (24, 'aoi9o32', 1, '0199391c-7643-74bf-834e-4850941dc4e2', '2025-09-11 14:09:50', 'n', 1),
-(25, 'opa0q31', 1, '01993922-684f-726a-bd96-56932fc79521', '2025-09-11 14:16:20', 'n', 1);
+(25, 'opa0q31', 1, '01993922-684f-726a-bd96-56932fc79521', '2025-09-11 14:16:20', 'n', 1),
+(26, 'abc1d23', 1, '01997ce8-46fa-7463-aced-1f07c66e06b0', '2025-09-24 18:07:01', 's', 1),
+(27, 'asd1f64', 1, '01997ced-8ca3-7324-be5a-25295c747671', '2025-09-24 18:12:46', 's', 1),
+(28, 'abc0d99', 1, '01997cee-2c84-7399-ad41-f60e80612a4c', '2025-09-24 18:13:27', 's', 1),
+(29, 'mas1o00', 1, '01997cf8-df6e-77ba-bc9a-316da685d71d', '2025-09-24 18:25:08', 's', 1),
+(30, 'fas9i32', 1, '01997cf9-8f33-72c8-b989-5d9b81877d54', '2025-09-24 18:25:53', 's', 1);
 
 -- --------------------------------------------------------
 
@@ -151,6 +156,29 @@ INSERT INTO `saidas` (`id`, `id_entrada`, `horario_saida`, `valor_total`, `forma
 (30, 23, '2025-09-11 14:52:38', 121, 'pix', 121),
 (35, 24, '2025-09-11 17:45:55', 838, 'cartao', 838),
 (40, 25, '2025-09-12 13:20:42', 5000, 'creditos+dinheiro', 5000);
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `transacoes`
+--
+
+CREATE TABLE `transacoes` (
+  `id` int NOT NULL,
+  `id_cliente` int NOT NULL,
+  `responsavel` int NOT NULL,
+  `valor` int NOT NULL,
+  `tipo` enum('a','d') NOT NULL COMMENT 'a: Acréscimo, d: Decréscimo',
+  `data` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Despejando dados para a tabela `transacoes`
+--
+
+INSERT INTO `transacoes` (`id`, `id_cliente`, `responsavel`, `valor`, `tipo`, `data`) VALUES
+(1, 1, 1, 500, 'a', '2025-09-23 17:28:44'),
+(2, 1, 1, 100, 'a', '2025-09-23 17:31:35');
 
 -- --------------------------------------------------------
 
@@ -220,6 +248,14 @@ ALTER TABLE `saidas`
   ADD KEY `id_entrada` (`id_entrada`);
 
 --
+-- Índices de tabela `transacoes`
+--
+ALTER TABLE `transacoes`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_id_cliente` (`id_cliente`),
+  ADD KEY `fk_responsavel` (`responsavel`);
+
+--
 -- Índices de tabela `usuarios`
 --
 ALTER TABLE `usuarios`
@@ -245,7 +281,7 @@ ALTER TABLE `clientes`
 -- AUTO_INCREMENT de tabela `entradas`
 --
 ALTER TABLE `entradas`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
 
 --
 -- AUTO_INCREMENT de tabela `placas`
@@ -258,6 +294,12 @@ ALTER TABLE `placas`
 --
 ALTER TABLE `saidas`
   MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+
+--
+-- AUTO_INCREMENT de tabela `transacoes`
+--
+ALTER TABLE `transacoes`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT de tabela `usuarios`
@@ -296,6 +338,13 @@ ALTER TABLE `placas`
 --
 ALTER TABLE `saidas`
   ADD CONSTRAINT `fk_saidas_entrada` FOREIGN KEY (`id_entrada`) REFERENCES `entradas` (`id`);
+
+--
+-- Restrições para tabelas `transacoes`
+--
+ALTER TABLE `transacoes`
+  ADD CONSTRAINT `transacoes_ibfk_1` FOREIGN KEY (`id_cliente`) REFERENCES `clientes` (`id`),
+  ADD CONSTRAINT `transacoes_ibfk_2` FOREIGN KEY (`responsavel`) REFERENCES `usuarios` (`id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
