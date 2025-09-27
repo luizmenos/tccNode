@@ -20,6 +20,7 @@ export default function Painel() {
 
   const [tipoVeiculo, setTipoVeiculo] = useState('');
 
+  const [yoloKey, setYoloKey] = useState(0);
   const [yoloAtivo, setYoloAtivo] = useState(true);
   // const [yoloAtivoSaida, setYoloAtivoSaida] = useState(true);
 
@@ -35,6 +36,9 @@ export default function Painel() {
   const formSaidaRef = useRef(null);
 
   const [tableData, setTableData] = useState([]);
+
+  const formEntradaRef = useRef(null);
+
 
   useEffect(() => {
     if (autoSubmit && formEntradaRef.current) {
@@ -57,7 +61,6 @@ export default function Painel() {
     }
   }, [autoSubmitSaida]);
 
-  const formEntradaRef = useRef(null);
 
   function validarPlaca(placa) {
     const regex = /^[A-Za-z]{3}[0-9]{4}$|^[A-Za-z]{3}[0-9][A-Za-z][0-9]{2}$/;
@@ -144,7 +147,11 @@ export default function Painel() {
 
 
     // console.log("Placa enviada:", placa);
-    setYoloAtivo(true);
+    setYoloAtivo(false);
+    setTimeout(() => {
+      setYoloKey(prev => prev + 1); // muda a key pra poder despausar a camera
+      setYoloAtivo(true);
+    }, 0);
     setPlaca("");
     setTipoVeiculo("");
     fetchData();
@@ -538,7 +545,12 @@ export default function Painel() {
     setPlaca(valor);
     setAutoSubmit(false);
     setCountdown(null);
-  }
+
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  };
 
   return (
     <main className="bg-light-subtle">
@@ -562,6 +574,7 @@ export default function Painel() {
                           <div className="row">
                             <div className="col-md-12">
                               {yoloAtivo && <YoloViewer
+                                key={yoloKey}
                                 onPlacaDetectada={(placa, tipo) => {
                                   handlePlacaDetectada(placa);
                                   setTipoVeiculo(tipo);
@@ -616,7 +629,7 @@ export default function Painel() {
                         <div className="container-fluid">
                           <div className="row">
                             <div className="col-md-12 text-center">
-                              <LeitorQrcode onQrcodeDetectado={handleQrcodeDetectado} shouldSubmit={setAutoSubmitSaida} />
+                              {/* <LeitorQrcode onQrcodeDetectado={handleQrcodeDetectado} shouldSubmit={setAutoSubmitSaida} /> */}
                             </div>
                           </div>
                           <div className="row mt-3">
@@ -632,7 +645,7 @@ export default function Painel() {
                                   value={qrcode}
                                   id="qr-code"
                                   className="form-control mb-3"
-                                  onChange={(e) => setQrCode(e.target.value)}
+                                  onChange={(e) => setQrCode(e.target.value.trim())}
                                 />
                                 {/* <button
                                   className="btn btn-outline-dark w-100 fs-3"

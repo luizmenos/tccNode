@@ -21,7 +21,8 @@ load_dotenv()
 
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
 webcam_yolo = YOLO('yolo11m.pt')  
-# webcam_yolo.to('cuda') NÃO TENHO O TORCH COM CUDA
+modelo_yolo.to('cuda') 
+webcam_yolo.to('cuda') 
 url = 'http://192.168.34.38:8080/shot.jpg'
 placas_detectadas = deque(maxlen=3)
 
@@ -137,7 +138,7 @@ async def websocket_endpoint(websocket: WebSocket):
             await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
             return
         
-        cap =  cv2.VideoCapture(1)
+        cap =  cv2.VideoCapture(0)
         while True:
             # img_resp = urllib.request.urlopen(url)
             # img_np = np.array(bytearray(img_resp.read()), dtype=np.uint8)
@@ -323,7 +324,7 @@ async def qrcode_ws(websocket: WebSocket):
         detector = cv2.QRCodeDetector()
         
         if USE_CAMERA: 
-            cap =  cv2.VideoCapture(0)
+            cap =  cv2.VideoCapture(1)
             while True: 
                 ret, frame = cap.read()
                 if not ret or frame is None:

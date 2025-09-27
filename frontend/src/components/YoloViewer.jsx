@@ -44,7 +44,7 @@ function YoloViewer({ onPlacaDetectada, shouldSubmit }) {
                             });
 
                             onPlacaDetectada(data.placa, data.tipo_veiculo);
-                            shouldSubmit(true);
+                            // shouldSubmit(true); // FAZIA ENVIO AUTOMÁTICO DO FORMULÁRIO
                             ws.close();
 
                         } else if (leituras.current.length === 20) {
@@ -60,7 +60,7 @@ function YoloViewer({ onPlacaDetectada, shouldSubmit }) {
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({ filename: melhorFilename, imageBase64: melhor.img })
                             });
-                            
+
                             onPlacaDetectada(melhor.placa, melhor.tipo_veiculo);
                             // shouldSubmit(true); // FAZIA ENVIO AUTOMÁTICO DO FORMULÁRIO
                             ws.close();
