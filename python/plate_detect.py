@@ -1,3 +1,4 @@
+import time
 from fastapi import FastAPI, WebSocket, HTTPException, WebSocketDisconnect, WebSocketException
 import json
 import cv2
@@ -12,15 +13,19 @@ from paddleocr import PaddleOCR
 from jose import jwt, JWTError
 from dotenv import load_dotenv
 from collections import deque
+import concurrent.futures
 
 os.environ['KMP_DUPLICATE_LIB_OK'] = 'True'
 
 app = FastAPI()
 ocr = PaddleOCR(use_angle_cls=True, lang='en')
 load_dotenv()
+executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+
+
 
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
-webcam_yolo = YOLO('yolo11m.pt')  
+webcam_yolo = YOLO('yolo11l.pt')  
 modelo_yolo.to('cuda') 
 webcam_yolo.to('cuda') 
 url = 'http://192.168.34.38:8080/shot.jpg'
@@ -33,7 +38,6 @@ SECRET_KEY_ENTRADA = os.getenv("TOKEN_ENTRADA")
 SECRET_KEY_SAIDA = os.getenv("TOKEN_SAIDA")
 ALGORITHM = "HS256"
 
-print(SECRET_KEY_ENTRADA)
 
 class TokenError(Exception): pass
 class InvalidToken(TokenError): pass
@@ -71,7 +75,24 @@ def verificar_token(token: str, secret_key: str):
     except JWTError as e:
         raise InvalidToken(f"Token inválido: {e}")
 
+def deve_extrair_ocr(roi_atual, ultima_roi, limiar=25):
+    if ultima_roi is None:
+        return True
 
+    h = min(roi_atual.shape[0], ultima_roi.shape[0])
+    w = min(roi_atual.shape[1], ultima_roi.shape[1])
+
+    diff = np.mean(cv2.absdiff(
+        cv2.cvtColor(roi_atual[:h, :w], cv2.COLOR_BGR2GRAY),
+        cv2.cvtColor(ultima_roi[:h, :w], cv2.COLOR_BGR2GRAY)
+    ))
+
+    return diff > limiar
+
+
+async def extrair_placa_ocr_async(imagem):
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(executor, extrair_placa_ocr, imagem)
 
 def extrair_placa_ocr(imagem):
     melhor_texto = ''
@@ -139,12 +160,26 @@ async def websocket_endpoint(websocket: WebSocket):
             return
         
         cap =  cv2.VideoCapture(0)
+
+        frame_skip = 2  
+        frame_count = 0
+
+        ultima_roi = None
+
         while True:
             # img_resp = urllib.request.urlopen(url)
             # img_np = np.array(bytearray(img_resp.read()), dtype=np.uint8)
             # frame = cv2.imdecode(img_np, -1)
             ret, frame = cap.read()
-            frame = cv2.resize(frame, (640, 480))
+            if not ret: 
+                break
+
+            frame_count += 1
+            if frame_count % frame_skip != 0:
+                await asyncio.sleep(0.03)
+                continue
+
+            # frame = cv2.resize(frame, (640, 480))
 
             resultados_veiculo = webcam_yolo(frame)
             classes = resultados_veiculo[0].boxes.cls.cpu().numpy() if resultados_veiculo[0].boxes is not None else []
@@ -164,14 +199,17 @@ async def websocket_endpoint(websocket: WebSocket):
             resultado = resultados_yolo[0]
             
             melhor_texto, maior_conf = '', 0
-            fallback_usado = False
-
+         
             for box in resultado.boxes:
                 confianca_yolo = box.conf[0].item() 
                 coords = box.xyxy[0].tolist()
                 x1, y1, x2, y2 = map(int, coords)
                 roi = frame[y1:y2, x1:x2]
-                resultado_ocr = extrair_placa_ocr(roi)
+                if deve_extrair_ocr(roi, ultima_roi):
+                    ultima_roi = roi.copy()
+                    resultado_ocr = await extrair_placa_ocr_async(roi)
+                else:
+                    resultado_ocr = (melhor_texto, maior_conf)
                 if resultado_ocr and len(resultado_ocr) == 2:
                     texto_roi, conf_roi = resultado_ocr
                     
@@ -191,13 +229,14 @@ async def websocket_endpoint(websocket: WebSocket):
             _, buffer = cv2.imencode('.jpg', annotated)
             jpg_base64 = base64.b64encode(buffer).decode('utf-8')
 
+ 
             await websocket.send_json({
                 'img': jpg_base64,
                 'placa': placa_final if placa_final else None,
                 'confianca': round(maior_conf, 2) if melhor_texto else None,
-                'tipo_veiculo': tipo_veiculo,
-                'fallback_usado': fallback_usado
+                'tipo_veiculo': tipo_veiculo
             })
+
 
             await asyncio.sleep(0.3)  
     except WebSocketDisconnect:
@@ -208,86 +247,6 @@ async def websocket_endpoint(websocket: WebSocket):
     except Exception as e:
         print(f"Ocorreu um erro inesperado: {e}")
         await websocket.close(code=1011, reason="Erro interno do servidor")
-
-# @app.websocket("/ws/yoloTraseiro")
-# async def websocket_endpoint_saida(websocket: WebSocket):
-#     await websocket.accept()
-    
-#     cap = None
-#     authenticated = False
-#     dados_usuario = None
-
-#     try:
-#         auth_message_str = await websocket.receive_text()
-        
-#         try:
-#             auth_data = json.loads(auth_message_str)
-      
-#             if auth_data.get("type") == "auth" and "token" in auth_data:
-#                 token = auth_data["token"]
-#                 dados_usuario = verificar_token(token, SECRET_KEY_SAIDA) 
-                
-#                 authenticated = True
-#                 print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
-                
-#                 await websocket.send_json({"status": "authenticated", "message": "Autenticação bem-sucedida"})
-                
-#             else:
-#                 raise InvalidToken("Formato da mensagem de autenticação inválido.")
-
-#         except (json.JSONDecodeError, TokenError) as e:
-#             print(f"Falha na autenticação: {e}")
-#             await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
-#             return
-        
-#         cap =  cv2.VideoCapture(0)
-#         if not cap.isOpened():
-#             raise Exception("Não foi possível acessar a webcam")
-       
-#         while True:
-#             ret, frame = cap.read()
-#             if not ret:
-#                 raise Exception("Erro ao capturar frame da webcam")
-#             resultados_yolo = modelo_yolo(frame)
-#             caixas = resultados_yolo[0].boxes.xyxy.cpu().numpy()
-
-#             melhor_texto, maior_conf = '', 0
-#             fallback_usado = False
-
-#             for caixa in caixas:
-#                 x1, y1, x2, y2 = map(int, caixa)
-#                 roi = frame[y1:y2, x1:x2]
-#                 texto_roi, conf_roi = extrair_placa_ocr(roi)
-#                 if texto_roi and conf_roi > maior_conf:
-#                     melhor_texto = texto_roi
-#                     maior_conf = conf_roi
-
-#             annotated = resultados_yolo[0].plot()
-#             _, buffer = cv2.imencode('.jpg', annotated)
-#             jpg_base64 = base64.b64encode(buffer).decode('utf-8')
-
-#             await websocket.send_json({
-#                 'img': jpg_base64,
-#                 'placa': melhor_texto if melhor_texto else None,
-#                 'confianca': round(maior_conf, 2) if melhor_texto else None,
-#                 'fallback_usado': fallback_usado
-#             })
-
-#             await asyncio.sleep(0.3) 
-#     except WebSocketDisconnect:
-#         if authenticated:
-#             print(f"Cliente {dados_usuario.get('usuario')} desconectado.")
-#         else:
-#             print("Cliente não autenticado desconectado.")
-#     except Exception as e:
-#         print(f"Ocorreu um erro inesperado: {e}")
-#         await websocket.close(code=1011, reason="Erro interno do servidor")
-#     finally:
-#         if cap:
-#             cap.release()
-
-
-
 
 @app.websocket("/ws/qrcode")
 async def qrcode_ws(websocket: WebSocket):

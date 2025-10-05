@@ -7,11 +7,14 @@ function YoloViewer({ onPlacaDetectada, shouldSubmit }) {
 
     const leituras = useRef([]);
 
+    const blobsMap = {};
+
     useEffect(() => {
 
         if (loading || !tokenEntrada) return;
 
         const ws = new WebSocket("ws://localhost:8000/ws/yolo");
+        ws.binaryType = "arraybuffer";
 
         ws.onopen = (event) => {
             console.log("Conexão aberta, enviando token para autenticação...");
