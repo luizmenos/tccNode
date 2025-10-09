@@ -164,13 +164,13 @@ export const getTransactionReport = async (req, res) => {
     if (periodoDia) {
         switch (periodoDia) {
             case 'manha':
-                timeConditions = 'AND TIME(saidas.horario_saida) >= "06:00:00" AND TIME(saidas.horario_saida) < "12:00:00"';
+                timeConditions = 'AND TIME(transacoes.data) >= "06:00:00" AND TIME(transacoes.data) < "12:00:00"';
                 break;
             case 'tarde':
-                timeConditions = 'AND TIME(saidas.horario_saida) >= "12:00:00" AND TIME(saidas.horario_saida) < "18:00:00"';
+                timeConditions = 'AND TIME(transacoes.data) >= "12:00:00" AND TIME(transacoes.data) < "18:00:00"';
                 break;
             case 'noite':
-                timeConditions = 'AND TIME(saidas.horario_saida) >= "18:00:00" AND TIME(saidas.horario_saida) <= "23:59:59"';
+                timeConditions = 'AND TIME(transacoes.data) >= "18:00:00" AND TIME(transacoes.data) <= "23:59:59"';
                 break;
         }
     }
