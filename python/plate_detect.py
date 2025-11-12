@@ -14,6 +14,8 @@ from jose import jwt, JWTError
 from dotenv import load_dotenv
 from collections import deque
 import concurrent.futures
+from pygrabber.dshow_graph import FilterGraph
+
 
 os.environ['KMP_DUPLICATE_LIB_OK'] = 'True'
 
@@ -22,7 +24,19 @@ ocr = PaddleOCR(use_angle_cls=True, lang='en')
 load_dotenv()
 executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
 
+graph = FilterGraph()
+devices = graph.get_input_devices()
 
+for i, name in enumerate(devices):
+    print(f"{i} : {name}")
+    if 'HD User' in name:
+        first_camera = i
+    if 'Rise' in name:
+        second_camera = i
+
+# print (second_camera)
+
+# print (f"\n{first_camera}")
 
 modelo_yolo = YOLO('models/plate_detector_v2.pt') 
 webcam_yolo = YOLO('yolo11l.pt')  
@@ -145,7 +159,7 @@ async def websocket_endpoint(websocket: WebSocket):
             if auth_data.get("type") == "auth" and "token" in auth_data:
                 token = auth_data["token"]
                 dados_usuario = verificar_token(token, SECRET_KEY_ENTRADA) 
-                
+
                 authenticated = True
                 print(f"Usuário autenticado com sucesso: {dados_usuario.get('usuario')}")
                 
@@ -159,7 +173,7 @@ async def websocket_endpoint(websocket: WebSocket):
             await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
             return
         
-        cap =  cv2.VideoCapture(0)
+        cap =  cv2.VideoCapture(first_camera)
 
         frame_skip = 2  
         frame_count = 0
@@ -283,7 +297,7 @@ async def qrcode_ws(websocket: WebSocket):
         detector = cv2.QRCodeDetector()
         
         if USE_CAMERA: 
-            cap =  cv2.VideoCapture(1)
+            cap =  cv2.VideoCapture(second_camera)
             while True: 
                 ret, frame = cap.read()
                 if not ret or frame is None:

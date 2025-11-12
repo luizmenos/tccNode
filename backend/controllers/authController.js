@@ -86,9 +86,11 @@ export const login = async (req, res) => {
             req.session.usuario = usuario;
             req.session.tipo = user.tipo;
 
+            
+
             const payload = {
                 userId: user.id,
-                usuario: user.usuario,
+                usuario: usuario,
                 tipo: user.tipo
             };
 

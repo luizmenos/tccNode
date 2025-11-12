@@ -135,7 +135,7 @@ function Menu() {
                     </ul>
                 </div>
             </div>
-            <div className="flex-column flex-shrink-0 bg-light-subtle d-none" style={{ width: "4.5rem" }} id="sidebar-responsive">
+            {/* <div className="flex-column flex-shrink-0 bg-light-subtle d-none" style={{ width: "4.5rem" }} id="sidebar-responsive">
                 <a href="/" className="d-block p-3 link-dark text-decoration-none text-center" title="" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-original-title="Icon-only">
                     <i className="bi bi-car-front-fill fs-3"> </i>
                     <span className="visually-hidden">Icon-only</span>
@@ -187,7 +187,7 @@ function Menu() {
                         <li><a className="dropdown-item" href="#">Sign out</a></li>
                     </ul>
                 </div>
-            </div >
+            </div > */}
         </>
     )
 }

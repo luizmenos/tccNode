@@ -629,7 +629,7 @@ export default function Painel() {
                         <div className="container-fluid">
                           <div className="row">
                             <div className="col-md-12 text-center">
-                              {/* <LeitorQrcode onQrcodeDetectado={handleQrcodeDetectado} shouldSubmit={setAutoSubmitSaida} /> */}
+                              <LeitorQrcode onQrcodeDetectado={handleQrcodeDetectado} shouldSubmit={setAutoSubmitSaida} />
                             </div>
                           </div>
                           <div className="row mt-3">

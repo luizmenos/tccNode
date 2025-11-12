@@ -12,7 +12,7 @@ function LeitorQrcode({ onQrcodeDetectado, shouldSubmit }) {
         const wsQRcode = new WebSocket("ws://localhost:8000/ws/qrcode");
 
         wsQRcode.onopen = (event) => {
-            console.log("Conexão aberta, enviando token para autenticação...");
+            console.log("Conexão aberta, enviando token para autenticação QRCode...");
             wsQRcode.send(JSON.stringify({
                 type: 'auth',
                 token: tokenSaida

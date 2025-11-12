@@ -19,7 +19,7 @@ const CameraPlaca = forwardRef(({ dispararCapturaProp }, ref) => {
 
                 console.log("Câmeras disponíveis:", cameras);
 
-                const selectedCamera = cameras.find(c => c.label.includes("Rise"));
+                const selectedCamera = cameras.find(c => c.label.includes("GENERAL"));
 
                 if (!selectedCamera) {
                     console.warn("Câmera  não encontrada, usando a padrão");
