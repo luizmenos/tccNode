@@ -7,7 +7,7 @@ const FormularioEdicao = ({ dadosIniciais, onChange }) => {
         creditos: (dadosIniciais?.quantCreditos / 100).toFixed(2) || 0.00,
         placas: dadosIniciais?.placas?.length > 0
             ? dadosIniciais.placas
-            : [{ placa: "", categoria: "" }]
+            : [{ placa: "", id_categoria: "" }]
     });
 
     // console.log(dadosIniciais);
@@ -40,7 +40,7 @@ const FormularioEdicao = ({ dadosIniciais, onChange }) => {
 
     const handleCategoriaChange = (index, value) => {
         const novasPlacas = [...formData.placas];
-        novasPlacas[index] = { ...novasPlacas[index], categoria: value };
+        novasPlacas[index] = { ...novasPlacas[index], id_categoria: value };
         setFormData({ ...formData, placas: novasPlacas });
     };
 
@@ -48,7 +48,7 @@ const FormularioEdicao = ({ dadosIniciais, onChange }) => {
     const adicionarPlaca = () => {
         setFormData({
             ...formData,
-            placas: [...formData.placas, { id: null, placa: "", categoria: "" }],
+            placas: [...formData.placas, { id: null, placa: "", id_categoria: "" }],
         });
     };
 

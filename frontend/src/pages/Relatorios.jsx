@@ -183,8 +183,8 @@ export default function Relatorios() {
                     });
 
                     const labelsMap = {
-                        "Não": "Veículo realizou saída",
-                        "Sim": "Veículo permanece no estacionamento"
+                        "Sim": "Veículo realizou saída",
+                        "Não": "Veículo permanece no estacionamento"
                     };
 
                     setChartSaidas({

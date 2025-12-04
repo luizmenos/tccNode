@@ -143,19 +143,23 @@ def extrair_placa_ocr(imagem):
 
     return melhor_texto, maior_conf
 
+async def read_camera_frame(cap):
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(executor, cap.read)
+
 @app.websocket("/ws/yolo")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
 
     authenticated = False
     dados_usuario = None
+    cap = None
 
     try:
         auth_message_str = await websocket.receive_text()
         
         try:
             auth_data = json.loads(auth_message_str)
-            # print (auth_data['token'])
             if auth_data.get("type") == "auth" and "token" in auth_data:
                 token = auth_data["token"]
                 dados_usuario = verificar_token(token, SECRET_KEY_ENTRADA) 
@@ -173,7 +177,14 @@ async def websocket_endpoint(websocket: WebSocket):
             await websocket.close(code=4001, reason=f"Erro de autenticação: {e}")
             return
         
-        cap =  cv2.VideoCapture(first_camera)
+        print(f"Iniciando Câmera YOLO: {first_camera}")
+        cap = cv2.VideoCapture(first_camera, cv2.CAP_DSHOW)
+
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+
+        if not cap.isOpened():
+            raise Exception("Não foi possível abrir a câmera do YOLO")
 
         frame_skip = 2  
         frame_count = 0
@@ -184,13 +195,15 @@ async def websocket_endpoint(websocket: WebSocket):
             # img_resp = urllib.request.urlopen(url)
             # img_np = np.array(bytearray(img_resp.read()), dtype=np.uint8)
             # frame = cv2.imdecode(img_np, -1)
-            ret, frame = cap.read()
-            if not ret: 
-                break
+            ret, frame = await read_camera_frame(cap)
+            if not ret:
+                print("Falha frame YOLO. Tentando reconectar...")
+                await asyncio.sleep(0.5)
+                continue
 
             frame_count += 1
             if frame_count % frame_skip != 0:
-                await asyncio.sleep(0.03)
+                await asyncio.sleep(0.01)
                 continue
 
             # frame = cv2.resize(frame, (640, 480))
@@ -243,24 +256,34 @@ async def websocket_endpoint(websocket: WebSocket):
             _, buffer = cv2.imencode('.jpg', annotated)
             jpg_base64 = base64.b64encode(buffer).decode('utf-8')
 
- 
-            await websocket.send_json({
-                'img': jpg_base64,
-                'placa': placa_final if placa_final else None,
-                'confianca': round(maior_conf, 2) if melhor_texto else None,
-                'tipo_veiculo': tipo_veiculo
-            })
-
-
-            await asyncio.sleep(0.3)  
+            try:
+                await websocket.send_json({
+                    'img': jpg_base64,
+                    'placa': placa_final if placa_final else None,
+                    'confianca': round(maior_conf, 2) if melhor_texto else None,
+                    'tipo_veiculo': tipo_veiculo
+                })
+            except Exception:
+                break 
+            
+            await asyncio.sleep(0.02)  
     except WebSocketDisconnect:
         if authenticated:
             print(f"Cliente {dados_usuario.get('usuario')} desconectado.")
         else:
             print("Cliente não autenticado desconectado.")
     except Exception as e:
-        print(f"Ocorreu um erro inesperado: {e}")
-        await websocket.close(code=1011, reason="Erro interno do servidor")
+        print(f"Erro YOLO: {e}")
+        try:
+            await websocket.close(code=1011)
+        except:
+            pass
+    finally:
+        if cap and cap.isOpened():
+            print("Liberando Câmera YOLO...")
+            cap.release()
+            print("Câmera YOLO liberada.")
+
 
 @app.websocket("/ws/qrcode")
 async def qrcode_ws(websocket: WebSocket):
@@ -297,13 +320,19 @@ async def qrcode_ws(websocket: WebSocket):
         detector = cv2.QRCodeDetector()
         
         if USE_CAMERA: 
-            cap =  cv2.VideoCapture(second_camera)
+            cap =  cv2.VideoCapture(second_camera, cv2.CAP_DSHOW)
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+
             while True: 
-                ret, frame = cap.read()
+                ret, frame = await read_camera_frame(cap)
                 if not ret or frame is None:
-                    print("⚠️ Falha ao capturar frame, tentando de novo...")
-                    await asyncio.sleep(0.1)
+                    print("QR Code: Falha ao capturar frame. Câmera ocupada ou desconectada")
+                    await asyncio.sleep(0.5)
+                    if not cap.isOpened():
+                        cap.open(second_camera, cv2.CAP_DSHOW)
                     continue
+
                 data, bbox, _ = detector.detectAndDecode(frame)
                 
                 _, buffer = cv2.imencode('.jpg', frame)
@@ -315,9 +344,9 @@ async def qrcode_ws(websocket: WebSocket):
                         'qrcode': data
                     })
                 except Exception as e:
-                    print(f"⚠️ Cliente desconectou ou erro no envio: {e}")
+                    print(f"Cliente QR saiu: {e} ")
                     break
-                await asyncio.sleep(0.3) 
+                await asyncio.sleep(0.1) 
         else: 
             frame = cv2.imread("images/test/teste-ticket-8e5a97f8-ac63-459e-a047-67bf2e6b3713.png")
             while True:
@@ -341,4 +370,5 @@ async def qrcode_ws(websocket: WebSocket):
         await websocket.close(code=1011, reason="Erro interno do servidor")
     finally:
         if cap and cap.isOpened():
+            print("Liberando Câmera QR...")
             cap.release()

@@ -10,37 +10,47 @@ const CameraPlaca = forwardRef(({ dispararCapturaProp }, ref) => {
     useEffect(() => {
         if (loading || !tokenSaida) return;
 
-        async function initCamera() {
-            try {
+        let interval = setInterval(() => {
+            const img = document.getElementById("deteccaoPlaca");
 
-                const devices = await navigator.mediaDevices.enumerateDevices();
-
-                const cameras = devices.filter(device => device.kind === "videoinput");
-
-                console.log("Câmeras disponíveis:", cameras);
-
-                const selectedCamera = cameras.find(c => c.label.includes("GENERAL"));
-
-                if (!selectedCamera) {
-                    console.warn("Câmera  não encontrada, usando a padrão");
-                }
-
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: selectedCamera
-                        ? { deviceId: { exact: selectedCamera.deviceId } }
-                        : true
-                });
-
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
-                }
-            } catch (err) {
-                console.error("Erro ao acessar a câmera:", err);
+            if (img && img.complete) {
+                clearInterval(interval);
+                initCamera();
             }
-        }
+        }, 300); 
 
-        initCamera();
+        return () => clearInterval(interval);
     }, [loading, tokenSaida]);
+
+    async function initCamera() {
+        try {
+
+            const devices = await navigator.mediaDevices.enumerateDevices();
+
+            const cameras = devices.filter(device => device.kind === "videoinput");
+
+            console.log("Câmeras disponíveis:", cameras);
+
+            const selectedCamera = cameras.find(c => c.label.includes("GENERAL"));
+
+            if (!selectedCamera) {
+                console.warn("Câmera  não encontrada, usando a padrão");
+            }
+
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: selectedCamera
+                    ? { deviceId: { exact: selectedCamera.deviceId } }
+                    : true
+            });
+
+            if (videoRef.current) {
+                videoRef.current.srcObject = stream;
+            }
+        } catch (err) {
+            console.error("Erro ao acessar a câmera:", err);
+        }
+    }
+
 
 
     useImperativeHandle(ref, () => ({

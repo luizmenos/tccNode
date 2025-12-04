@@ -29,7 +29,7 @@ export default function Login() {
             for (const campo in formData) {
                 if (formData[campo].trim() === '') {
                     Swal.fire('',
-                        `O campo ${campo.charAt(0).toUpperCase() + campo.slice(1)} nÃ£o pode estar vazio`,
+                        `O campo ${campo.charAt(0).toUpperCase() + campo.slice(1)} não pode estar vazio`,
                         'warning'
                     );
                     return;
@@ -68,9 +68,7 @@ export default function Login() {
         <>
             <div className="wrapper loginWrapper">
                 <div className="left-side">
-                    {/* <div className="logo">
-                        <img src="img/uriquest-high-resolution-logo-white-transparent.png" className="img-fluid" />
-                    </div> */}
+
 
                     <div className="text">
                         <h3 className="text-white h3">
@@ -81,9 +79,7 @@ export default function Login() {
                 <div className="right-side d-flex justify-content-center align-items-center">
                     <div className="container-fluid d-flex justify-content-center align-items-center">
                         <div className="row w-100 d-flex justify-content-center">
-                            {/* <div className="logo logo-dir">
-                                <img src="img/uriquest-high-resolution-logo-white-transparent.png" className="img-fluid" />
-                            </div> */}
+               
                             <div className="login-area">
 
                                 <form onSubmit={validar}>
@@ -101,11 +97,7 @@ export default function Login() {
                                         <i className={`bi ${mostrarSenha ? 'bi-eye-slash' : 'bi-eye'} position-absolute text-white`} onClick={toggleMostrarSenha} style={{ cursor: 'pointer', right: 0, bottom: 0 }}></i>
                                         <label>Senha</label>
                                     </div>
-                                    {/*
-                  <a className="float-start text-white" href="cadastro" id="sign-up">
-                    NÃ£o possui cadastro?
-                  </a>
-                            */ }
+                      
                                     <button className="fancy w-100" type="submit">
                                         <span className="top-key"></span>
                                         <span className="text-button">Login</span>
@@ -121,7 +113,3 @@ export default function Login() {
         </>
     )
 }
-
-// Login.propTypes = {
-//     setToken: PropTypes.func.isRequired
-// }

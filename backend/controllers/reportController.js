@@ -63,7 +63,7 @@ export const getEntryReport = async (req, res) => {
             id: row.id,
             placa: row.placa,
             categoria: row.nome,
-            realizou_saida: row.ativo == 's' ? 'Sim' : 'Não',
+            realizou_saida: row.ativo == 'n' ? 'Sim' : 'Não',
             data_hora: formatarData(row.data_hora),
             responsavel_entrada: row.usuario,
         }));

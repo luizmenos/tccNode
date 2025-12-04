@@ -48,9 +48,9 @@ main {
     background: transparent;
     width: 85%;
     height: 150px;
-    font-size: 120px;
+    font-size: 100px;
     font-family: 'Fe-Font';
-    margin-bottom: 2.5rem;
+    margin-bottom: 3rem;
     text-align: center;
 }
 

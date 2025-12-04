@@ -10,7 +10,7 @@ function YoloViewer({ onPlacaDetectada, shouldSubmit }) {
     const blobsMap = {};
 
     useEffect(() => {
-
+        let mounted = true;
         if (loading || !tokenEntrada) return;
 
         const ws = new WebSocket("ws://localhost:8000/ws/yolo");
@@ -24,6 +24,7 @@ function YoloViewer({ onPlacaDetectada, shouldSubmit }) {
             }));
         };
         ws.onmessage = (event) => {
+            if (!mounted) return;
             try {
                 const data = JSON.parse(event.data);
 
@@ -83,7 +84,10 @@ function YoloViewer({ onPlacaDetectada, shouldSubmit }) {
 
 
         return () => {
-            ws.close();
+            mounted = false;
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.close();
+            }
             leituras.current = [];
         };
 
@@ -96,7 +100,7 @@ function YoloViewer({ onPlacaDetectada, shouldSubmit }) {
     return (
         <>
             {imgData != '' && (
-                < img src={imgData} alt="Detecção" className="img-fluid" />
+                < img src={imgData} alt="Detecção" className="img-fluid" id="deteccaoPlaca" />
             )}
         </>
     );

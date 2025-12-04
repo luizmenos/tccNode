@@ -84,7 +84,7 @@ function Menu() {
                         ['a', 'f'].includes(user.tipo) && (
                             <li className="nav-item">
                                 <Link to="/app/clientes" className={
-                                    location.pathname === '/clientes' || location.pathname === '/app/clientes'
+                                    location.pathname === '/clientes' || location.pathname === '/app/clientes' || location.pathname === "/app/adicionarClientes"
                                         ? 'nav-link active'
                                         : 'nav-link link-dark'
                                 }>

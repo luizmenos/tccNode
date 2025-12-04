@@ -88,7 +88,7 @@ export const getUsersStats = async (req, res) => {
 
 export const insertUser = async (req, res) => {
 
-    if (req.session.tipo != 'luiz') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
+    if (req.session.tipo != 'a') return res.status(403).json({ statSwal: 'error', message: 'Você não possui permissão para utilizar essa função' });
 
     try {
 
@@ -103,7 +103,14 @@ export const insertUser = async (req, res) => {
         if (!tipo || !['o', 'f'].includes(tipo)) {
             return res.status(400).json({ statSwal: 'error', message: 'Tipo de Usuário não informado' });
         }
-        senhaHash = await hash(senha, { type: argon2id });
+
+        const [usuariosExistentes] = await pool.execute('SELECT id FROM usuarios WHERE usuario = ?', [usuario]);
+
+        if (usuariosExistentes.length > 0) {
+            return res.status(409).json({ statSwal: 'error', message: 'Este nome de usuário já está em uso.' });
+        }
+        
+        const senhaHash = await hash(senha, { type: argon2id });
 
         await pool.execute(
             'INSERT INTO usuarios (usuario, senha_hash, tipo) VALUES (?, ?, ?)',
